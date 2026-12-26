@@ -1,1 +1,1 @@
-{"name": "Porto do Açu em 3D", "short_name": "Porto 3D", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#081422", "theme_color": "#081422", "icons": [{"src": "icone.png", "sizes": "512x512", "type": "image/png"}]}
+{"name": "Porto do Açu em 3D", "short_name": "Porto 3D", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#081422", "theme_color": "#081422", "icons": [{"src": "icone-v2.png", "sizes": "512x512", "type": "image/png"}]}

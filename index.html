@@ -681,6 +681,7 @@ $('denovo').onclick=()=>{$('final').hidden=true;$('ini').click()};$('livre').onc
 #escala{left:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:11;font-size:11px;border-bottom:3px solid #eaffff;text-align:center;pointer-events:none}
 .v4[hidden],#barra[hidden]{display:none}#dica{display:none}#leg{padding-right:70px}#nav{z-index:15}
 </style>
+<div id="credito" hidden style="position:fixed;right:6px;bottom:calc(86px + env(safe-area-inset-bottom));max-width:75%;text-align:right;z-index:11;font:10px system-ui;color:#fff;background:#0008;padding:2px 5px;border-radius:4px;pointer-events:none">Imagem de 2016 · s2maps.eu by EOX · contém dados Copernicus Sentinel modificados 2016–2017</div>
 <div id="mapa" class="v4" hidden></div><div id="topo" class="v4"><b></b><span></span></div>
 <svg id="bussola" class="v4" viewBox="-26 -26 52 52"><circle r="24" fill="#04101ccc" stroke="#2a8fa8"/><g><path d="M0-19L6 3H-6Z" fill="#ff5a4d"/><path d="M0 19L6 3H-6Z" fill="#cfe"/><text y="-7" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">N</text></g></svg>
 <div id="escala" class="v4" hidden></div>
@@ -710,6 +711,18 @@ D.boias.forEach(([n,lo,la])=>base+=`<circle class="pt" cx="${X(lo)}" cy="${Y(la)
 far.forEach(([lo,la])=>base+=`<circle class="pt" cx="${X(lo)}" cy="${Y(la)}" fill="#ffe066"/>`);
 N('Terra (São João da Barra)',-41.07,-21.77);N('Oceano Atlântico',-40.87,-21.89);
 N('T1 · píer e quebra-mar',pc[0],pc[1]+.004,0);N('Ponte (~3 km)',(pc[0]+costa[0])/2,(pc[1]+costa[1])/2,1);N('Canal do T1',t1[4][0],t1[4][1],0);N('Canal do T2',t2[1][0],t2[1][1],0);N('Canal interno (aprox.)',-41.0125,-21.868,1);
+// imagem de satélite (Sentinel-2 cloudless 2016, EOX, CC BY 4.0) como chão dos mapas
+const SAT={},pedidos={},AREAS={'Mapa real – área VTS':[-41.14,-21.98,-40.72,-21.66],'Mapa real – canais':[-41.10,-21.94,-40.78,-21.74],'Mapa real – estruturas':[-41.008,-21.828,-40.952,-21.780],'Complexo':[-41.09,-21.92,-40.91,-21.76]};
+async function satelite(nome,lo0,la0){if(SAT[nome]||pedidos[nome]||!navigator.onLine)return;pedidos[nome]=true;
+ try{const[W,S,E,N]=AREAS[nome],z=Math.max(10,Math.min(14,Math.round(Math.log2(360/(E-W)*4)))),n=2**z,px=lo=>(lo+180)/360*n*256,py=la=>{const q=la*Math.PI/180;return(1-Math.log(Math.tan(q)+1/Math.cos(q))/Math.PI)/2*n*256};
+  const x0=Math.floor(px(W)/256),x1=Math.floor(px(E)/256),y0=Math.floor(py(N)/256),y1=Math.floor(py(S)/256),c=document.createElement('canvas');c.width=(x1-x0+1)*256;c.height=(y1-y0+1)*256;const g=c.getContext('2d'),L=[];
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)L.push(new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{g.drawImage(i,(x-x0)*256,(y-y0)*256);ok()};i.onerror=no;i.src=`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`}));
+  await Promise.all(L);const d=g.getImageData(0,0,c.width,c.height).data,NX=220,NY=Math.round(NX*(N-S)/((E-W)*.928)),V=[];
+  for(let j=0;j<=NY;j++){V[j]=[];for(let i=0;i<=NX;i++){const lo=W+i/NX*(E-W),la=N-j/NY*(N-S),X=Math.min(c.width-1,Math.floor(px(lo)-x0*256)),Y=Math.min(c.height-1,Math.floor(py(la)-y0*256)),o=(Y*c.width+X)*4;
+    V[j][i]={p:[(lo-lo0)*k,-25,(la-la0)*110570],c:[d[o],d[o+1],d[o+2]].map(v=>Math.min(255,v*1.25+8|0))}}}
+  const F=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const q=[V[j][i],V[j][i+1],V[j+1][i+1],V[j+1][i]];F.push({p:q.map(v=>v.p),cs:q.map(v=>v.c),c:q[0].c,agua:1})}
+  SAT[nome]=F;chaveAtual=null;mostrar()}catch(e){pedidos[nome]=false}}
+addEventListener('online',()=>mostrar());
 // mapas reais em 3D: mar, terra em relevo, canais, fundeios em placa, boias e navios (altura e navios fora de escala)
 const D3=[['Mapa real – área VTS',-40.95,-21.83,520,900,1],['Mapa real – canais',-40.95,-21.83,300,450,0],['Mapa real – estruturas',-40.95,-21.83,0,0,0],['Complexo',-41,-21.838,200,240,0]];
 for(const[nome,lo0,la0,H,boia,fundeios]of D3){const t=T.find(t=>t.n.startsWith(nome));if(!t)continue;const antigo=t.f;
@@ -723,10 +736,10 @@ for(const[nome,lo0,la0,H,boia,fundeios]of D3){const t=T.find(t=>t.n.startsWith(n
   const P=[[-.5,-.5],[.25,-.5],[.5,0],[.25,.5],[-.5,.5]].map(([a,b])=>[x+u[0]*a*L+u[1]*b*B,z+u[1]*a*L-u[0]*b*B]);
   P.forEach((p,i)=>{const q=P[(i+1)%5];face([[p[0],0,p[1]],[q[0],0,q[1]],[q[0],h,q[1]],[p[0],h,p[1]]],cor)});face(P.map(p=>[p[0],h,p[1]]),[215,120,90]);
   box(x-u[0]*L*.33,h,z-u[1]*L*.33,B*.8,h*1.6,B*.8,[240,244,248])};
- t.f=a=>{piso([[-41.3,-22.1],[-40.65,-22.1],[-40.65,-21.58],[-41.3,-21.58],[-41.3,-22.1]],-H-60,[10,42,70]);
-  if(H){bloco(D.terra,-H,0,[58,104,66],[120,104,74]);faixa(D.terra,H*.12,8,[176,218,180])}
-  if(fundeios)D.fund.forEach(([n,q])=>bloco(q,-H,-H*.55,[104,90,36],[150,126,46]));
-  if(boia){faixa(t1,170,-H*.9,[36,124,200]);faixa(t2,170,-H*.9,[36,124,200]);faixa(interno,140,14,[36,124,200]);
+ t.f=a=>{const sat=SAT[nome];if(sat)for(const q of sat)M.push(q);if(!sat)piso([[-41.3,-22.1],[-40.65,-22.1],[-40.65,-21.58],[-41.3,-21.58],[-41.3,-22.1]],-H-60,[10,42,70]);
+  if(H&&!sat){bloco(D.terra,-H,0,[58,104,66],[120,104,74]);faixa(D.terra,H*.12,8,[176,218,180])}
+  if(fundeios&&!sat)D.fund.forEach(([n,q])=>bloco(q,-H,-H*.55,[104,90,36],[150,126,46]));
+  if(boia){const yc=sat?-8:-H*.9,w=sat?.4:1;faixa(t1,170*w,yc,[36,124,200]);faixa(t2,170*w,yc,[36,124,200]);faixa(interno,140*w,14,[36,124,200]);
    for(const[n,lo,la]of D.boias){if(nome==='Complexo'&&lo>-40.945)continue;const[x,z]=m(lo,la);box(x,0,z,boia*.3,boia,boia*.3,+n.slice(3)%2?[255,80,70]:[60,230,120])}}
   if(fundeios)for(const i of[0,2,5,6,8]){const q=D.fund[i][1];barco(q.slice(0,4).reduce((v,p)=>v+p[0]/4,0),q.slice(0,4).reduce((v,p)=>v+p[1]/4,0),2000,60,[50,70,104])}
   if(nome==='Complexo'){faixa([f(6),f(9),f(8),f(7)],70,30,[215,220,228]);faixa(pier,55,34,[255,184,77]);faixa([costa,pc],30,26,[255,241,201]);barco(pc[0]+.0012,pc[1],420,345,[50,70,104]);barco(f(8)[0]-.0022,f(8)[1],420,345,[60,64,80]);barco(t2[1][0],t2[1][1],460,240,[150,50,45])}
@@ -750,7 +763,8 @@ M2.onpointermove=e=>{const p=dedos.get(e.pointerId);if(!p)return;const n=[e.clie
  if(dedos.size>1){const[a,c]=[...dedos.values()],d=Math.hypot(a[0]-c[0],a[1]-c[1]);if(dist)vb.u=Math.max(1.5,Math.min(120,vb.u*dist/d));dist=d}else{vb.cx-=(n[0]-p[0])*vb.u;vb.cy-=(n[1]-p[1])*vb.u}pintar()};
 M2.onwheel=e=>{e.preventDefault();vb.u=Math.max(1.5,Math.min(120,vb.u*(e.deltaY>0?1.15:.87)));pintar()};
 const NORTE=/^(T1 –|T-ORE|T-OIL)/;
-function mostrar(){const t=T[atual],pl=t.plana;M2.hidden=$('escala').hidden=!pl;if(pl){enquadrar(pl);pintar()}
+function mostrar(){const t=T[atual],pl=t.plana;const d3=D3.find(d=>t.n.startsWith(d[0]));if(d3){satelite(d3[0],d3[1],d3[2])}
+ $('credito').hidden=!(d3&&SAT[d3[0]]);M2.hidden=$('escala').hidden=!pl;if(pl){enquadrar(pl);pintar()}
  $('topo').firstChild.textContent=t.n.split(' (')[0];$('topo').lastChild.textContent=t.i||'';$('topo').hidden=!$('capa').hidden||!$('nav').hidden;$('bv').textContent=plano?'Pirâmide':'Ver em 3D';$('bv').disabled=!!pl}
 const orig=carregar;carregar=i=>{orig(i);mostrar()};
 // bússola: fixa no mapa; no T1 acompanha o giro (+x do modelo = norte, aproximado)
@@ -800,6 +814,7 @@ const c=document.querySelector('canvas'),volta=()=>location.reload();
 c.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!document.hidden)setTimeout(volta,800);else document.addEventListener('visibilitychange',()=>{if(!document.hidden)volta()},{once:true})});
 })();
 </script>
+
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

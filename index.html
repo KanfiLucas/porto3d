@@ -86,7 +86,10 @@ if(plano)base.forEach((p,i)=>{const n=base[(i+1)%base.length],o=q=>[x+(q[0]-x)*1
  if(tipo=='apoio'){box(q-L*.12,h,z,L*.14,26,B*.8,[235,240,245]);box(a+L*.4,h,z,L*.4,3,B*.7,[120,200,140]);box(a+L*.4,h,z,7,30,7,[255,210,60]);box(a+L*.47,h+30,z,L*.16,4,5,[255,210,60])}
  if(tipo=='carga')for(let i=0;i<4;i++){box(a+L*(.27+i*.15),h,z,26,8,B*.65,[60,190,140]);box(a+L*(.35+i*.15),h,z,7,28,7,[255,210,60])}
 }
-function quebramar(z,l){for(let i=0;i<14;i++)box(-l/2+i*l/13,0,z+(i%2)*5,l/15,12,34,[120,125,135])}
+function quebramar(z,l){if(plano){const n=Math.round(l/8);for(let i=0;i<=n;i++)for(let k=0;k<5;k++){const h=[5,11,15,11,5][k]+((i*7+k*3)%4),x=-l/2+i*l/n+((i+k)%3)*1.6,q=z-18+k*9+((i*5+k)%3),w=8+(i+k*2)%4,c=[[128,122,112],[150,144,132],[104,102,98]][(i*2+k)%3];
+  const a=x-w/2,b=x+w/2,e=q-5,d=q+5,t=[x+((i*3+k)%5-2),h,q+((i+k*3)%5-2)];for(const[p,r]of[[[a,e],[b,e]],[[b,e],[b,d]],[[b,d],[a,d]],[[a,d],[a,e]]])face([[p[0],0,p[1]],[r[0],0,r[1]],t],c)}
+ box(0,14,z,l,4,6,[195,200,206]);return}
+ for(let i=0;i<14;i++)box(-l/2+i*l/13,0,z+(i%2)*5,l/15,12,34,[120,125,135])}
 function pier(x,z,l,w){box(x,11,z,l,5,w,[170,185,195]);for(let i=0;i<=10;i++)box(x-l/2+i*l/10,0,z,7,11,w*.8,[90,110,125])}
 // guindaste móvel portuário: chassi, sapatas, torre, cabine e lança que gira
 function movel(x,z,g){const Y=[255,195,40],K=[40,45,55],px=x+Math.sin(g)*55,pz=z-Math.cos(g)*55;
@@ -163,8 +166,8 @@ const T=[
    for(const u of[-9,-4,9])for(const k of[-4,4])box(x+d*u,16,z+k,3.5,3.5,1.5,[20,20,25])}}navio(-122,-83,250,40,'carga');navio(128,-77,158,30,'apoio');
  for(const x of[-125,125]){const l=Math.sin(t*.4+x)*25;if(plano)movel(x+l,-42,Math.sin(t*.3+x)*.5);else{box(x+l,16,-42,16,8,16,[90,90,95]);box(x+l,24,-42,7,40,7,[255,205,50]);box(x+l,62,-66,5,5,56,[255,225,110])}
   box(x+55,16,-25,20,16,18,[90,220,255])}
- for(let i=0;i<4;i++){const x=-200+i*65;for(let k=0;k<3;k++)box(x,16+k*7,30,48-k*14,7,38-k*11,i%2?[190,120,60]:[120,110,105])}
- for(const x of[90,180]){box(x,16,32,70,20,40,[60,150,200]);box(x,36,32,74,5,24,[140,210,235])}}},
+ if(plano)for(let i=0;i<4;i++){const x=-200+i*65;monte(x,30,27,19,23,i%2?[196,128,66]:[132,120,112]);box(x+31,16,30,2,6,40,[165,170,178])}else for(let i=0;i<4;i++){const x=-200+i*65;for(let k=0;k<3;k++)box(x,16+k*7,30,48-k*14,7,38-k*11,i%2?[190,120,60]:[120,110,105])}
+ for(const x of[90,180]){if(plano){armazem(x,32,70,40);continue}box(x,16,32,70,20,40,[60,150,200]);box(x,36,32,74,5,24,[140,210,235])}}},
 {n:'GNA – Regaseificação de GNL (T2)',i:'FSRU atracada; metaneiro ao lado e usina são ilustrativos',f(){
  pier(0,20,360,26);navio(0,-25,300,52,'gas');navio(-10,-84,285,45,'gas');
  [-60,0,60].forEach(x=>{box(x,16,20,7,30,7,[90,220,255]);box(x,44,8,7,5,32,[90,220,255])});
@@ -183,9 +186,14 @@ function vestir(C,B){const z=B/2,t=performance.now()/1000,n=Math.floor(C/22);
  for(const u of[-6,6])for(const k of[-3.5,3.5])box(x+u,16,z+46+k,3,3,1.4,[20,20,25]);
  for(let i=0;i<4;i++)box(C*.18+i*11,16,z+15,8,4+i%2*3,7,[[60,140,90],[50,110,170]][i%2])}
 // galpão com telhado de duas águas, portão e janelas
+// monte de granel: cone alongado e irregular
+function monte(x,z,rx,rz,h,c){const n=18,P=[...Array(n)].map((_,i)=>{const g=i*2*Math.PI/n,v=1+((i*7)%5-2)*.025;return[x+Math.cos(g)*rx*v,z+Math.sin(g)*rz*v]});
+ P.forEach((p,i)=>{const q=P[(i+1)%n],m=.88+((i*5)%4)*.06;face([[p[0],16,p[1]],[q[0],16,q[1]],[x+3,16+h,z],[x-3,16+h,z]],c.map(v=>Math.min(255,v*m|0)))})}
 function armazem(x,z,w,d){const a=x-w/2,b=x+w/2,e=z-d/2,f=z+d/2;box(x,16,z,w,16,d,[75,145,185]);
  face([[a,32,e],[b,32,e],[b,40,z],[a,40,z]],[190,215,230]);face([[a,32,f],[b,32,f],[b,40,z],[a,40,z]],[150,180,200]);
  for(const k of[a,b])face([[k,32,e],[k,32,f],[k,40,z]],[75,145,185]);
+ if(plano){const E=[235,240,245];box(x,39.6,z,w+1,1,1.6,E);for(const q of[e,f]){box(x,31.4,q,w+2,1.2,1.4,E);box(a,16,q,1.4,16,1.4,E);box(b,16,q,1.4,16,1.4,E)}
+  box(x,16,f+.4,w*.22,11,.8,[35,45,60]);for(const i of[-.36,-.23,.23,.36])box(x+i*w,24,f+.4,w*.07,4,.8,[255,230,150]);for(const i of[-.3,0,.3])cil(x+i*w,38,z,4,4,[160,168,178],8)}
  box(x,16,e-.4,w*.22,11,.8,[35,45,60]);for(const i of[-.36,-.23,.23,.36])box(x+i*w,24,e-.4,w*.07,4,.8,[255,230,150])}
 const tanques=(C,z)=>{if(plano)box(0,19,z-C/13,C*.72,1.6,1.6,[230,140,60]);for(let i=-2;i<=2;i++){if(plano){cil(i*C/6,27,z,C/8.8,1.6,[60,150,200],20);box(i*C/6,19,z-C/26,1.6,1.6,C/13,[230,140,60])}cil(i*C/6,16,z,C/9,18,[220,225,230],20);cil(i*C/6,34,z,C/16,4,[255,255,255])}};
 const galpao=(C,z)=>{for(let i=-1;i<=1;i++){if(plano){armazem(i*C/3.4,z,C/4.5,28);continue}box(i*C/3.4,16,z,C/4.5,18,28,[60,150,200]);box(i*C/3.4,34,z,C/5,5,18,[120,200,230])}};
@@ -214,7 +222,7 @@ def('GO Tratch','Soluções ambientais','Berço 1: até 91,1 × 25 m; tanques e 
  for(let i=0;i<14;i++){const a=i/13*Math.PI;box(Math.cos(a)*62,0,-4-Math.sin(a)*24,8,2.5,3,[250,120,30])}}); // barreira de contenção
 def('TLA','Terminal de líquidos','2 berços; 108.000 m³ de armazenagem licenciada',t=>{
  navio(0,0,185,33,'oleo');chaoCais(-125,125,19,190);
- for(let i=0;i<4;i++)for(let k=0;k<2;k++){const x=-87+i*58,z=92+k*56;cil(x,16,z,44,22,[222,226,230],28);cil(x,38,z,30,3,Bc,28);cil(x,24,z,44.6,1.5,[60,150,200],28);viga([x+22,16,z],[x+8,39,z-20],.5,Y)}
+ for(let i=0;i<4;i++)for(let k=0;k<2;k++){const x=-87+i*58,z=92+k*56;cil(x,16,z,44,22,[222,226,230],28);cil(x,38,z,30,3,Bc,28);if(plano){for(let j=0;j<12;j++){const g=j*.22-2.4;box(x+Math.cos(g)*23,16+j*1.8,z+Math.sin(g)*23,4,1,4,[90,100,115])}for(let j=0;j<18;j++){const g=j*Math.PI/9;box(x+Math.cos(g)*21.5,38,z+Math.sin(g)*21.5,.8,4,.8,Y)}}cil(x,24,z,44.6,1.5,[60,150,200],28);viga([x+22,16,z],[x+8,39,z-20],.5,Y)}
  for(const z of[62,182])box(0,16,z,236,3,2,[150,160,170]);for(const x of[-118,118])box(x,16,122,2,3,120,[150,160,170]);
  for(const k of[0,5,10])box(0,19+k/3,42+k,210,1.6,1.6,[O,[80,190,120],Bc][k/5]);for(const x of[-30,0,30])viga([x,19,42],[x,32,4],1,[90,220,255]);
  chaoCais(160,270,8,60);navio(215,-4,95,20,'apoio')});
@@ -385,7 +393,7 @@ function loop(t){
  if(girar&&!mesmo)yaw+=dt*.0002;
  const ang=yaw+(mesmo&&girar?Math.sin(t*.0004)*.25:0);
  if(tour&&t-tour>12000){tour=t;let p=(atual+1)%T.length;while(!plano&&T[p].mapa)p=(p+1)%T.length;carregar(p)}
- const chave=T[atual].est?[atual,plano,contorno].join():null,nova=!chave||chave!==chaveAtual;
+ const chave=[atual,plano,contorno,mar,realce,T[atual].est||T[atual].mapa?0:Math.floor(t/66)].join(),nova=chave!==chaveAtual;
  if(nova){M=[];T[atual].f(t/1000);if(!T[atual].mapa){if(mar)ondas(t/1000);rebocador(t/1000)}else if(plano&&mar&&T[atual].n.startsWith('Porto'))ondas(t/1000);modelo=M;}
  // com o painel aberto, desenha só na área livre
  const ui=$('ui'),lado=!ui.classList.contains('off')&&ui.offsetWidth<innerWidth*.6?ui.offsetWidth*(cv.width/innerWidth):0;

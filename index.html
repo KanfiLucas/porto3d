@@ -393,7 +393,7 @@ function loop(t){
  if(girar&&!mesmo)yaw+=dt*.0002;
  const ang=yaw+(mesmo&&girar?Math.sin(t*.0004)*.25:0);
  if(tour&&t-tour>12000){tour=t;let p=(atual+1)%T.length;while(!plano&&T[p].mapa)p=(p+1)%T.length;carregar(p)}
- const chave=[atual,plano,contorno,mar,realce,T[atual].est||T[atual].mapa?0:Math.floor(t/66)].join(),nova=chave!==chaveAtual;
+ const chave=[atual,plano,contorno,mar,realce,Math.round(Math.log2(zoom)*3),T[atual].mapa?!!EP:0,T[atual].est||T[atual].mapa?0:Math.floor(t/66)].join(),nova=chave!==chaveAtual;
  if(nova){M=[];T[atual].f(t/1000);if(!T[atual].mapa){if(mar)ondas(t/1000);rebocador(t/1000)}else if(plano&&mar&&T[atual].n.startsWith('Porto'))ondas(t/1000);modelo=M;}
  // com o painel aberto, desenha só na área livre
  const ui=$('ui'),lado=!ui.classList.contains('off')&&ui.offsetWidth<innerWidth*.6?ui.offsetWidth*(cv.width/innerWidth):0;
@@ -711,18 +711,46 @@ D.boias.forEach(([n,lo,la])=>base+=`<circle class="pt" cx="${X(lo)}" cy="${Y(la)
 far.forEach(([lo,la])=>base+=`<circle class="pt" cx="${X(lo)}" cy="${Y(la)}" fill="#ffe066"/>`);
 N('Terra (São João da Barra)',-41.07,-21.77);N('Oceano Atlântico',-40.87,-21.89);
 N('T1 · píer e quebra-mar',pc[0],pc[1]+.004,0);N('Ponte (~3 km)',(pc[0]+costa[0])/2,(pc[1]+costa[1])/2,1);N('Canal do T1',t1[4][0],t1[4][1],0);N('Canal do T2',t2[1][0],t2[1][1],0);N('Canal interno (aprox.)',-41.0125,-21.868,1);
-// imagem de satélite (Sentinel-2 cloudless 2016, EOX, CC BY 4.0) como chão dos mapas
-const SAT={},pedidos={},AREAS={'Mapa real – área VTS':[-41.14,-21.98,-40.72,-21.66],'Mapa real – canais':[-41.10,-21.94,-40.78,-21.74],'Mapa real – estruturas':[-41.008,-21.828,-40.952,-21.780],'Complexo':[-41.09,-21.92,-40.91,-21.76]};
-async function satelite(nome,lo0,la0){if(SAT[nome]||pedidos[nome]||!navigator.onLine)return;pedidos[nome]=true;
- try{const[W,S,E,N]=AREAS[nome],z=Math.max(10,Math.min(14,Math.round(Math.log2(360/(E-W)*4)))),n=2**z,px=lo=>(lo+180)/360*n*256,py=la=>{const q=la*Math.PI/180;return(1-Math.log(Math.tan(q)+1/Math.cos(q))/Math.PI)/2*n*256};
-  const x0=Math.floor(px(W)/256),x1=Math.floor(px(E)/256),y0=Math.floor(py(N)/256),y1=Math.floor(py(S)/256),c=document.createElement('canvas');c.width=(x1-x0+1)*256;c.height=(y1-y0+1)*256;const g=c.getContext('2d'),L=[];
-  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)L.push(new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{g.drawImage(i,(x-x0)*256,(y-y0)*256);ok()};i.onerror=no;i.src=`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`}));
-  await Promise.all(L);const d=g.getImageData(0,0,c.width,c.height).data,NX=220,NY=Math.round(NX*(N-S)/((E-W)*.928)),V=[];
-  for(let j=0;j<=NY;j++){V[j]=[];for(let i=0;i<=NX;i++){const lo=W+i/NX*(E-W),la=N-j/NY*(N-S),X=Math.min(c.width-1,Math.floor(px(lo)-x0*256)),Y=Math.min(c.height-1,Math.floor(py(la)-y0*256)),o=(Y*c.width+X)*4;
-    V[j][i]={p:[(lo-lo0)*k,-25,(la-la0)*110570],c:[d[o],d[o+1],d[o+2]].map(v=>Math.min(255,v*1.25+8|0))}}}
-  const F=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const q=[V[j][i],V[j][i+1],V[j+1][i+1],V[j+1][i]];F.push({p:q.map(v=>v.p),cs:q.map(v=>v.c),c:q[0].c,agua:1})}
-  SAT[nome]=F;chaveAtual=null;mostrar()}catch(e){pedidos[nome]=false}}
-addEventListener('online',()=>mostrar());
+// chão por tiles com textura: o nível de zoom acompanha a aproximação e cobre a tela toda (sem cantos vazios)
+const SAT={},AREAS={'Mapa real – área VTS':[-40.93,-21.82,11],'Mapa real – canais':[-40.94,-21.84,12],'Mapa real – estruturas':[-40.98,-21.805,13],'Complexo':[-40.995,-21.84,12]};
+let CHAVE='';try{CHAVE=localStorage.getItem('holo-esri')||''}catch(e){}
+const GLc=document.querySelector('canvas').getContext('webgl'),TEX=new Map(),SOMBRAS=[];let esri=!!CHAVE;
+function textura(z,x,y){const id=(esri?'e':'s')+z+'/'+x+'/'+y;let t=TEX.get(id);if(t)return t;t={ok:false};TEX.set(id,t);const i=new Image();i.crossOrigin='anonymous';
+ i.onload=()=>{t.t=GLc.createTexture();GLc.bindTexture(GLc.TEXTURE_2D,t.t);GLc.texImage2D(GLc.TEXTURE_2D,0,GLc.RGB,GLc.RGB,GLc.UNSIGNED_BYTE,i);for(const[p,v]of[[GLc.TEXTURE_WRAP_S,GLc.CLAMP_TO_EDGE],[GLc.TEXTURE_WRAP_T,GLc.CLAMP_TO_EDGE],[GLc.TEXTURE_MIN_FILTER,GLc.LINEAR],[GLc.TEXTURE_MAG_FILTER,GLc.LINEAR]])GLc.texParameteri(GLc.TEXTURE_2D,p,v);t.ok=true};
+ i.onerror=()=>{if(esri){esri=false;TEX.clear();av('Chave Esri recusada: usando a imagem de 2016.')}else setTimeout(()=>TEX.delete(id),8000)};
+ i.src=esri?`https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?token=${encodeURIComponent(CHAVE)}`:`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`;return t}
+function av(x){const e=document.querySelector('#topo span');if(e)e.textContent=x}
+const txl=(lo,z)=>(lo+180)/360*2**z,tyl=(la,z)=>{const q=la*Math.PI/180;return(1-Math.log(Math.tan(q)+1/Math.cos(q))/Math.PI)/2*2**z};
+const lox=(x,z)=>x/2**z*360-180,lay=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/2**z)))*180/Math.PI;
+// carrega já na abertura os blocos dos quatro mapas
+function preparar(){for(const[lo,la,z]of Object.values(AREAS))for(let i=-3;i<=3;i++)for(let j=-4;j<=4;j++)textura(z,Math.floor(txl(lo,z))+i,Math.floor(tyl(la,z))+j)}
+preparar();addEventListener('online',preparar);
+const sh=(t,c)=>{const o=GLc.createShader(t);GLc.shaderSource(o,c);GLc.compileShader(o);return o},PG=GLc.createProgram();
+GLc.attachShader(PG,sh(GLc.VERTEX_SHADER,'attribute vec3 g;attribute vec2 u;uniform float a,s,d,inv,prof,meio;uniform vec2 incl,desl,tela;varying vec2 v;void main(){float co=cos(a),si=sin(a),x=g.x*co-g.z*si,z=g.x*si+g.z*co;float qy=inv*(g.y*incl.x+z*incl.y)*s+d;gl_Position=vec4(x*s*2./tela.x+desl.x,1.-2.*(meio+qy)/tela.y+desl.y,(z*incl.x-g.y*incl.y)/prof,1.);v=u;}'));
+GLc.attachShader(PG,sh(GLc.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D m;uniform float sombra;varying vec2 v;void main(){if(sombra>0.){float r=length(v-.5)*2.;gl_FragColor=vec4(0.,0.,0.,.45*(1.-smoothstep(.35,1.,r)));}else{vec3 c=texture2D(m,v).rgb;gl_FragColor=vec4(min(c*1.18+.02,1.),1.);}}'));
+GLc.bindAttribLocation(PG,6,'g');GLc.bindAttribLocation(PG,7,'u');GLc.linkProgram(PG);const BF=GLc.createBuffer();
+function quad(p,uv){const V=[];for(const i of[0,1,2,0,2,3])V.push(p[i][0],p[i][1],p[i][2],uv[i][0],uv[i][1]);GLc.bufferData(GLc.ARRAY_BUFFER,new Float32Array(V),GLc.STREAM_DRAW);GLc.drawArrays0(GLc.TRIANGLES,0,6)}
+GLc.drawArrays0=GLc.drawArrays.bind(GLc);let prontoEm='';
+GLc.drawArrays=(m,i,n)=>{const d3=D3.find(d=>T[atual].n.startsWith(d[0]));if(d3&&plano&&!GLc.isContextLost())chao(d3);GLc.drawArrays0(m,i,n)};
+function chao([nome,lo0,la0]){const P=GLc.getParameter(GLc.CURRENT_PROGRAM),B=GLc.getParameter(GLc.ARRAY_BUFFER_BINDING),U=n=>GLc.getUniform(P,GLc.getUniformLocation(P,n));
+ const a=U('a'),sc=U('s'),d=U('d'),inv=U('inv'),meio=U('meio'),incl=U('incl'),desl=U('desl'),tela=U('tela'),prof=U('prof');
+ // inverte a câmera para saber que trecho do chão aparece na tela
+ const C=[[-1.1,-1.1],[1.1,-1.1],[1.1,1.1],[-1.1,1.1]].map(([nx,ny])=>{const X=(nx-desl[0])*tela[0]/(2*sc),qy=(1-(ny-desl[1]))*tela[1]/2-meio,Z=((qy-d)/(inv*sc))/incl[1],x=X*Math.cos(a)+Z*Math.sin(a),z=-X*Math.sin(a)+Z*Math.cos(a);return[lo0+x/k,la0+z/110570]});
+ const W=Math.min(...C.map(c=>c[0])),E=Math.max(...C.map(c=>c[0])),S=Math.min(...C.map(c=>c[1])),N=Math.max(...C.map(c=>c[1]));
+ let z=Math.max(8,Math.min(esri?17:14,Math.round(Math.log2(156543*.928*sc))));while(z>8&&(txl(E,z)-txl(W,z)+1)*(tyl(S,z)-tyl(N,z)+1)>70)z--;
+ GLc.useProgram(PG);for(const[n,v]of[['a',a],['s',sc],['d',d],['inv',inv],['meio',meio],['prof',prof]])GLc.uniform1f(GLc.getUniformLocation(PG,n),v);
+ for(const[n,v]of[['incl',incl],['desl',desl],['tela',tela]])GLc.uniform2fv(GLc.getUniformLocation(PG,n),v);
+ GLc.bindBuffer(GLc.ARRAY_BUFFER,BF);GLc.enableVertexAttribArray(6);GLc.enableVertexAttribArray(7);GLc.vertexAttribPointer(6,3,GLc.FLOAT,false,20,0);GLc.vertexAttribPointer(7,2,GLc.FLOAT,false,20,12);GLc.depthMask(false);
+ GLc.uniform1f(GLc.getUniformLocation(PG,'sombra'),0);let ok=0,tot=0;
+ const pt=(lo,la,y=-25)=>[(lo-lo0)*k,y,(la-la0)*110570];
+ for(const zz of[Math.max(8,z-3),z]){for(let x=Math.floor(txl(W,zz));x<=Math.floor(txl(E,zz));x++)for(let y=Math.floor(tyl(N,zz));y<=Math.floor(tyl(S,zz));y++){const t=textura(zz,x,y);if(zz===z){tot++;if(t.ok)ok++}if(!t.ok)continue;GLc.bindTexture(GLc.TEXTURE_2D,t.t);
+   quad([pt(lox(x,zz),lay(y,zz)),pt(lox(x+1,zz),lay(y,zz)),pt(lox(x+1,zz),lay(y+1,zz)),pt(lox(x,zz),lay(y+1,zz))],[[0,0],[1,0],[1,1],[0,1]])}}
+ if(SAT[nome]){GLc.enable(GLc.BLEND);GLc.blendFunc(GLc.SRC_ALPHA,GLc.ONE_MINUS_SRC_ALPHA);GLc.uniform1f(GLc.getUniformLocation(PG,'sombra'),1);
+  for(const[x,w,r]of SOMBRAS)quad([[x-r,-24,w-r],[x+r,-24,w-r],[x+r,-24,w+r],[x-r,-24,w+r]],[[0,0],[1,0],[1,1],[0,1]]);GLc.disable(GLc.BLEND)}
+ GLc.depthMask(true);GLc.disableVertexAttribArray(6);GLc.disableVertexAttribArray(7);GLc.useProgram(P);GLc.bindBuffer(GLc.ARRAY_BUFFER,B);
+ // troca o desenho pela foto só quando a maior parte dos blocos chegou
+ if(!SAT[nome]&&tot&&ok>tot*.8){SAT[nome]=[];chaveAtual=null;mostrar()}
+ const cr=document.getElementById('credito');cr.hidden=!SAT[nome];cr.textContent=esri?'Imagem: Powered by Esri · Esri, Vantor, Earthstar Geographics, GIS User Community':'Imagem de 2016 · s2maps.eu by EOX · contém dados Copernicus Sentinel modificados 2016–2017'}
 // mapas reais em 3D: mar, terra em relevo, canais, fundeios em placa, boias e navios (altura e navios fora de escala)
 const D3=[['Mapa real – área VTS',-40.95,-21.83,520,900,1],['Mapa real – canais',-40.95,-21.83,300,450,0],['Mapa real – estruturas',-40.95,-21.83,0,0,0],['Complexo',-41,-21.838,200,240,0]];
 for(const[nome,lo0,la0,H,boia,fundeios]of D3){const t=T.find(t=>t.n.startsWith(nome));if(!t)continue;const antigo=t.f;
@@ -732,20 +760,23 @@ for(const[nome,lo0,la0,H,boia,fundeios]of D3){const t=T.find(t=>t.n.startsWith(n
  const bloco=(anel,y0,y1,topo,lado)=>{anel.slice(1).forEach((p,i)=>{const a=m(...anel[i]),d=m(...p),luz=.55+.45*Math.abs((d[0]-a[0])/(Math.hypot(d[0]-a[0],d[1]-a[1])||1));
    face3([[a[0],y0,a[1]],[d[0],y0,d[1]],[d[0],y1,d[1]],[a[0],y1,a[1]]],lado.map(v=>v*luz|0))});piso(anel,y1,topo)};
  const faixa=(q,w,y,c)=>q.slice(1).forEach((p,i)=>{const a=m(...q[i]),d=m(...p),h=Math.hypot(d[0]-a[0],d[1]-a[1])||1,x=-(d[1]-a[1])/h*w,z=(d[0]-a[0])/h*w;face3([[a[0]+x,y,a[1]+z],[d[0]+x,y,d[1]+z],[d[0]-x,y,d[1]-z],[a[0]-x,y,a[1]-z]],c)});
- const barco=(lo,la,L,graus,cor)=>{const[x,z]=m(lo,la),g=graus*Math.PI/180,u=[Math.sin(g),Math.cos(g)],B=L*.2,h=L*.12;
+ const barco=(lo,la,L,graus,cor)=>{const[x,z]=m(lo,la),g=graus*Math.PI/180,u=[Math.sin(g),Math.cos(g)],B=L*.2,h=L*.08;SOMBRAS.push([x+L*.08,z-L*.08,L*.55]);
   const P=[[-.5,-.5],[.25,-.5],[.5,0],[.25,.5],[-.5,.5]].map(([a,b])=>[x+u[0]*a*L+u[1]*b*B,z+u[1]*a*L-u[0]*b*B]);
   P.forEach((p,i)=>{const q=P[(i+1)%5];face([[p[0],0,p[1]],[q[0],0,q[1]],[q[0],h,q[1]],[p[0],h,p[1]]],cor)});face(P.map(p=>[p[0],h,p[1]]),[215,120,90]);
   box(x-u[0]*L*.33,h,z-u[1]*L*.33,B*.8,h*1.6,B*.8,[240,244,248])};
- t.f=a=>{const sat=SAT[nome];if(sat)for(const q of sat)M.push(q);if(!sat)piso([[-41.3,-22.1],[-40.65,-22.1],[-40.65,-21.58],[-41.3,-21.58],[-41.3,-22.1]],-H-60,[10,42,70]);
+ t.f=a=>{const sat=SAT[nome];SOMBRAS.length=0;const bh=Math.min(boia||1e9,22/(EP||.02));if(sat)for(const q of sat)M.push(q);if(!sat)piso([[-41.3,-22.1],[-40.65,-22.1],[-40.65,-21.58],[-41.3,-21.58],[-41.3,-22.1]],-H-60,[10,42,70]);
   if(H&&!sat){bloco(D.terra,-H,0,[58,104,66],[120,104,74]);faixa(D.terra,H*.12,8,[176,218,180])}
   if(fundeios&&!sat)D.fund.forEach(([n,q])=>bloco(q,-H,-H*.55,[104,90,36],[150,126,46]));
-  if(boia){const yc=sat?-8:-H*.9,w=sat?.4:1;faixa(t1,170*w,yc,[36,124,200]);faixa(t2,170*w,yc,[36,124,200]);faixa(interno,140*w,14,[36,124,200]);
-   for(const[n,lo,la]of D.boias){if(nome==='Complexo'&&lo>-40.945)continue;const[x,z]=m(lo,la);box(x,0,z,boia*.3,boia,boia*.3,+n.slice(3)%2?[255,80,70]:[60,230,120])}}
+  if(boia){const yc=sat?-8:-H*.9,w=sat?.4:1;if(!sat){faixa(t1,170,yc,[36,124,200]);faixa(t2,170,yc,[36,124,200]);faixa(interno,140,14,[36,124,200])}
+   for(const[n,lo,la]of D.boias){if(nome==='Complexo'&&lo>-40.945)continue;const[x,z]=m(lo,la);SOMBRAS.push([x+bh*.3,z-bh*.3,bh*.7]);box(x,0,z,bh*.28,bh,bh*.28,+n.slice(3)%2?[255,80,70]:[60,230,120])}}
   if(fundeios)for(const i of[0,2,5,6,8]){const q=D.fund[i][1];barco(q.slice(0,4).reduce((v,p)=>v+p[0]/4,0),q.slice(0,4).reduce((v,p)=>v+p[1]/4,0),2000,60,[50,70,104])}
-  if(nome==='Complexo'){faixa([f(6),f(9),f(8),f(7)],70,30,[215,220,228]);faixa(pier,55,34,[255,184,77]);faixa([costa,pc],30,26,[255,241,201]);barco(pc[0]+.0012,pc[1],420,345,[50,70,104]);barco(f(8)[0]-.0022,f(8)[1],420,345,[60,64,80]);barco(t2[1][0],t2[1][1],460,240,[150,50,45])}
-  if(nome.includes('estruturas')){faixa([f(6),f(9),f(8),f(7)],22,8,[200,206,214]);faixa(pier,14,10,[255,184,77]);faixa([costa,pc],9,6,[255,241,201]);barco(pc[0]+.0009,pc[1]-.0006,190,345,[50,70,104]);barco(f(8)[0]-.0016,f(8)[1],190,345,[60,64,80])}
-  antigo(a)}}
+  if(nome==='Complexo'&&!sat){faixa([f(6),f(9),f(8),f(7)],70,30,[215,220,228]);faixa(pier,55,34,[255,184,77]);faixa([costa,pc],30,26,[255,241,201]);barco(pc[0]+.0012,pc[1],420,345,[50,70,104]);barco(f(8)[0]-.0022,f(8)[1],420,345,[60,64,80]);barco(t2[1][0],t2[1][1],460,240,[150,50,45])}
+  if(nome.includes('estruturas')&&!sat){faixa([f(6),f(9),f(8),f(7)],22,8,[200,206,214]);faixa(pier,14,10,[255,184,77]);faixa([costa,pc],9,6,[255,241,201]);barco(pc[0]+.0009,pc[1]-.0006,190,345,[50,70,104]);barco(f(8)[0]-.0016,f(8)[1],190,345,[60,64,80])}
+  if(!sat)antigo(a);else if(nome.includes('estruturas'))for(const p of far){const[x,z]=m(...p),h=Math.min(60,14/(EP||.1));SOMBRAS.push([x,z,h]);box(x,0,z,h*.4,h,h*.4,[255,200,50])}
+  else if(fundeios){D.areas.forEach(q=>faixa(q,1.3/(EP||.02),0,[80,230,240]));D.fund.forEach(([n,q])=>faixa(q,.9/(EP||.02),2,[255,210,80]))}
+  if(sat&&nome.includes('estruturas')){const o=[-40.98488,-21.79533];faixa([...Array(41)].map((_,i)=>[o[0]+400*Math.cos(i*Math.PI/20)/k,o[1]+400*Math.sin(i*Math.PI/20)/110570]),1.2/(EP||.1),0,[80,230,240])}}}
 {const c=T.find(t=>t.n.startsWith('Complexo'));if(c&&c.nomes){const fora=/^(N |Acesso|Quebra-mar|Píer)/;c.nomes=c.nomes.filter(n=>!fora.test(n[0]));c.nomes.forEach(n=>{if(n[0].startsWith('Ponte'))n[0]='T1: píer e quebra-mar'})}}
+for(const t of T)if(t.mapa&&t.nomes)t.nomes=t.nomes.filter(n=>!/^(Porto$|Ref\. do porto)/.test(n[0]));
 let vb=null,atualPlana=null;const M2=$('mapa');
 function enquadrar(tipo){const q=tipo=='r'?D.areas[0].concat(D.areas[1],[[-41.07,-21.8]]):far.concat([costa,[-41.03,-21.885],[-40.955,-21.83]]);
  let a=1e9,c=-1e9,d=1e9,e=-1e9;for(const p of q){a=Math.min(a,X(p[0]));c=Math.max(c,X(p[0]));d=Math.min(d,Y(p[1]));e=Math.max(e,Y(p[1]))}
@@ -763,8 +794,8 @@ M2.onpointermove=e=>{const p=dedos.get(e.pointerId);if(!p)return;const n=[e.clie
  if(dedos.size>1){const[a,c]=[...dedos.values()],d=Math.hypot(a[0]-c[0],a[1]-c[1]);if(dist)vb.u=Math.max(1.5,Math.min(120,vb.u*dist/d));dist=d}else{vb.cx-=(n[0]-p[0])*vb.u;vb.cy-=(n[1]-p[1])*vb.u}pintar()};
 M2.onwheel=e=>{e.preventDefault();vb.u=Math.max(1.5,Math.min(120,vb.u*(e.deltaY>0?1.15:.87)));pintar()};
 const NORTE=/^(T1 –|T-ORE|T-OIL)/;
-function mostrar(){const t=T[atual],pl=t.plana;const d3=D3.find(d=>t.n.startsWith(d[0]));if(d3){satelite(d3[0],d3[1],d3[2])}
- $('credito').hidden=!(d3&&SAT[d3[0]]);M2.hidden=$('escala').hidden=!pl;if(pl){enquadrar(pl);pintar()}
+function mostrar(){const t=T[atual],pl=t.plana;const d3=D3.find(d=>t.n.startsWith(d[0]));if(d3){}
+ if(!d3)$('credito').hidden=true;M2.hidden=$('escala').hidden=!pl;if(pl){enquadrar(pl);pintar()}
  $('topo').firstChild.textContent=t.n.split(' (')[0];$('topo').lastChild.textContent=t.i||'';$('topo').hidden=!$('capa').hidden||!$('nav').hidden;$('bv').textContent=plano?'Pirâmide':'Ver em 3D';$('bv').disabled=!!pl}
 const orig=carregar;carregar=i=>{orig(i);mostrar()};
 // bússola: fixa no mapa; no T1 acompanha o giro (+x do modelo = norte, aproximado)
@@ -784,7 +815,7 @@ $('bl').onclick=()=>{if(!folha.hidden)return fechar();folha.innerHTML='';folha.h
  :[['#3a6842','Terra (limite do município, simplificado)'],['#247cc8','Canais (traçado ligando boias)'],['#ff5046','Boia encarnada'],['#3ce678','Boia verde']];
  if(n.includes('área'))V.push(['#685a24','Áreas de fundeio F1 a F11'],['#50e6f0','Área de monitoramento (VTS)']);
  if(n.startsWith('Complexo'))V.push(['#d7dce4','Quebra-mar (deduzido)'],['#ffb84d','Píer de minério (deduzido)']);
- V.forEach(v=>cor(...v));const d=document.createElement('p');d.textContent='Fontes: Procedimento VTS do Porto do Açu, Ferroport e limite municipal (base IBGE, via municipal-brazilian-geodata). Alturas e navios fora de escala.';folha.append(d)}else if(t.plana){[['#2f4a34','Terra (limite do município, simplificado)'],['#3aa0ff','Canais'],['#d9dee3','Quebra-mar (deduzido)'],['#ffb84d','Píer de minério (deduzido)'],['#fff1c9','Ponte (direção aproximada)'],['#f2c94c','Áreas de fundeio'],['#5fe0f0','Área de monitoramento (VTS)'],['#ff5a4d','Boia encarnada'],['#3ddc75','Boia verde'],['#ffe066','Farolete']].forEach(v=>cor(...v))}
+ V.forEach(v=>cor(...v));const d=document.createElement('p');d.textContent='Fontes: Procedimento VTS do Porto do Açu, Ferroport e limite municipal (base IBGE, via municipal-brazilian-geodata). Alturas e navios fora de escala.';folha.append(d);item(CHAVE?'Trocar ou apagar a chave Esri':'Imagem em alta resolução (chave Esri)',()=>{const v=prompt('Cole a chave da ArcGIS Location Platform (vazio = imagem de 2016). Ela fica só neste aparelho.',CHAVE);if(v===null)return;try{localStorage.setItem('holo-esri',v.trim())}catch(e){}location.reload()})}else if(t.plana){[['#2f4a34','Terra (limite do município, simplificado)'],['#3aa0ff','Canais'],['#d9dee3','Quebra-mar (deduzido)'],['#ffb84d','Píer de minério (deduzido)'],['#fff1c9','Ponte (direção aproximada)'],['#f2c94c','Áreas de fundeio'],['#5fe0f0','Área de monitoramento (VTS)'],['#ff5a4d','Boia encarnada'],['#3ddc75','Boia verde'],['#ffe066','Farolete']].forEach(v=>cor(...v))}
  else{[['#b04a3c','Navios'],['#ffc328','Guindastes e torres'],['#bcd8ee','Galpões e edificações'],['#788c9e','Cais e píeres'],['#e68c3c','Carretéis e tubulações']].forEach(v=>cor(...v));
   $('fontes').click();const d=document.createElement('div');d.style.cssText='margin-top:12px;font-size:13px';d.innerHTML=$('info').innerHTML.split('<b>De fontes:')[0];$('info').hidden=true;folha.append(d)}
  const a=document.createElement('p');a.textContent='Não usar para navegação. Formas em terra são ilustrativas.';folha.append(a);item('Fechar',()=>{})};
@@ -815,6 +846,7 @@ c.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!document.hidden
 })();
 </script>
 
+<style>span[style*=absolute]{font-size:14px!important;font-weight:600}</style>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

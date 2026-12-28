@@ -265,7 +265,7 @@ const t1=[[48.13,57.20],[48.28,57.25],[47.85,58.28],[47.99,58.32],[47.43,58.95],
 const t2=[[49.08,56.60],[49.24,56.65],[48.91,57.27],[49.24,57.26],[49.14,58.17],[49.32,57.80],[49.59,58.63],[49.70,58.51],[50.09,59.14],[50.18,58.99],[50.53,59.70],[50.72,59.68]].map(p=>g(...p))
  .concat([[51.19,1.11],[51.10,.41],[51.41,1.21],[51.26,.82],[52.39,.66],[51.49,1.09],[52.76,.42],[51.65,.99]].map(p=>g(p[0],p[1],41)));
 const eixo=[[t2[0],t2[1]],[t2[4],t2[5]],[t2[8],t2[9]],[t2[10],t2[11]]].map(([a,b])=>[(a[0]+b[0])/2,(a[1]+b[1])/2]),f11=g(52.96,.322,41),
- interno=[eixo[3],g(51.45,.75,41),f11];
+ interno=[eixo[3],g(50.672,59.768),g(51.295,1.059,41),f11];
 function linha(a,b,w,h,c){const d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,x=-(b[1]-a[1])/d*w/2,z=(b[0]-a[0])/d*w/2,A=[a[0]+x,a[1]+z],B=[b[0]+x,b[1]+z],C=[b[0]-x,b[1]-z],D=[a[0]-x,a[1]-z],Q=[A,B,C,D];
  face(Q.map(p=>[p[0],h,p[1]]),c);if(h>0)Q.forEach((p,i)=>{const q=Q[(i+1)%4];face([[p[0],0,p[1]],[q[0],0,q[1]],[q[0],h,q[1]],[p[0],h,p[1]]],c)})}
 const cadeia=(q,w,h,c)=>q.slice(1).forEach((p,i)=>linha(q[i],p,w,h,c));
@@ -581,7 +581,7 @@ let ultimo=0;addEventListener('error',()=>{if(Date.now()-ultimo<5000)return;ulti
 #capa{inset:0;background:#000e;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px}#capa h1{font-size:28px;margin:0 0 8px}#capa p{max-width:420px;line-height:1.45}
 #leg{top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#000d,#0000);pointer-events:none}#leg b{font-size:19px;display:block;margin-bottom:4px}#nav{bottom:0;left:0;right:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.ap[hidden],#capa[hidden]{display:none}</style>
 <div id="capa" class="ap"><h1>Porto do Açu em 3D</h1><p>Holografia dos terminais de São João da Barra (RJ).<br><b>Pré-teste:</b> medidas e coordenadas vêm de documentos publicados; a forma de prédios e equipamentos é ilustrativa.</p>
-<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button></div>
+<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.6">versão 12</small></div>
 <div id="leg" class="ap" hidden></div><div id="nav" class="ap" hidden><button id="ant">‹ Voltar</button><button id="sair">Sair</button><button id="prox">Avançar ›</button></div>
 <script>
 (()=>{const $=i=>document.getElementById(i);
@@ -597,7 +597,7 @@ const R=[['Mapa real – área VTS','Mapa real em 3D','Área do porto por coorde
 ['T-ORE','Modo holograma','Coloque a pirâmide no centro da tela, escureça o ambiente e aumente o brilho.',0,0,.6]];
 let n=0;
 function ir(k){n=Math.max(0,Math.min(R.length-1,k));const[cena,tit,txt,tres,pt,inc]=R[n],i=T.findIndex(t=>t.n.startsWith(cena));if(i<0)return;
- if(!!tres!==plano)$('modo').click();perto=!!pt;carregar(i);zoom=1;px0=py0=0;incl=inc;yaw=tres&&!T[i].mapa?(innerHeight>innerWidth?1.22:.6):-.3;if(tres&&cena==='T-ORE'&&innerHeight>innerWidth)yaw=-.8;if(tres&&cena==='T1 –'&&innerHeight>innerWidth)yaw=1.55;if(tres&&!T[i].mapa&&innerHeight>innerWidth)incl=Math.max(inc,.85);girar=!!(tres&&!T[i].mapa)||!tres;tour=false;
+ if(!!tres!==plano)$('modo').click();perto=!!pt;carregar(i);zoom=1;px0=py0=0;incl=inc;yaw=tres&&!T[i].mapa?(innerHeight>innerWidth?1.22:.6):0;if(tres&&cena==='T-ORE'&&innerHeight>innerWidth)yaw=-.8;if(tres&&cena==='T1 –'&&innerHeight>innerWidth)yaw=1.55;if(tres&&!T[i].mapa&&innerHeight>innerWidth)incl=Math.max(inc,.85);girar=false;tour=false;
  $('ui').classList.add('off');$('leg').innerHTML='';const b=document.createElement('b');b.textContent=(n+1)+'/'+R.length+' · '+tit;$('leg').append(b,txt);
  $('ant').disabled=n==0;$('prox').textContent=n==R.length-1?'Concluir':'Avançar ›'}
 function fim(){$('leg').hidden=$('nav').hidden=true;$('ui').classList.remove('off');perto=false;if(!plano)return;$('modo').click()}
@@ -622,7 +622,7 @@ let auto=0,anim=0;const bt=document.createElement('button');bt.textContent='▶ 
 const parar=()=>{clearInterval(auto);auto=0;bt.textContent='▶ Auto'};
 bt.onclick=()=>{if(auto)return parar();bt.textContent='❚❚ Pausar';auto=setInterval(()=>{if($('prox').textContent=='Concluir'||$('nav').hidden)return parar();$('prox').click()},9000)};
 $('prox').before(bt);$('sair').addEventListener('click',parar);
-function aproximar(){cancelAnimationFrame(anim);const t0=performance.now();(function f(t){const k=Math.min(1,Math.max(0,(t-t0)/1400));zoom=.65+.35*(1-(1-k)**3);if(k<1)anim=requestAnimationFrame(f)})(t0);$('dica').hidden=false;setTimeout(()=>$('dica').hidden=true,4000)}
+function aproximar(){cancelAnimationFrame(anim);const t0=performance.now();(function f(t){const k=Math.min(1,Math.max(0,(t-t0)/1400));zoom=1;if(k<1)anim=requestAnimationFrame(f)})(t0);$('dica').hidden=false;setTimeout(()=>$('dica').hidden=true,4000)}
 for(const i of['ini','prox','ant'])$(i).addEventListener('click',()=>{if(!$('nav').hidden)aproximar()});
 document.querySelector('canvas').addEventListener('pointerdown',()=>{cancelAnimationFrame(anim);parar()});
 })();
@@ -701,7 +701,7 @@ const far=D.far.map(f=>[f[1],f[2]]),f=(i)=>far[i-1],pier=[f(1),f(3)],pc=[(f(1)[0
 const b=n=>{const q=D.boias.find(v=>v[0]===n);return[q[1],q[2]]},meio=(a,c)=>[(a[0]+c[0])/2,(a[1]+c[1])/2];
 const t1=[];for(let i=1;i<=21;i+=2){const a=b('T1-'+String(i).padStart(2,'0')),c=b('T1-'+String(i+1).padStart(2,'0'));t1.push(meio(a,c))}
 const t2=[[1,2],[5,6],[9,10],[11,12]].map(([a,c])=>meio(b('T2-'+String(a).padStart(2,'0')),b('T2-'+String(c).padStart(2,'0'))));
-const interno=[t2[3],g(51.45,40.75+0).map((v,i)=>i?v:-41.0125),[-41.00537,-21.88267]];
+const interno=[t2[3],[-40.99613,-21.84453],[-41.01765,-21.85492],[-41.00537,-21.88267]];
 let base=G(D.terra,'#2f4a34','#7fae86');
 D.areas.forEach((a,i)=>base+=L(a.concat([a[0]]),i?'#4f8fb0':'#5fe0f0',i?1:2,i?'stroke-dasharray="6 5"':''));
 D.fund.forEach(([n,q])=>{base+=G(q,'#f2c94c18','#f2c94c');N('Fundeio '+n,q.slice(0,4).reduce((s,p)=>s+p[0]/4,0),q.slice(0,4).reduce((s,p)=>s+p[1]/4,0))});
@@ -750,7 +750,7 @@ function chao([nome,lo0,la0]){const P=GLc.getParameter(GLc.CURRENT_PROGRAM),B=GL
  GLc.depthMask(true);GLc.disableVertexAttribArray(6);GLc.disableVertexAttribArray(7);GLc.useProgram(P);GLc.bindBuffer(GLc.ARRAY_BUFFER,B);
  // troca o desenho pela foto só quando a maior parte dos blocos chegou
  if(!SAT[nome]&&tot&&ok>tot*.8){SAT[nome]=[];chaveAtual=null;mostrar()}
- const cr=document.getElementById('credito');cr.hidden=!SAT[nome];cr.textContent=esri?'Imagem: Powered by Esri · Esri, Vantor, Earthstar Geographics, GIS User Community':'Imagem de 2016 · s2maps.eu by EOX · contém dados Copernicus Sentinel modificados 2016–2017'}
+ const cr=document.getElementById('credito');cr.hidden=!SAT[nome];cr.textContent=esri?'Imagem: Powered by Esri · Esri, Vantor, Earthstar Geographics, GIS User Community':'Base de 2016, ilustrativa · s2maps.eu by EOX · contém dados Copernicus Sentinel modificados 2016–2017'}
 // mapas reais em 3D: mar, terra em relevo, canais, fundeios em placa, boias e navios (altura e navios fora de escala)
 const D3=[['Mapa real – área VTS',-40.95,-21.83,520,900,1],['Mapa real – canais',-40.95,-21.83,300,450,0],['Mapa real – estruturas',-40.95,-21.83,0,0,0],['Complexo',-41,-21.838,200,240,0]];
 for(const[nome,lo0,la0,H,boia,fundeios]of D3){const t=T.find(t=>t.n.startsWith(nome));if(!t)continue;const antigo=t.f;
@@ -767,16 +767,21 @@ for(const[nome,lo0,la0,H,boia,fundeios]of D3){const t=T.find(t=>t.n.startsWith(n
  t.f=a=>{const sat=SAT[nome];SOMBRAS.length=0;const bh=Math.min(boia||1e9,22/(EP||.02));if(sat)for(const q of sat)M.push(q);if(!sat)piso([[-41.3,-22.1],[-40.65,-22.1],[-40.65,-21.58],[-41.3,-21.58],[-41.3,-22.1]],-H-60,[10,42,70]);
   if(H&&!sat){bloco(D.terra,-H,0,[58,104,66],[120,104,74]);faixa(D.terra,H*.12,8,[176,218,180])}
   if(fundeios&&!sat)D.fund.forEach(([n,q])=>bloco(q,-H,-H*.55,[104,90,36],[150,126,46]));
-  if(boia){const yc=sat?-8:-H*.9,w=sat?.4:1;if(!sat){faixa(t1,170,yc,[36,124,200]);faixa(t2,170,yc,[36,124,200]);faixa(interno,140,14,[36,124,200])}
+  if(boia){const yc=sat?-8:-H*.9,w=sat?.4:1;if(!sat){faixa(t1,170,yc,[36,124,200]);faixa(t2,170,yc,[36,124,200]);faixa(interno,70,14,[36,124,200])}
    for(const[n,lo,la]of D.boias){if(nome==='Complexo'&&lo>-40.945)continue;const[x,z]=m(lo,la);SOMBRAS.push([x+bh*.3,z-bh*.3,bh*.7]);box(x,0,z,bh*.28,bh,bh*.28,+n.slice(3)%2?[255,80,70]:[60,230,120])}}
   if(fundeios)for(const i of[0,2,5,6,8]){const q=D.fund[i][1];barco(q.slice(0,4).reduce((v,p)=>v+p[0]/4,0),q.slice(0,4).reduce((v,p)=>v+p[1]/4,0),2000,60,[50,70,104])}
   if(nome==='Complexo'&&!sat){faixa([f(6),f(9),f(8),f(7)],70,30,[215,220,228]);faixa(pier,55,34,[255,184,77]);faixa([costa,pc],30,26,[255,241,201]);barco(pc[0]+.0012,pc[1],420,345,[50,70,104]);barco(f(8)[0]-.0022,f(8)[1],420,345,[60,64,80]);barco(t2[1][0],t2[1][1],460,240,[150,50,45])}
+  if(nome.includes('estruturas')){const linha=(q,w,y,c)=>q.slice(1).forEach((p,i)=>{const a=m(...q[i]),d=m(...p),h=Math.hypot(d[0]-a[0],d[1]-a[1])||1,u=-(d[1]-a[1])/h*w,v=(d[0]-a[0])/h*w;face([[a[0]+u,y,a[1]+v],[d[0]+u,y,d[1]+v],[d[0]-u,y,d[1]-v],[a[0]-u,y,a[1]-v]],c)});linha([f(6),f(9),f(8),f(7)],18,6,[205,210,218]);linha(pier,14,8,[255,184,77])}
   if(nome.includes('estruturas')&&!sat){faixa([f(6),f(9),f(8),f(7)],22,8,[200,206,214]);faixa(pier,14,10,[255,184,77]);faixa([costa,pc],9,6,[255,241,201]);barco(pc[0]+.0009,pc[1]-.0006,190,345,[50,70,104]);barco(f(8)[0]-.0016,f(8)[1],190,345,[60,64,80])}
   if(!sat)antigo(a);else if(nome.includes('estruturas'))for(const p of far){const[x,z]=m(...p),h=Math.min(60,14/(EP||.1));SOMBRAS.push([x,z,h]);box(x,0,z,h*.4,h,h*.4,[255,200,50])}
   else if(fundeios){D.areas.forEach(q=>faixa(q,1.3/(EP||.02),0,[80,230,240]));D.fund.forEach(([n,q])=>faixa(q,.9/(EP||.02),2,[255,210,80]))}
   if(sat&&nome.includes('estruturas')){const o=[-40.98488,-21.79533];faixa([...Array(41)].map((_,i)=>[o[0]+400*Math.cos(i*Math.PI/20)/k,o[1]+400*Math.sin(i*Math.PI/20)/110570]),1.2/(EP||.1),0,[80,230,240])}}}
 {const c=T.find(t=>t.n.startsWith('Complexo'));if(c&&c.nomes){const fora=/^(N |Acesso|Quebra-mar|Píer)/;c.nomes=c.nomes.filter(n=>!fora.test(n[0]));c.nomes.forEach(n=>{if(n[0].startsWith('Ponte'))n[0]='T1: píer e quebra-mar'})}}
 for(const t of T)if(t.mapa&&t.nomes)t.nomes=t.nomes.filter(n=>!/^(Porto$|Ref\. do porto)/.test(n[0]));
+{const xz=(lo,la)=>[(lo+40.95)*k,(la+21.83)*110570];
+ const can=T.find(t=>t.n.startsWith('Mapa real – canais'));if(can)can.nomes=[['Canal T1 (norte)',...xz(-40.935,-21.803)],['Canal T2 (sul)',...xz(-40.99,-21.851)]];
+ const est=T.find(t=>t.n.startsWith('Mapa real – estruturas'));if(est){est.nomes=est.nomes.filter(n=>/^\d$/.test(n[0]));est.nomes.push(['Píer de minério (deduzido)',...xz(-40.9848,-21.808)],['Quebra-mar (deduzido)',...xz(-40.9795,-21.801)])}
+ for(const t of T)if(t.mapa&&t.nomes)for(const n of t.nomes)if(n[0]==='F11'||n[0]==='Fundeio 11')n[0]='F11 (interno)'}
 let vb=null,atualPlana=null;const M2=$('mapa');
 function enquadrar(tipo){const q=tipo=='r'?D.areas[0].concat(D.areas[1],[[-41.07,-21.8]]):far.concat([costa,[-41.03,-21.885],[-40.955,-21.83]]);
  let a=1e9,c=-1e9,d=1e9,e=-1e9;for(const p of q){a=Math.min(a,X(p[0]));c=Math.max(c,X(p[0]));d=Math.min(d,Y(p[1]));e=Math.max(e,Y(p[1]))}
@@ -801,13 +806,13 @@ const orig=carregar;carregar=i=>{orig(i);mostrar()};
 // bússola: fixa no mapa; no T1 acompanha o giro (+x do modelo = norte, aproximado)
 const rot0=rotulos;rotulos=(a,W,Lh)=>{rot0(a,W,Lh);const t=T[atual],ok=t.mapa||(plano&&NORTE.test(t.n));$('bussola').style.display=ok?'':'none';
  if(ok)$('bussola').querySelector('g').setAttribute('transform','rotate('+(t.plana?0:(t.mapa?Math.atan2(-Math.sin(a),Math.cos(a)*Math.sin(incl)):Math.atan2(Math.cos(a),Math.sin(a)*Math.sin(incl)))*180/Math.PI)+')')};
-function abrir(i){if(!plano)$('modo').click();perto=false;zoom=1;px0=py0=0;carregar(i);const em=innerHeight>innerWidth;yaw=T[i].mapa?-.3:em?(T[i].n.startsWith('T-ORE')?-.8:T[i].n.startsWith('T1 ')?1.55:1.22):.6;incl=T[i].mapa?.8:.85;girar=false;tour=false}
+function abrir(i){if(!plano)$('modo').click();perto=false;zoom=1;px0=py0=0;carregar(i);const em=innerHeight>innerWidth;yaw=T[i].mapa?0:em?(T[i].n.startsWith('T-ORE')?-.8:T[i].n.startsWith('T1 ')?1.55:1.22):.6;incl=T[i].mapa?.8:.85;girar=false;tour=false}
 const folha=$('folha');function fechar(){folha.hidden=true}
 function item(txt,fn){const b=document.createElement('button');b.textContent=txt;b.onclick=()=>{fechar();fn()};folha.append(b)}
 const tit=t=>{const h=document.createElement('h3');h.textContent=t;folha.append(h)};
 $('bc').onclick=()=>{if(!folha.hidden)return fechar();folha.innerHTML='';folha.hidden=false;
  const grupo=(nome,filtro)=>{tit(nome);const peso=n=>n.includes('área')?0:n.startsWith('Complexo')?1:2;T.map((t,i)=>[t,i]).sort((a,b)=>peso(a[0].n)-peso(b[0].n)).forEach(([t,i])=>filtro(t.n)&&item(t.n.split(' (')[0],()=>abrir(i)))};
- grupo('MAPA REAL EM 3D',n=>T.some(t=>t.n===n&&t.mapa&&!t.plana));grupo('T1 · TERMINAL NO MAR',n=>NORTE.test(n));grupo('T2 · TERMINAIS E BASES',n=>!NORTE.test(n)&&!T.some(t=>t.n===n&&t.mapa))};
+ item(girar?'Pausar giro da câmera':'Girar a câmera',()=>{girar=!girar});grupo('MAPA REAL EM 3D',n=>T.some(t=>t.n===n&&t.mapa&&!t.plana));grupo('T1 · TERMINAL NO MAR',n=>NORTE.test(n));grupo('T2 · TERMINAIS E BASES',n=>!NORTE.test(n)&&!T.some(t=>t.n===n&&t.mapa))};
 $('bl').onclick=()=>{if(!folha.hidden)return fechar();folha.innerHTML='';folha.hidden=false;const t=T[atual];
  const cor=(c,x)=>{const d=document.createElement('div');d.innerHTML=`<span style="display:inline-block;width:14px;height:14px;background:${c};border-radius:3px;vertical-align:-2px;margin-right:8px"></span>${x}`;d.style.margin='6px 0';folha.append(d)};
  tit('LEGENDA');if(t.mapa){const n=t.n;
@@ -815,11 +820,11 @@ $('bl').onclick=()=>{if(!folha.hidden)return fechar();folha.innerHTML='';folha.h
  :[['#3a6842','Terra (limite do município, simplificado)'],['#247cc8','Canais (traçado ligando boias)'],['#ff5046','Boia encarnada'],['#3ce678','Boia verde']];
  if(n.includes('área'))V.push(['#685a24','Áreas de fundeio F1 a F11'],['#50e6f0','Área de monitoramento (VTS)']);
  if(n.startsWith('Complexo'))V.push(['#d7dce4','Quebra-mar (deduzido)'],['#ffb84d','Píer de minério (deduzido)']);
- V.forEach(v=>cor(...v));const d=document.createElement('p');d.textContent='Fontes: Procedimento VTS do Porto do Açu, Ferroport e limite municipal (base IBGE, via municipal-brazilian-geodata). Alturas e navios fora de escala.';folha.append(d);item(CHAVE?'Trocar ou apagar a chave Esri':'Imagem em alta resolução (chave Esri)',()=>{const v=prompt('Cole a chave da ArcGIS Location Platform (vazio = imagem de 2016). Ela fica só neste aparelho.',CHAVE);if(v===null)return;try{localStorage.setItem('holo-esri',v.trim())}catch(e){}location.reload()})}else if(t.plana){[['#2f4a34','Terra (limite do município, simplificado)'],['#3aa0ff','Canais'],['#d9dee3','Quebra-mar (deduzido)'],['#ffb84d','Píer de minério (deduzido)'],['#fff1c9','Ponte (direção aproximada)'],['#f2c94c','Áreas de fundeio'],['#5fe0f0','Área de monitoramento (VTS)'],['#ff5a4d','Boia encarnada'],['#3ddc75','Boia verde'],['#ffe066','Farolete']].forEach(v=>cor(...v))}
+ V.forEach(v=>cor(...v));const d=document.createElement('p');d.textContent=(n.startsWith('Complexo')||n.includes('Mapa real')?'F11 é um fundeio interno, dentro do canal do T2. A foto de fundo é de 2016 (cerca de 10 m) e apenas ilustrativa: não mostra obras posteriores. ':'')+'Fontes: Procedimento VTS do Porto do Açu, Ferroport e limite municipal (base IBGE, via municipal-brazilian-geodata). Alturas e navios fora de escala.';folha.append(d);item(CHAVE?'Trocar ou apagar a chave Esri':'Imagem em alta resolução (chave Esri)',()=>{const v=prompt('Cole a chave da ArcGIS Location Platform (vazio = imagem de 2016). Ela fica só neste aparelho.',CHAVE);if(v===null)return;try{localStorage.setItem('holo-esri',v.trim())}catch(e){}location.reload()})}else if(t.plana){[['#2f4a34','Terra (limite do município, simplificado)'],['#3aa0ff','Canais'],['#d9dee3','Quebra-mar (deduzido)'],['#ffb84d','Píer de minério (deduzido)'],['#fff1c9','Ponte (direção aproximada)'],['#f2c94c','Áreas de fundeio'],['#5fe0f0','Área de monitoramento (VTS)'],['#ff5a4d','Boia encarnada'],['#3ddc75','Boia verde'],['#ffe066','Farolete']].forEach(v=>cor(...v))}
  else{[['#b04a3c','Navios'],['#ffc328','Guindastes e torres'],['#bcd8ee','Galpões e edificações'],['#788c9e','Cais e píeres'],['#e68c3c','Carretéis e tubulações']].forEach(v=>cor(...v));
   $('fontes').click();const d=document.createElement('div');d.style.cssText='margin-top:12px;font-size:13px';d.innerHTML=$('info').innerHTML.split('<b>De fontes:')[0];$('info').hidden=true;folha.append(d)}
  const a=document.createElement('p');a.textContent='Não usar para navegação. Formas em terra são ilustrativas.';folha.append(a);item('Fechar',()=>{})};
-$('bv').onclick=()=>{fechar();$('modo').click();girar=!plano;mostrar()};
+$('bv').onclick=()=>{fechar();$('modo').click();girar=false;mostrar()};
 $('ba').onclick=()=>{fechar();$('ini').click()};
 for(const id of['ini','prox','ant','sair','exp','denovo','livre'])$(id)&&$(id).addEventListener('click',()=>setTimeout(()=>{const ap=!$('nav').hidden;$('barra').hidden=ap;if(id=='exp'||id=='livre'||id=='sair')abrir(T.findIndex(t=>t.n.startsWith('Mapa real – área')));mostrar()},0));
 addEventListener('resize',mostrar);abrir(T.findIndex(t=>t.n.startsWith('Mapa real – área')));
@@ -847,6 +852,19 @@ c.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!document.hidden
 </script>
 
 <style>span[style*=absolute]{font-size:14px!important;font-weight:600}</style>
+<style>#fundo{position:fixed;inset:0;z-index:13;background:#0006;touch-action:none}#fundo[hidden]{display:none}
+#folha #fechar{position:sticky;top:0;float:right;width:44px;height:44px;margin:0 0 4px 8px;padding:0;text-align:center;font-size:18px;z-index:1}
+#folha button.atual{border-color:#7ff3ff;background:#11566b;font-weight:600}</style>
+<div id="fundo" hidden></div>
+<script>
+// menus: fecham ao tocar fora, no ✕ ou com Esc; a cena aberta fica destacada na lista
+(()=>{const F=document.getElementById('folha'),B=document.getElementById('fundo'),fechar=()=>F.hidden=true;
+new MutationObserver(()=>{B.hidden=F.hidden;if(F.hidden||document.getElementById('fechar'))return;
+ const x=document.createElement('button');x.id='fechar';x.textContent='✕';x.setAttribute('aria-label','Fechar');x.onclick=fechar;F.prepend(x);F.scrollTop=0;
+ const n=T[atual].n.split(' (')[0];for(const b of F.querySelectorAll('button'))if(b.textContent===n)b.classList.add('atual')}).observe(F,{attributes:true,childList:true,attributeFilter:['hidden']});
+B.addEventListener('click',fechar);addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
+})();
+</script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

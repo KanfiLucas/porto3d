@@ -581,7 +581,7 @@ let ultimo=0;addEventListener('error',()=>{if(Date.now()-ultimo<5000)return;ulti
 #capa{inset:0;background:#000e;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px}#capa h1{font-size:28px;margin:0 0 8px}#capa p{max-width:420px;line-height:1.45}
 #leg{top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#000d,#0000);pointer-events:none}#leg b{font-size:19px;display:block;margin-bottom:4px}#nav{bottom:0;left:0;right:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.ap[hidden],#capa[hidden]{display:none}</style>
 <div id="capa" class="ap"><h1>Porto do Açu em 3D</h1><p>Holografia dos terminais de São João da Barra (RJ).<br><b>Pré-teste:</b> medidas e coordenadas vêm de documentos publicados; a forma de prédios e equipamentos é ilustrativa.</p>
-<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.6">versão 12</small></div>
+<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.6">versão 14</small></div>
 <div id="leg" class="ap" hidden></div><div id="nav" class="ap" hidden><button id="ant">‹ Voltar</button><button id="sair">Sair</button><button id="prox">Avançar ›</button></div>
 <script>
 (()=>{const $=i=>document.getElementById(i);
@@ -825,8 +825,8 @@ $('bl').onclick=()=>{if(!folha.hidden)return fechar();folha.innerHTML='';folha.h
   $('fontes').click();const d=document.createElement('div');d.style.cssText='margin-top:12px;font-size:13px';d.innerHTML=$('info').innerHTML.split('<b>De fontes:')[0];$('info').hidden=true;folha.append(d)}
  const a=document.createElement('p');a.textContent='Não usar para navegação. Formas em terra são ilustrativas.';folha.append(a);item('Fechar',()=>{})};
 $('bv').onclick=()=>{fechar();$('modo').click();girar=false;mostrar()};
-$('ba').onclick=()=>{fechar();$('ini').click()};
-for(const id of['ini','prox','ant','sair','exp','denovo','livre'])$(id)&&$(id).addEventListener('click',()=>setTimeout(()=>{const ap=!$('nav').hidden;$('barra').hidden=ap;if(id=='exp'||id=='livre'||id=='sair')abrir(T.findIndex(t=>t.n.startsWith('Mapa real – área')));mostrar()},0));
+let antesAp=-1;$('ba').onclick=()=>{fechar();antesAp=atual;$('ini').click()};
+for(const id of['ini','prox','ant','sair','exp','denovo','livre'])$(id)&&$(id).addEventListener('click',()=>setTimeout(()=>{const ap=!$('nav').hidden;$('barra').hidden=ap;if(id=='exp'||id=='livre'||id=='sair'){abrir(antesAp>=0?antesAp:T.findIndex(t=>t.n.startsWith('Mapa real – área')));antesAp=-1}mostrar()},0));
 addEventListener('resize',mostrar);abrir(T.findIndex(t=>t.n.startsWith('Mapa real – área')));
 })();
 </script>
@@ -865,6 +865,23 @@ new MutationObserver(()=>{B.hidden=F.hidden;if(F.hidden||document.getElementById
 B.addEventListener('click',fechar);addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
 })();
 </script>
+<script>
+// deslizar o menu para baixo (quando já está no topo) também fecha
+(()=>{const F=document.getElementById('folha');let y=null;
+F.addEventListener('touchstart',e=>y=F.scrollTop<=0?e.touches[0].clientY:null,{passive:true});
+F.addEventListener('touchend',e=>{if(y!==null&&e.changedTouches[0].clientY-y>90)F.hidden=true;y=null},{passive:true});
+})();
+</script>
+<style>
+/* celular deitado: barra baixa e centralizada, texto curto e menu em duas colunas */
+@media (orientation:landscape) and (max-height:500px){
+#barra{left:50%;right:auto;transform:translateX(-50%);width:min(520px,92%);background:none;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+#barra button{padding:6px 2px;font-size:13px;background:#0a2a38e6}
+#topo{right:50%;padding-top:calc(6px + env(safe-area-inset-top));background:none;text-shadow:0 0 4px #000}#topo b{font-size:15px}#topo span{max-height:2.6em}
+#credito{bottom:calc(48px + env(safe-area-inset-bottom))!important;max-width:45%!important}
+#folha{max-height:92%;left:auto;width:min(440px,70%);border-radius:16px 0 0 0;border-left:1px solid #2a8fa8}
+span[style*=absolute]{font-size:11px!important}#nav button{padding:6px 12px}#leg{padding-bottom:4px;background:none;text-shadow:0 0 4px #000}#leg b{font-size:15px}}
+</style>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

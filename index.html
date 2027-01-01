@@ -410,7 +410,7 @@ function loop(t){
  if(plano){gl.uniform2f(u.incl,Math.cos(incl),Math.sin(incl));gl.uniform1f(u.s,Math.min(W,L)/((T[atual].mapa?2.1:1.75)*raio)*zoom);gl.uniform1f(u.d,0);gl.uniform1f(u.inv,-1);
   let dx=0,dy=0;{const co=Math.cos(ang),si=Math.sin(ang),se=Math.sin(incl),ce=Math.cos(incl);let a=1e9,b=-1e9,c=1e9,d=-1e9;
    const so=perto&&(M.find(q=>q.nav)||{}).nav;for(const q of(T[atual].canto?M.slice(-10):M))if(q.agua!==1&&(!so||q.nav===so))for(const[x,y,z]of q.p){const X=x*co-z*si,Y=(x*si+z*co)*se+y*ce*1.25;a=Math.min(a,X);b=Math.max(b,X);c=Math.min(c,Y);d=Math.max(d,Y)}
-   if(b>a){const e=(so?.62:.92)*Math.min(W/(b-a),L*.66/(d-c))*zoom;gl.uniform1f(u.s,e);dx=-(a+b)/2*e;dy=-(c+d)/2*e;EP=e;DX=dx;DY=dy}}
+   if(b>a){const e=(T[atual].n.includes('área VTS')?.54:so?.62:.92)*Math.min(W/(b-a),L*.66/(d-c))*zoom;gl.uniform1f(u.s,e);dx=-(a+b)/2*e;dy=-(c+d)/2*e;EP=e;DX=dx;DY=dy}}
   gl.uniform2f(u.desl,2*(dx+px0)/W,2*(dy-py0)/H)}
  for(let k=0;k<(plano?1:4);k++){gl.uniform1f(u.a,mesmo?ang:ang-k*Math.PI/2);gl.uniform1f(u.th,-k*Math.PI/2);gl.drawArrays(gl.TRIANGLES,0,n);if(nl)gl.drawArrays(gl.LINES,n,nl)}
  // guia de centralização: pontos no centro e cantos do quadrado central
@@ -580,8 +580,8 @@ let ultimo=0;addEventListener('error',()=>{if(Date.now()-ultimo<5000)return;ulti
 <style>.ap{position:fixed;z-index:20;color:#eaffff;font:15px system-ui,sans-serif;text-align:center}.ap button{font:inherit;padding:10px 16px;margin:4px;border-radius:8px;border:1px solid #2aa;background:#062a33;color:#eaffff}
 #capa{inset:0;background:#000e;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px}#capa h1{font-size:28px;margin:0 0 8px}#capa p{max-width:420px;line-height:1.45}
 #leg{top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#000d,#0000);pointer-events:none}#leg b{font-size:19px;display:block;margin-bottom:4px}#nav{bottom:0;left:0;right:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.ap[hidden],#capa[hidden]{display:none}</style>
-<div id="capa" class="ap"><h1>Porto do Açu em 3D</h1><p>Holografia dos terminais de São João da Barra (RJ).<br><b>Modelo esquemático de visualização, não é carta náutica.</b><br> medidas e coordenadas vêm de documentos publicados; a forma de prédios e equipamentos é ilustrativa.</p>
-<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.6">versão 20</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
+<div id="capa" class="ap"><h1>Porto do Açu em 3D</h1><p>Holografia dos terminais de São João da Barra (RJ).<br><b>Modelo esquemático de visualização, não é carta náutica.</b><br>Medidas e coordenadas vêm de documentos publicados; a forma de prédios e equipamentos é ilustrativa.</p>
+<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.6">versão 21</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
 <div id="leg" class="ap" hidden></div><div id="nav" class="ap" hidden><button id="ant">‹ Voltar</button><button id="sair">Sair</button><button id="prox">Avançar ›</button></div>
 <script>
 (()=>{const $=i=>document.getElementById(i);
@@ -622,21 +622,21 @@ let auto=0,anim=0;const bt=document.createElement('button');bt.textContent='▶ 
 const parar=()=>{clearInterval(auto);auto=0;bt.textContent='▶ Auto'};
 bt.onclick=()=>{if(auto)return parar();bt.textContent='❚❚ Pausar';auto=setInterval(()=>{if($('prox').textContent=='Concluir'||$('nav').hidden)return parar();$('prox').click()},9000)};
 $('prox').before(bt);$('sair').addEventListener('click',parar);
-function aproximar(){const z=/^(T-OIL|T-MULT)/.test(T[atual].n)?1.25:T[atual].n.includes('estruturas')?.8:1;cancelAnimationFrame(anim);const t0=performance.now();(function f(t){const k=Math.min(1,Math.max(0,(t-t0)/1400));zoom=z;if(k<1)anim=requestAnimationFrame(f)})(t0);$('dica').hidden=false;setTimeout(()=>$('dica').hidden=true,4000)}
+function aproximar(){const z=/^(T-OIL|T-MULT)/.test(T[atual].n)?(T[atual].n.startsWith('T-OIL')?1.5:1.25):T[atual].n.includes('estruturas')?.8:1;cancelAnimationFrame(anim);const t0=performance.now();(function f(t){const k=Math.min(1,Math.max(0,(t-t0)/1400));zoom=z;if(k<1)anim=requestAnimationFrame(f)})(t0);$('dica').hidden=false;setTimeout(()=>$('dica').hidden=true,4000)}
 for(const i of['ini','prox','ant'])$(i).addEventListener('click',()=>{if(!$('nav').hidden)aproximar()});
 document.querySelector('canvas').addEventListener('pointerdown',()=>{cancelAnimationFrame(anim);parar()});
 })();
 </script>
 <script>
 // nomes das partes de cada cena (posições do próprio modelo, em metros)
-(()=>{const N={'Molhe Sul':[['Enrocamento',60,62],['Atracação',-20,0]],'GO Tratch':[['Tanques',33,74],['Galpão de tratamento',-30,88],['Barreira de contenção',0,-28],['Embarcação',0,0]],'GNA':[['Usina',-60,185],['Subestação',145,180],['Navios de gás',-10,-60]],'T1 –':[['Píer de minério',120,0],['Quebra-mar e petróleo',0,-560],['Ponte de acesso',-232,320]],
+(()=>{const N={'Molhe Sul':[['Enrocamento',60,62],['Atracação',-20,0]],'GO Tratch':[['Tanques',33,74],['Galpão de tratamento',-30,88],['Barreira de contenção',0,-28],['Embarcação',0,0]],'GNA':[['Usina',-60,185],['Subestação',145,180],['FSRU',-20,-25],['Metaneiro (GNL)',0,-108]],'T1 –':[['Píer de minério',120,0],['Quebra-mar e petróleo',0,-560],['Ponte de acesso',-232,320]],
 'T-ORE':[['Píer (442 m)',150,0],['Berço Oeste',-190,13],['Berço Leste',-190,-13],['Ponte de acesso',-232,330]],
 'T-OIL':[['Quebra-mar (47 caixões)',150,45],['Berço Sul',-462,20],['Berço Central',-12,20],['Berço Norte',438,20]],
 'T-MULT':[['Cais de 500 m',20,40],['Pátio de cargas',-160,30],['Navio de carga',-122,-83]],
 'TLA':[['Tancagem',0,130],['Berço 1',0,0],['Berço 2',215,-4]],
 'DOME':[['Galpões',-40,95],['Posição MED 1',155,-25],['Navio de apoio',0,0]],
 'Aliseo':[['Contêineres',-95,75],['Balsa',85,0],['Galpão',80,118]],
-'B-Port':[['9 dársenas cobertas',-60,70],['Cais reto',-150,-30],['Dique flutuante',140,-60],['Galpões',0,185]],
+'B-Port':[['9 dársenas cobertas',-60,70],['Cais reto',-190,-45],['Dique flutuante',140,-60],['Galpões',0,185]],
 'Intermoor':[['Âncoras',-20,84],['Amarras',0,124],['Navio de apoio',20,0]],
 'NOV':[['Carretéis de tubos',0,78],['Fábrica',-40,150]],
 'TechnipFMC':[['Torre de lançamento',-72,4],['Carretéis',100,62],['Fábrica',30,150]]};
@@ -772,6 +772,7 @@ for(const[nome,lo0,la0,H,boia,fundeios]of D3){const t=T.find(t=>t.n.startsWith(n
   if(fundeios)for(const i of[0,2,5,6,8]){const q=D.fund[i][1];barco(q.slice(0,4).reduce((v,p)=>v+p[0]/4,0),q.slice(0,4).reduce((v,p)=>v+p[1]/4,0),1100,60,[50,70,104])}
   if(nome==='Complexo'&&!sat){faixa([f(6),f(9),f(8),f(7)],70,30,[215,220,228]);faixa(pier,55,34,[255,184,77]);faixa([costa,pc],30,26,[255,241,201]);barco(pc[0]+.0012,pc[1],420,345,[50,70,104]);barco(f(8)[0]-.0022,f(8)[1],420,345,[60,64,80]);barco(t2[1][0],t2[1][1],460,240,[150,50,45])}
   if(sat&&boia){const tr=(q,c)=>q.slice(1).forEach((p,i)=>{const a=q[i];for(let j=0;j<8;j+=2){const L=u=>[a[0]+(p[0]-a[0])*u/8,a[1]+(p[1]-a[1])*u/8];faixa([L(j),L(j+1)],1.1/(EP||.02),3,c)}});tr(t1,[120,200,255]);tr(t2,[120,200,255]);tr(interno,[120,200,255])}
+  if(nome.includes('estruturas'))box(...((p)=>[p[0],0,p[1]])(m(...costa)),1,1,1,[255,241,201]);
   if(nome.includes('estruturas')){const linha=(Q,w,y,c)=>{const q=[];Q.slice(1).forEach((p,i)=>{for(let j=0;j<=10;j++)q.push([Q[i][0]+(p[0]-Q[i][0])*j/10,Q[i][1]+(p[1]-Q[i][1])*j/10])});q.slice(1).forEach((p,i)=>{if(i%2)return;const a=m(...q[i]),d=m(...p),h=Math.hypot(d[0]-a[0],d[1]-a[1])||1,u=-(d[1]-a[1])/h*w,v=(d[0]-a[0])/h*w;face([[a[0]+u,y,a[1]+v],[d[0]+u,y,d[1]+v],[d[0]-u,y,d[1]-v],[a[0]-u,y,a[1]-v]],c)})};linha([f(6),f(9),f(8),f(7)],18,6,[205,210,218]);linha(pier,14,8,[255,184,77])}
   if(nome.includes('estruturas')&&!sat){faixa([f(6),f(9),f(8),f(7)],22,8,[200,206,214]);faixa(pier,14,10,[255,184,77]);faixa([costa,pc],9,6,[255,241,201]);barco(pc[0]+.0009,pc[1]-.0006,190,345,[50,70,104]);barco(f(8)[0]-.0016,f(8)[1],190,345,[60,64,80])}
   if(!sat)antigo(a);else if(nome.includes('estruturas'))for(const p of far){const[x,z]=m(...p),h=Math.min(60,14/(EP||.1));SOMBRAS.push([x,z,h]);box(x,0,z,h*.4,h,h*.4,[255,200,50])}
@@ -808,7 +809,7 @@ const orig=carregar;carregar=i=>{orig(i);mostrar()};
 const rot0=rotulos;rotulos=(a,W,Lh)=>{rot0(a,W,Lh);const t=T[atual],ok=t.mapa||(plano&&NORTE.test(t.n));$('bussola').style.display=ok?'':'none';
  if(ok)$('bussola').querySelector('g').setAttribute('transform','rotate('+(t.plana?0:(t.mapa?Math.atan2(-Math.sin(a),Math.cos(a)*Math.sin(incl)):Math.atan2(Math.cos(a),Math.sin(a)*Math.sin(incl)))*180/Math.PI)+')')};
 function abrir(i){if(!plano)$('modo').click();perto=false;zoom=1;px0=py0=0;carregar(i);const em=innerHeight>innerWidth;yaw=T[i].mapa?0:em?(T[i].n.startsWith('T-ORE')?-.8:T[i].n.startsWith('T1 ')?1.55:1.22):.6;incl=T[i].mapa?.8:.85;zoom=T[i].n.includes('estruturas')?.8:1;girar=false;tour=false}
-const folha=$('folha');function fechar(){folha.hidden=true}
+window.abrir=abrir;const folha=$('folha');function fechar(){folha.hidden=true}
 function item(txt,fn){const b=document.createElement('button');b.textContent=txt;b.onclick=()=>{fechar();fn()};folha.append(b)}
 const tit=t=>{const h=document.createElement('h3');h.textContent=t;folha.append(h)};
 $('bc').onclick=()=>{if(!folha.hidden)return fechar();folha.innerHTML='';folha.hidden=false;
@@ -819,7 +820,7 @@ $('bl').onclick=()=>{if(!folha.hidden)return fechar();folha.innerHTML='';folha.h
  tit('LEGENDA');if(t.mapa){const n=t.n;
  const V=n.includes('estruturas')?[['#ffc832','Faroletes numerados (coordenadas publicadas)'],['#50e6f0','Bacia de evolução, 800 m'],['#d9dee3','Quebra-mar (esquemático)'],['#ffb84d','Píer de minério (esquemático)']]
  :[['#78c8ff','Canal atual (tracejado esquemático)'],['#ff5046','Boia encarnada'],['#3ce678','Boia verde']];
- if(n.includes('área'))V.push(['#ffd250','Fundeios F1 a F10 (F11 é interno, no canal do T2)'],['#50e6f0','Limite portuário (área VTS, administrativo e esquemático)']);
+ if(n.includes('área'))V.push(['transparent;border:2px solid #ffd250;box-sizing:border-box','Fundeios F1 a F10 (contorno). F11 é interno, no canal do T2'],['#50e6f0','Limite portuário (área VTS, administrativo e esquemático)']);
  if(n.startsWith('Complexo'))V.push(['#d7dce4','Quebra-mar (esquemático)'],['#ffb84d','Píer de minério (esquemático)']);
  V.forEach(v=>cor(...v));const d=document.createElement('p');d.textContent=(n.startsWith('Complexo')||n.includes('Mapa real')?'F11 é um fundeio interno, dentro do canal do T2. A foto de fundo é de 2016 (cerca de 10 m) e apenas ilustrativa: não mostra obras posteriores. ':'')+'Fontes: Procedimento VTS do Porto do Açu, Ferroport e limite municipal (base IBGE, via municipal-brazilian-geodata). Alturas e navios fora de escala.';folha.append(d)}else if(t.plana){[['#2f4a34','Terra (limite do município, simplificado)'],['#3aa0ff','Canais'],['#d9dee3','Quebra-mar (esquemático)'],['#ffb84d','Píer de minério (esquemático)'],['#fff1c9','Ponte (direção aproximada)'],['#f2c94c','Áreas de fundeio'],['#5fe0f0','Área de monitoramento (VTS)'],['#ff5a4d','Boia encarnada'],['#3ddc75','Boia verde'],['#ffe066','Farolete']].forEach(v=>cor(...v))}
  else{[['#b04a3c','Navios'],['#ffc328','Guindastes e torres'],['#bcd8ee','Galpões e edificações'],['#788c9e','Cais e píeres'],['#e68c3c','Carretéis e tubulações']].forEach(v=>cor(...v));
@@ -832,12 +833,12 @@ addEventListener('resize',mostrar);abrir(T.findIndex(t=>t.n.startsWith('Mapa rea
 })();
 </script>
 <style>body.limpo #topo,body.limpo #barra,body.limpo #bussola,body.limpo #leg,body.limpo #nav{visibility:hidden!important}
-#toque{position:fixed;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));text-align:center;font:12px system-ui;color:#567;pointer-events:none;display:none}body.limpo #toque{display:block}</style>
+#toque{position:fixed;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));text-align:center;font:12px system-ui;color:#567;pointer-events:none;display:none}body.limpo #toque{display:none}</style>
 <div id="toque">toque para mostrar os botões</div>
 <script>
 // na pirâmide a tela se limpa sozinha, para o reflexo não pegar botões nem textos
 (()=>{const c=document.querySelector('canvas'),B=document.body;let relogio=0,estado='',ini=null;
-const agendar=()=>{clearTimeout(relogio);B.classList.remove('limpo');if(!plano&&document.getElementById('capa').hidden)relogio=setTimeout(()=>{if(!plano&&document.getElementById('folha').hidden&&document.getElementById('final').hidden)B.classList.add('limpo')},4500)};
+const agendar=()=>{clearTimeout(relogio);B.classList.remove('limpo');if(!plano&&document.getElementById('capa').hidden)relogio=setTimeout(()=>{if(!plano&&document.getElementById('folha').hidden&&document.getElementById('final').hidden)B.classList.add('limpo')},document.getElementById('nav').hidden?30:4500)};
 setInterval(()=>{const e=plano+'|'+atual+'|'+document.getElementById('capa').hidden+'|'+document.getElementById('folha').hidden;if(e!==estado){estado=e;agendar()}},250);
 c.addEventListener('pointerdown',e=>ini=[e.clientX,e.clientY]);
 c.addEventListener('pointerup',e=>{if(plano||!ini||Math.hypot(e.clientX-ini[0],e.clientY-ini[1])>8)return;if(B.classList.contains('limpo'))agendar();else{clearTimeout(relogio);B.classList.add('limpo')}});
@@ -927,7 +928,7 @@ const F=[[/^Píer \(442/,P,'Píer de minério de 442 × 25 m, com dois berços (
 [/^Embarcação/,P,'GO Tratch, berço 1: embarcações de até 91,1 × 25 m. Fonte: Parâmetros Operacionais, fev/2026. O barco desenhado é representativo.'],
 [/^Tancagem/,P,'O TLA tem 108.000 m³ de armazenagem licenciada. A quantidade e o tamanho dos tanques desenhados são ilustrativos.'],
 [/^Berço [12]$/,P,'TLA: o berço 1 recebe navios-tanque de até 185 × 33 m; o berço 2, apoio de até 95 × 20 m. Fonte: Parâmetros Operacionais, fev/2026.'],
-[/^Navios de gás/,P,'O navio-tipo do GNA tem 300 × 52 m (Parâmetros Operacionais, fev/2026). O segundo navio desenhado é ilustrativo.'],
+[/^FSRU|^Metaneiro/,P,'O navio-tipo do GNA tem 300 × 52 m (Parâmetros Operacionais, fev/2026). O segundo navio desenhado é ilustrativo.'],
 [/^9 dársenas/,P,'A B-Port tem 9 dársenas cobertas. A forma desenhada é ilustrativa.'],
 [/^Dique/,P,'Dique flutuante da B-Port. A forma desenhada é ilustrativa.']];
 rot.addEventListener('click',e=>{const t=e.target.textContent;if(!t||e.target===rot||t.startsWith('N '))return;
@@ -937,27 +938,68 @@ rot.addEventListener('click',e=>{const t=e.target.textContent;if(!t||e.target===
  fo.innerHTML='';fo.append(h,b,p,c);fo.hidden=false});
 })();
 </script>
-<style>#zm{position:fixed;right:8px;top:35%;z-index:11;display:flex;flex-direction:column;gap:6px}#zm button,#hc button{width:44px;height:44px;font-size:20px;color:#eaffff;background:#0a2a38d9;border:1px solid #2a8fa8;border-radius:10px}
+<style>#zm{position:fixed;right:8px;top:60%;z-index:11;display:flex;flex-direction:column;gap:6px}#zm button,#hc button{width:44px;height:44px;font-size:20px;color:#eaffff;background:#0a2a38d9;border:1px solid #2a8fa8;border-radius:10px}
 #hc{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));z-index:22;display:flex;gap:8px;justify-content:center}#hc[hidden],#zm[hidden]{display:none}#hc button{width:auto;min-width:48px;padding:0 12px;font-size:15px}
 #av{pointer-events:none;position:fixed;left:12px;right:12px;top:42%;z-index:30;background:#061826f2;color:#eaffff;border:1px solid #7ff3ff;border-radius:12px;padding:14px;text-align:center;font:15px system-ui}#av[hidden]{display:none}
 #carga{position:fixed;left:50%;transform:translateX(-50%);top:calc(100px + env(safe-area-inset-top));z-index:11;background:#061826e6;color:#eaffff;border-radius:14px;padding:6px 14px;font:13px system-ui}#carga[hidden]{display:none}</style>
-<div id="zm" hidden><button aria-label="Aproximar">+</button><button aria-label="Afastar">−</button><button aria-label="Recentrar">⌂</button></div><div id="hc" hidden><button>−</button><button>+</button><button>Girar</button><button>Sair do holograma</button></div><div id="av" hidden></div><div id="carga" hidden>⏳ Carregando satélite…</div>
+<div id="zm" hidden><button aria-label="Aproximar">+</button><button aria-label="Afastar">−</button><button aria-label="Recentrar">⌂</button></div><div id="hc" hidden><button>−</button><button>+</button><button>▶ Retomar giro</button><button>Sair do holograma</button></div><div id="av" hidden></div><div id="dicag" hidden>Arraste: girar · pinça: zoom</div><div id="carga" hidden>⏳ Carregando satélite…</div>
 <script>
-(()=>{const $=i=>document.getElementById(i),c=document.querySelector('canvas');let ta=0,tam=1,antes='',desde=0,dica=false;
+(()=>{const $=i=>document.getElementById(i),c=document.querySelector('canvas');let ta=0,tam=.86,antes='',desde=0,dica=false;
 window.semAviso=()=>{$('av').hidden=true};
 $('nav').addEventListener('click',()=>$('av').hidden=true);window.aviso=x=>{const a=$('av');a.textContent=x;a.hidden=false;clearTimeout(ta);ta=setTimeout(()=>a.hidden=true,3500)};
 const[mais,menos,casa]=$('zm').children;mais.onclick=()=>zoom=Math.min(12,zoom*1.3);menos.onclick=()=>zoom=Math.max(.4,zoom/1.3);casa.onclick=()=>{zoom=T[atual].n.includes('estruturas')?.8:1;px0=py0=0;yaw=T[atual].mapa?0:innerHeight>innerWidth?1.22:.6;incl=.8;carregar(atual)};
-const[hm,hp,hg,hs]=$('hc').children,esc=v=>{tam=Math.max(.6,Math.min(1.5,v));c.style.transform='scale('+tam+')'};hm.onclick=()=>esc(tam-.1);hp.onclick=()=>esc(tam+.1);hg.onclick=()=>{girar=!girar;hg.textContent=girar?'Pausar':'Girar'};hs.onclick=()=>$('bv').click();
-c.addEventListener('pointerup',()=>{if(!plano&&$('nav').hidden){$('hc').hidden=false;clearTimeout(c.t);c.t=setTimeout(()=>$('hc').hidden=true,5000)}});
+const[hm,hp,hg,hs]=$('hc').children,esc=v=>{tam=Math.max(.6,Math.min(1.5,v));c.style.transform='scale('+tam+')'};hm.onclick=()=>esc(tam-.1);hp.onclick=()=>esc(tam+.1);hg.onclick=()=>{girar=!girar;hg.textContent=girar?'❚❚ Pausar giro':'▶ Retomar giro'};hs.onclick=()=>$('bv').click();
+c.addEventListener('pointerup',()=>{if(!plano&&$('nav').hidden){$('hc').hidden=false;$('hc').hidden=c.aberto=!c.aberto;$('hc').hidden=!c.aberto}});
 // texto das cenas de mapa: data da base e siglas
-for(const t of T)if(t.mapa&&!t.plana){t.i+='. Base de satélite de 2016, ilustrativa.'+(t.n.includes('área')?' F1 a F11: áreas de fundeio. Contorno ciano: limite VTS, administrativo e esquemático.':t.n.includes('canais')?' Tracejado: canal atual esquemático.':'')}
+for(const t of T)if(t.mapa&&!t.plana){t.i+='. Base de satélite de 2016, ilustrativa.'+(t.n.includes('área')?' F1 a F11: áreas de fundeio. F11 é interno, no canal do T2, que a foto de 2016 ainda não mostra como hoje. Contorno ciano: limite VTS, administrativo e esquemático.':t.n.includes('canais')?' Tracejado: canal atual esquemático.':'')}
 const cx=T.find(t=>t.n.startsWith('Complexo'));if(cx&&cx.nomes)cx.nomes.push(['T2 (canal)',(-41.000+41)*103340,(-21.846+21.838)*110570]);
 setInterval(()=>{const t=T[atual],livre=$('capa').hidden&&$('nav').hidden&&$('folha').hidden&&$('final').hidden;
- $('zm').hidden=!(livre&&plano);if(plano){$('hc').hidden=true;c.style.transform=''}else{c.style.transform='scale('+tam+')';if(antes!=='h')setTimeout(()=>{if(!plano&&$('nav').hidden)document.body.classList.add('limpo')},600)}
+ $('zm').hidden=!(livre&&plano);if(plano){$('hc').hidden=true;c.style.transform=''}else{c.style.transform='scale('+tam+')';if(antes!=='h')setTimeout(()=>{if(!plano&&$('nav').hidden)document.body.classList.add('limpo')},0)}
  if(plano&&antes==='h')document.body.classList.remove('limpo');antes=plano?'':'h';
- if(livre&&plano&&!dica){dica=true;window.aviso('Arraste para girar. Pinça ou rolagem para aproximar.')}
+ if(livre&&plano&&!dica){dica=true;(d=>{d.hidden=false;const s=()=>d.hidden=true;setTimeout(s,3500);addEventListener('pointerdown',s,{once:true})})($('dicag'))}
  const mapa=t.mapa&&plano&&$('capa').hidden,carregando=mapa&&navigator.onLine&&$('credito').hidden;if(!carregando)desde=Date.now();$('carga').hidden=!(carregando&&Date.now()-desde<15000);
  const e=$('escala');e.hidden=!(mapa&&EP);if(!e.hidden){const porPx=c.width/(EP*c.clientWidth),v=[100,200,500,1000,2000,5000,10000].find(v=>v/porPx>50)||20000;e.style.width=v/porPx+'px';e.style.color='#fff';e.textContent=v<1000?v+' m':v/1000+' km'}},200);
+})();
+</script>
+<style>#dicag{position:fixed;left:10px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:11;font:12px system-ui;color:#eaffff;background:#061826cc;padding:5px 9px;border-radius:8px;pointer-events:none}#dicag[hidden]{display:none}
+#capa{background:radial-gradient(circle at 50% 25%,#123a63,#04101c 70%)!important}#capa button{min-height:48px;margin:5px}#capa #ini{background:#5b2d91;border-color:#ffd24a}
+#folha{padding-bottom:48px!important;background:linear-gradient(#061826 92%,#2a8fa8)!important}#folha input{width:100%;box-sizing:border-box;font:16px system-ui;padding:11px;border-radius:10px;border:1px solid #ffd24a;background:#04101c;color:#fff}
+span.alvo{border:2px solid #ffd24a!important;background:#5b2d91!important}#folha table{border-collapse:collapse;width:100%;font-size:13px}#folha td,#folha th{border:1px solid #2a8fa8;padding:5px;text-align:left}</style>
+<script>
+// TEXTOS editáveis num só lugar (números: só os já publicados nas fontes citadas)
+const TEXTOS={fontes:['Porto do Açu: Procedimento VTS PO.PA.COR.005 (boias, fundeios, área VTS)','Porto do Açu: Parâmetros Operacionais, fev/2026 (berços e navios-tipo)','Ferroport: Informações Portuárias, jun/2025 (T-ORE e T1)','Limite municipal de base IBGE (municipal-brazilian-geodata), simplificado','Satélite: s2maps.eu by EOX, base de 2016 (dados Copernicus Sentinel)'],
+publicado:'Medidas de berços e navios-tipo e coordenadas de boias, faroletes e fundeios.',esquematico:'Prédios, tanques, guindastes, barcos, alturas, ponte, quebra-mar e traçados tracejados.',falta:'Plantas das instalações, costa em detalhe e imagem atual de alta resolução.',
+comparativo:[['','T1','T2'],['Onde','Mar aberto','Canal para dentro do continente'],['Canal de acesso','cerca de 18,5 km × 280 m, 24,5 m','cerca de 4,6 km × 300 m, 14,5 m'],['Destaques','Minério (T-ORE) e petróleo (T-OIL)','Multicargas, gás e bases de apoio']],
+versoes:['21: holograma limpo, busca, links, metodologia','20: sem chave de API, holograma só em maquetes','19: fichas em todas as cenas','17: aviso de app salvo'],
+perguntas:{'Mapa real – área':'Onde os navios fundeiam?','Mapa real – canais':'Qual canal cada terminal usa?','Mapa real – estruturas':'O que há no T1?','Complexo':'Onde ficam T1 e T2?','':'Onde atraca e o que cada estrutura faz?'}};
+(()=>{const $=i=>document.getElementById(i),F=$('folha');
+const E=(tag,txt,pai=F)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;pai.append(e);return e};
+function metodologia(){F.innerHTML='';F.hidden=false;E('h2','Metodologia');E('p','Modelo esquemático de visualização, não é carta náutica.');
+ E('h3','Fontes');TEXTOS.fontes.forEach(x=>E('p','• '+x));for(const[t,k]of[['Dado publicado','publicado'],['Esquemático','esquematico'],['Falta de dado oficial','falta']]){E('h3',t);E('p',TEXTOS[k])}
+ E('h3','T1 e T2');const tb=E('table');TEXTOS.comparativo.forEach((l,i)=>{const tr=E('tr','',tb);l.forEach(c=>E(i?'td':'th',c,tr))});
+ E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v21): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
+const b=E('button','Metodologia',$('capa'));b.onclick=metodologia;F.style.zIndex=24;
+// busca e link direto
+const nomes=()=>T.flatMap(t=>(t.nomes||[]).filter(n=>!/^(N |\d$)/.test(n[0])).map(n=>[n[0],t.n]));
+const curto=n=>n.split(' (')[0];
+function voar(cena,item,empurra=true){const i=T.findIndex(t=>curto(t.n)===cena);if(i<0)return;$('capa').hidden=true;F.hidden=true;window.abrir(i);
+ if(item){mostrarNomes=true;zoom=1.35;setTimeout(()=>{for(const sp of rot.children)sp.classList.toggle('alvo',sp.textContent===item)},700)}
+ if(empurra)history.pushState(null,'','#'+encodeURIComponent(cena)+(item?'/'+encodeURIComponent(item):''))}
+const doHash=()=>{if(location.hash.length>1){const[c,i]=location.hash.slice(1).split('/').map(decodeURIComponent);voar(c,i,false)}};
+addEventListener('popstate',doHash);
+new MutationObserver(()=>{if(F.hidden||$('busca'))return;const t=[...F.querySelectorAll('h3')];if(!t.some(h=>h.textContent.startsWith('MAPA REAL')))return;
+ const inp=document.createElement('input');inp.id='busca';inp.placeholder='Buscar estrutura (FSRU, F5, píer…)';inp.setAttribute('list','itens');const dl=document.createElement('datalist');dl.id='itens';
+ nomes().forEach(([n,c])=>{const o=E('option','',dl);o.value=n+' · '+curto(c)});inp.onchange=()=>{const q=inp.value.toLowerCase(),a=nomes().find(([n,c])=>(n+' · '+curto(c)).toLowerCase()===q)||nomes().find(([n])=>n.toLowerCase().includes(q));a?voar(curto(a[1]),a[0]):window.aviso('Nada encontrado.')};
+ t[0].before(inp,dl);
+ E('button','Metodologia e fontes').onclick=metodologia;
+ for(const x of F.querySelectorAll('button')){const n=x.textContent;if(T.some(t=>curto(t.n)===n))x.addEventListener('click',()=>history.pushState(null,'','#'+encodeURIComponent(n)))}}).observe(F,{childList:true,attributes:true});
+// continuar apresentação e voltar ao mesmo zoom
+let passo=0,z0=1;const L=$('leg');new MutationObserver(()=>{const m=L.textContent.match(/(\d+)\/\d+/);if(m)passo=+m[1]-1}).observe(L,{childList:true});
+$('ba').addEventListener('click',e=>{z0=zoom;if(passo>0&&confirm('Continuar do passo '+(passo+1)+'? (Cancelar começa do início)')){const n=passo;setTimeout(()=>{for(let i=0;i<n;i++)$('prox').click()},50)}},true);
+$('sair').addEventListener('click',()=>setTimeout(()=>zoom=z0,80));
+// pergunta da cena, também como texto alternativo
+setInterval(()=>{const t=T[atual],k=Object.keys(TEXTOS.perguntas).find(k=>t.n.startsWith(k)),sp=$('topo').lastChild,q=TEXTOS.perguntas[k];if(sp&&!sp.textContent.startsWith(q))sp.textContent=q+' '+(t.i||'');document.querySelector('canvas').setAttribute('aria-label',curto(t.n)+'. '+q)},500);
+doHash();
 })();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>

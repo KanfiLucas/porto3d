@@ -72,7 +72,10 @@ function quebramar(z,l){if(plano){const n=Math.round(l/8);for(let i=0;i<=n;i++)f
   const a=x-w/2,b=x+w/2,e=q-5,d=q+5,t=[x+((i*3+k)%5-2),h,q+((i+k*3)%5-2)];for(const[p,r]of[[[a,e],[b,e]],[[b,e],[b,d]],[[b,d],[a,d]],[[a,d],[a,e]]])face([[p[0],0,p[1]],[r[0],0,r[1]],t],c)}
  box(0,14,z,l,4,6,[195,200,206]);return}
  for(let i=0;i<14;i++)box(-l/2+i*l/13,0,z+(i%2)*5,l/15,12,34,[120,125,135])}
-function pier(x,z,l,w){box(x,11,z,l,5,w,[170,185,195]);for(let i=0;i<=10;i++)box(x-l/2+i*l/10,0,z,7,11,w*.8,[90,110,125])}
+// v69: sombra de contato de pier/caixoes sobre a agua (assenta a estrutura;
+// agua=2 fica fora do enquadramento e do contorno)
+function sombraAgua(x,z,l,w){face([[x-l/2,.3,z-w/2],[x+l/2,.3,z-w/2],[x+l/2,.3,z+w/2],[x-l/2,.3,z+w/2]],plano?[6,34,52]:[4,26,44]);M[M.length-1].agua=2}
+function pier(x,z,l,w){sombraAgua(x,z,l+24,w+30);box(x,11,z,l,5,w,[170,185,195]);for(let i=0;i<=10;i++)box(x-l/2+i*l/10,0,z,7,11,w*.8,[90,110,125])}
 // guindaste móvel portuário: chassi, sapatas, torre, cabine e lança que gira
 function movel(x,z,g){const Y=[255,195,40],K=[40,45,55],px=x+Math.sin(g)*55,pz=z-Math.cos(g)*55;
  box(x,19,z,30,7,14,K);for(const i of[-18,18])for(const k of[-12,12]){box(x+i,16,z+k,6,3,6,K);viga([x,23,z],[x+i,19,z+k],1,Y)}
@@ -98,7 +101,7 @@ function amarras(x,z,L,B,zq,yq=16){if(!plano)return;const K=[35,40,48];for(const
 // remapeia as faces criadas por fn (para girar ou espelhar um conjunto)
 function mover(fn,m){const n=M.length;fn();for(let i=n;i<M.length;i++)M[i].p=M[i].p.map(m)}
 // T-ORE conforme Informações Portuárias da Ferroport (jun/2025). +x = norte, +z = oeste
-function minerio(x,t){longo(x-221,x+221,3,0,5,25,[170,185,195]);
+function minerio(x,t){sombraAgua(x,0,470,58);longo(x-221,x+221,3,0,5,25,[170,185,195]);
  for(const k of[-1,1])for(let i=0;i<14;i++){const u=x-195+i*30;
   box(u,3,k*14.1,3,3.6,3.3,[25,28,32]); // 14 defensas por berço, a cada 30 m
   box(u,8,k*10.5,2.4,2.4,2.4,[240,200,40])} // 14 pontos de amarração
@@ -111,7 +114,7 @@ function minerio(x,t){longo(x-221,x+221,3,0,5,25,[170,185,195]);
  box(x-232,0,478,440,9,96,[66,108,70]);box(x-232,0,427,440,5,8,[196,180,132]); // costa (ponte encurtada)
  mover(()=>ponte(12,436,t),([u,y,w])=>[x-226+w,y,u]);
  box(x-214,3,135,18,5,100,[150,165,175]);for(const d of[112,158]){box(x-197,0,d,11,7,32,[235,120,40]);box(x-197,7,d+5,8,7,10,[240,240,245])}}
-function caixoes(x0){for(let i=0;i<47;i++){const x=x0+i*1424/47+15;box(x,0,48,28,19,30,[125,130,138]);box(x,0,18,28,14,24,[170,185,195])}
+function caixoes(x0){sombraAgua(x0+712,36,1460,86);for(let i=0;i<47;i++){const x=x0+i*1424/47+15;box(x,0,48,28,19,30,[125,130,138]);box(x,0,18,28,14,24,[170,185,195])}
  if(!plano)return;const P=[[230,140,60],[80,190,120],[215,222,228]];
  // muro, enrocamento do lado do mar, tubulações, postes, sala de controle e faróis
  box(x0+712,19,61,1420,9,4,[185,190,198]);
@@ -422,9 +425,9 @@ if(length(norm.xyz)>.1){vec3 N=normalize(norm.xyz);
  vec3 H=normalize(L+vec3(0.,.55,.85));
  col+=pow(abs(dot(N,H)),48.)*norm.w*vec3(.75,.9,1.);}
  col*=brilho;
- {float lum=dot(col,vec3(.299,.587,.114));col=mix(vec3(lum),col,brilho>1.01?1.12:1.05);}
- if(brilho>1.01){col=mix(col,col/(col+vec3(.3))*1.3,.35);
-  if(length(norm.xyz)>.1)col+=pow(1.-abs(normalize(norm.xyz).z),3.)*.14*vec3(.55,.85,1.);}
+ {float lum=dot(col,vec3(.299,.587,.114));col=mix(vec3(lum),col,brilho>1.01?1.16:1.05);}
+ if(brilho>1.01){col=mix(col,col/(col+vec3(.3))*1.32,.38);
+  if(length(norm.xyz)>.1)col+=pow(1.-abs(normalize(norm.xyz).z),3.)*.18*vec3(.55,.85,1.);}
  col=mix(col,fundo,smoothstep(-.02,.12,prof2)*nevoa);
  gl_FragColor=vec4(col,1.);}`;
 const pr=gl.createProgram();[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]].forEach(([tp,src])=>{const h=gl.createShader(tp);gl.shaderSource(h,src);gl.compileShader(h);gl.attachShader(pr,h)});
@@ -495,7 +498,7 @@ function quadro(t){
  gl.uniform3f(u.e,1,ky,kz);gl.uniform2f(u.tela,W,H);gl.uniform1f(u.meio,L/2);gl.uniform1f(u.s,esc);
  gl.uniform1f(u.d,desl-vcq*esc);gl.uniform1f(u.inv,sinal);gl.uniform1f(u.prof,raio*8);
  gl.uniform2f(u.incl,.9004,.435);gl.uniform2f(u.desl,0,0);gl.uniform1f(u.persp,plano&&!T[atual].mapa?.22/raio:0);
- gl.uniform1f(u.brilho,plano?1:1.26);gl.uniform1f(u.nevoa,plano&&!T[atual].mapa?.16:0);
+ gl.uniform1f(u.brilho,plano?1:1.32);gl.uniform1f(u.nevoa,plano&&!T[atual].mapa?.16:0);
  if(plano)gl.uniform3f(u.fundo,8/255,20/255,34/255);else gl.uniform3f(u.fundo,0,0,0);
  rotulos(ang,W,L);
  if(plano){gl.uniform2f(u.incl,Math.cos(incl),Math.sin(incl));gl.uniform1f(u.s,Math.min(W,L)/((T[atual].mapa?2.1:1.75)*raio)*zoom);gl.uniform1f(u.d,0);gl.uniform1f(u.inv,-1);

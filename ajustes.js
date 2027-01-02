@@ -27,7 +27,9 @@ const ponto=e=>{const k=cv.width/(cv.clientWidth||innerWidth);return[(e.clientX-
 let tAnt=0;
 (function passo(t){requestAnimationFrame(passo);const dt=Math.min(50,t-(tAnt||t));tAnt=t;
  if(zoom!==zAplicado){zAlvo=zAplicado=zoom;voltando=false;return}
- if(!dedos.size){const[mi,ma]=lim();if(zoom<mi||zoom>ma)zAlvo=Math.max(mi,Math.min(ma,zoom))}
+ // v71: só recolhe o excesso elástico se não houver pedido pendente — recentrar
+ // ou duplo toque durante o retorno não podem ser cancelados por este recolhimento
+ if(!dedos.size&&zAlvo===zoom){const[mi,ma]=lim();if(zoom<mi||zoom>ma)zAlvo=Math.max(mi,Math.min(ma,zoom))}
  if(Math.abs(Math.log(zAlvo/zoom))>.0015)aplicar(Math.exp(Math.log(zAlvo/zoom)*(reduz?1:1-Math.exp(-dt/90))));else if(zAlvo!==zoom)aplicar(zAlvo/zoom);
  if(voltando){const q=reduz?1:1-Math.exp(-dt/120);px0+=(0-px0)*q;py0+=(0-py0)*q;if(Math.abs(px0)<1&&Math.abs(py0)<1){px0=py0=0;voltando=false}}
  else if(inercia&&plano&&!dedos.size){px0+=vel[0]*dt;py0+=vel[1]*dt;trava();const q=Math.exp(-dt/180);vel[0]*=q;vel[1]*=q;

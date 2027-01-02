@@ -465,8 +465,10 @@ function enquadrar(S,ky,kz,sinal){const P=[],angs=mesmo?[-.25,0,.25].map(d=>yaw+
   P.push(p[0]*co-p[2]*kz*si,sinal*(p[1]*ky*.9004+(p[0]*si+p[2]*kz*co)*.435))}
  let a=1e9,b=-1e9;for(let i=1;i<P.length;i+=2){a=Math.min(a,P[i]);b=Math.max(b,P[i])}
  const vc=(a+b)/2,meia=(b-a)/2;let melhor={s:0};
- for(let r=.2;r<=.4;r+=.02){const c=S*r;let esc=Math.min((.49*S-c)/meia,(c-.04*S)/meia);
-  for(let i=0;i<P.length;i+=2){const q=Math.abs(P[i])-(P[i+1]-vc);if(q>0)esc=Math.min(esc,c*.95/q)}
+ // v71: margens menores no triângulo da pirâmide (topo .49→.495, base .04→.025,
+ // lateral .95→.98): escala ~3% maior sem sair do triângulo, medido em bancada
+ for(let r=.2;r<=.4;r+=.02){const c=S*r;let esc=Math.min((.495*S-c)/meia,(c-.025*S)/meia);
+  for(let i=0;i<P.length;i+=2){const q=Math.abs(P[i])-(P[i+1]-vc);if(q>0)esc=Math.min(esc,c*.98/q)}
   if(esc>melhor.s)melhor={s:esc,c,vc}}
  return melhor}
 let painelChave='',ladoCache=0,painelCache=0,enqChave='',enqCache=null,limChave='',limCache=null;

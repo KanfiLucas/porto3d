@@ -12,7 +12,7 @@
 // duplo toque aproxima/afasta ancorado, inercia curta ao soltar o arrasto e suavizacao
 // com constante de tempo (90 ms) so para rolagem, botoes e duplo toque.
 (()=>{const $=i=>document.getElementById(i),reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let zAlvo=zoom,zAplicado=zoom,anc=[0,0],voltando=false,prevD=0,prevC=null,vel=[0,0],ultimoT=0,inercia=false,ultimoToque=null;
+let zAlvo=zoom,zAplicado=zoom,anc=[0,0],voltando=false,prevD=0,prevC=null,vel=[0,0],ultimoT=0,inercia=false,ultimoToque=null,inicio2=0,centro2=null;
 const lim=()=>T[atual].n.includes('estruturas')?[.45,4.5]:T[atual].mapa?[.45,6]:[.45,2.8];
 const trava=()=>{const mx=cv.width*Math.max(1,zoom),my=cv.height*Math.max(1,zoom);px0=Math.max(-mx,Math.min(mx,px0));py0=Math.max(-my,Math.min(my,py0))};
 const aplicar=f=>{px0=anc[0]-f*(anc[0]-px0);py0=anc[1]-f*(anc[1]-py0);zoom*=f;zAplicado=zoom;trava()};
@@ -43,6 +43,8 @@ cv.onpointermove=e=>{const p=dedos.get(e.pointerId);if(!p)return;const dx=e.clie
  else{yaw+=dx*.006;if(plano)incl=Math.max(.15,Math.min(1.5,incl+dy*.005))}};
 const fim=e=>{dedos.delete(e.pointerId);if(dedos.size<2){prevD=0;prevC=null}dist=0};
 cv.onpointerup=e=>{const era=dedos.size;fim(e);
+ if(era===2&&plano&&centro2&&e.timeStamp-inicio2<350&&moveu<24){ // toque com dois dedos: afasta
+  const k=cv.width/(cv.clientWidth||innerWidth);pedir(1/1.8,(centro2[0]-innerWidth/2)*k,(centro2[1]-innerHeight/2)*k);centro2=null;return}
  if(era&&!dedos.size&&plano&&moveu<8){ // duplo toque: aproxima ancorado; perto do limite, volta
   const agora=e.timeStamp;
   if(ultimoToque&&agora-ultimoToque[0]<320&&Math.hypot(e.clientX-ultimoToque[1],e.clientY-ultimoToque[2])<48){
@@ -59,8 +61,10 @@ const[mais,menos,casa]=$('zm').children;
 mais.onclick=()=>pedir(1.4);menos.onclick=()=>pedir(1/1.4);
 casa.onclick=()=>{const[mi,ma]=lim();zAlvo=Math.max(mi,Math.min(ma,T[atual].n.includes('estruturas')?.8:1));anc=[0,0];voltando=true;inercia=false;yaw=T[atual].mapa?0:innerHeight>innerWidth?1.22:.6;incl=.8;if(reduz&&zoom)aplicar(zAlvo/zoom)};
 addEventListener('keydown',e=>{if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='+')pedir(1.3);if(e.key==='-')pedir(1/1.3);if(e.key==='0')casa.onclick()});
-cv.addEventListener('pointerdown',()=>{inercia=false;vel=[0,0];ultimoT=performance.now();if(dedos.size<2){prevD=0;prevC=null}});
-const dg=$('dicag');if(dg)dg.textContent='Arraste: girar · pinça ou rolagem: aproximar · dois dedos: mover';
+cv.addEventListener('pointerdown',e=>{inercia=false;vel=[0,0];ultimoT=performance.now();
+ if(dedos.size===2){inicio2=e.timeStamp;const[a,b]=[...dedos.values()];centro2=[(a[0]+b[0])/2,(a[1]+b[1])/2]}
+ if(dedos.size<2){prevD=0;prevC=null}});
+const dg=$('dicag');if(dg)dg.textContent='Pinça ou duplo toque: aproximar · dois dedos: afastar/mover · arraste: mover ou girar';
 })();
 
 // v31: subtitulo recolhivel/expansivel ao toque e busca acessivel direto da barra
@@ -86,7 +90,7 @@ for(const tipo of['pointerup','pointercancel'])
 const sp=document.getElementById('topo').lastChild;let ini=null;
 sp.addEventListener('pointerdown',e=>ini=[e.clientX,e.clientY]);
 sp.addEventListener('click',e=>{if(ini&&Math.hypot(e.clientX-ini[0],e.clientY-ini[1])>8){e.stopImmediatePropagation();e.preventDefault()}ini=null},true);
-const dg=document.getElementById('dicag');if(dg)dg.textContent='Arraste para mover · pinça ou rolagem: aproximar · toque num nome: ficha'})();
+const dg=document.getElementById('dicag');if(dg)dg.textContent='Pinça ou duplo toque: aproximar · dois dedos: afastar · arraste: mover · toque num nome: ficha'})();
 
 // v33: acessibilidade — avisos anunciados e paineis identificados para leitores de tela
 (()=>{const $=i=>document.getElementById(i);

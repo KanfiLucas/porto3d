@@ -146,3 +146,22 @@ body:has(#capa:not([hidden])) #barra,body:has(#capa:not([hidden])) #topo,body:ha
 #folha button{background:#0a2a38ad}
 #folha button.atual{background:#11566bd9}
 #folha input{background:#04101cd9}
+
+/* bloco 22 */
+/* v57: layout mais limpo a pedido do Lucas — menos coisa sobre a cena, principalmente
+   no celular. Pinca, duplo toque e toque com dois dedos fazem o zoom, entao os botoes
+   +/− saem da tela no toque (continuam no DOM: foco de teclado/leitor de tela revela,
+   e no mouse eles ficam). Fica so o recentrar, discreto, porque nao tem gesto igual. */
+#zm{top:auto;bottom:calc(124px + env(safe-area-inset-bottom));right:10px}
+#zm button{width:40px;height:40px;font-size:18px;background:#0a2a38a6;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@media (hover:none) and (pointer:coarse){
+ #zm button:not(:last-child){position:absolute;right:0;opacity:0;pointer-events:none;transform:translateX(56px)}
+ #zm button:not(:last-child):focus-visible{position:static;opacity:1;pointer-events:auto;transform:none}}
+#barra{background:#04101c99!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid #2a8fa866}
+#barra button{background:#0a2a3873!important}
+#topo{background:linear-gradient(#04101ca6,#04101c00)}
+#topo b{font-size:15px}
+@media (max-width:640px){#topo span{-webkit-line-clamp:1}}
+#bussola{width:38px;height:38px;opacity:.88}
+#escala{background:#04101c99;font-size:10.5px}
+#credito{opacity:.82}

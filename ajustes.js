@@ -3,33 +3,63 @@
    arrastar a partir de rótulo, acessibilidade e botão Início. Entra no precache offline. */
 
 // v28: aproximacao suave e ancorada no ponto tocado/cursor, com limites por tipo de cena
+// v56: sensacao de zoom refeita para o toque (feedback do Lucas no aparelho). Antes a
+// pinca so definia um alvo e a suavizacao aplicava 12% do caminho por quadro: numa
+// pinca abrindo 2%/quadro o zoom ficava 13% atras dos dedos e levava ~600 ms para
+// assentar depois de soltar, com a ancora deslizando (deslocamento imediato, zoom nao).
+// Agora: pinca direta 1:1 ancorada no meio dos dedos (como mapa no celular), limite
+// elastico com retorno ao soltar, um dedo move o mapa em qualquer zoom (antes girava),
+// duplo toque aproxima/afasta ancorado, inercia curta ao soltar o arrasto e suavizacao
+// com constante de tempo (90 ms) so para rolagem, botoes e duplo toque.
 (()=>{const $=i=>document.getElementById(i),reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let zAlvo=zoom,zAplicado=zoom,anc=[0,0],voltando=false,prevD=0,prevC=null;
+let zAlvo=zoom,zAplicado=zoom,anc=[0,0],voltando=false,prevD=0,prevC=null,vel=[0,0],ultimoT=0,inercia=false,ultimoToque=null;
 const lim=()=>T[atual].n.includes('estruturas')?[.45,4.5]:T[atual].mapa?[.45,6]:[.45,2.8];
 const trava=()=>{const mx=cv.width*Math.max(1,zoom),my=cv.height*Math.max(1,zoom);px0=Math.max(-mx,Math.min(mx,px0));py0=Math.max(-my,Math.min(my,py0))};
 const aplicar=f=>{px0=anc[0]-f*(anc[0]-px0);py0=anc[1]-f*(anc[1]-py0);zoom*=f;zAplicado=zoom;trava()};
-const pedir=(f,cx=0,cy=0)=>{if(!plano)return;const[mi,ma]=lim();zAlvo=Math.max(mi,Math.min(ma,zAlvo*f));anc=[cx,cy];voltando=false;if(reduz&&zoom)aplicar(zAlvo/zoom)};
+const pedir=(f,cx=0,cy=0)=>{if(!plano)return;const[mi,ma]=lim();zAlvo=Math.max(mi,Math.min(ma,zAlvo*f));anc=[cx,cy];voltando=false;inercia=false;if(reduz&&zoom)aplicar(zAlvo/zoom)};
+// pinca: aplica ja, no mesmo quadro do movimento dos dedos; passar do limite tem
+// resistencia (expoente 0,35, teto de 12% alem) e volta sozinho ao soltar (passo).
+const direto=(f,cx,cy)=>{if(!plano||!zoom)return;const[mi,ma]=lim();let alvo=zoom*f;
+ if(alvo>ma)alvo=Math.min(ma*1.12,ma*Math.pow(alvo/ma,.35));
+ if(alvo<mi)alvo=Math.max(mi/1.12,mi*Math.pow(alvo/mi,.35));
+ anc=[cx,cy];voltando=false;inercia=false;aplicar(alvo/zoom);zAlvo=zoom};
 const ponto=e=>{const k=cv.width/(cv.clientWidth||innerWidth);return[(e.clientX-innerWidth/2)*k,(e.clientY-innerHeight/2)*k,k]};
-(function passo(){requestAnimationFrame(passo);
+let tAnt=0;
+(function passo(t){requestAnimationFrame(passo);const dt=Math.min(50,t-(tAnt||t));tAnt=t;
  if(zoom!==zAplicado){zAlvo=zAplicado=zoom;voltando=false;return}
- if(Math.abs(Math.log(zAlvo/zoom))>.0015)aplicar(Math.exp(Math.log(zAlvo/zoom)*(reduz?1:.12)));else if(zAlvo!==zoom)aplicar(zAlvo/zoom);
- if(voltando){px0+=(0-px0)*(reduz?1:.16);py0+=(0-py0)*(reduz?1:.16);if(Math.abs(px0)<1&&Math.abs(py0)<1){px0=py0=0;voltando=false}}})();
+ if(!dedos.size){const[mi,ma]=lim();if(zoom<mi||zoom>ma)zAlvo=Math.max(mi,Math.min(ma,zoom))}
+ if(Math.abs(Math.log(zAlvo/zoom))>.0015)aplicar(Math.exp(Math.log(zAlvo/zoom)*(reduz?1:1-Math.exp(-dt/90))));else if(zAlvo!==zoom)aplicar(zAlvo/zoom);
+ if(voltando){const q=reduz?1:1-Math.exp(-dt/120);px0+=(0-px0)*q;py0+=(0-py0)*q;if(Math.abs(px0)<1&&Math.abs(py0)<1){px0=py0=0;voltando=false}}
+ else if(inercia&&plano&&!dedos.size){px0+=vel[0]*dt;py0+=vel[1]*dt;trava();const q=Math.exp(-dt/180);vel[0]*=q;vel[1]*=q;
+  if(Math.hypot(vel[0],vel[1])<.02)inercia=false}})();
+const registraVel=(dx,dy,t)=>{const dt=t-ultimoT;ultimoT=t;if(dt>0&&dt<100){const q=.5;
+ vel[0]=vel[0]*(1-q)+Math.max(-2.5,Math.min(2.5,dx/dt))*q;vel[1]=vel[1]*(1-q)+Math.max(-2.5,Math.min(2.5,dy/dt))*q}};
 cv.onpointermove=e=>{const p=dedos.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];dedos.set(e.pointerId,[e.clientX,e.clientY]);moveu+=Math.abs(dx)+Math.abs(dy);
  if(dedos.size>1){const[a,b]=[...dedos.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2],k=cv.width/(cv.clientWidth||innerWidth);
-  if(prevD&&prevC){pedir(d/prevD,(c[0]-innerWidth/2)*k,(c[1]-innerHeight/2)*k);if(plano){px0+=(c[0]-prevC[0])*k;py0+=(c[1]-prevC[1])*k;trava()}}
+  if(prevD&&prevC&&plano){const dcx=(c[0]-prevC[0])*k,dcy=(c[1]-prevC[1])*k;px0+=dcx;py0+=dcy;trava();registraVel(dcx,dcy,e.timeStamp);
+   const f=d/prevD;if(Math.abs(Math.log(f))>.002)direto(f,(c[0]-innerWidth/2)*k,(c[1]-innerHeight/2)*k)}
   prevD=d;prevC=c;dist=d;moveu=99}
- else if(plano&&zoom>1.05){const k=cv.width/(cv.clientWidth||innerWidth);px0+=dx*k;py0+=dy*k;trava()}
+ else if(plano&&(T[atual].mapa||zoom>1.05)){const k=cv.width/(cv.clientWidth||innerWidth);px0+=dx*k;py0+=dy*k;trava();registraVel(dx*k,dy*k,e.timeStamp)}
  else{yaw+=dx*.006;if(plano)incl=Math.max(.15,Math.min(1.5,incl+dy*.005))}};
 const fim=e=>{dedos.delete(e.pointerId);if(dedos.size<2){prevD=0;prevC=null}dist=0};
-cv.onpointerup=e=>{const era=dedos.size;fim(e);if(era&&!dedos.size&&moveu<8)$('ui').classList.toggle('off')};
+cv.onpointerup=e=>{const era=dedos.size;fim(e);
+ if(era&&!dedos.size&&plano&&moveu<8){ // duplo toque: aproxima ancorado; perto do limite, volta
+  const agora=e.timeStamp;
+  if(ultimoToque&&agora-ultimoToque[0]<320&&Math.hypot(e.clientX-ultimoToque[1],e.clientY-ultimoToque[2])<48){
+   ultimoToque=null;const[cx,cy]=ponto(e),[mi,ma]=lim();pedir(zoom>ma*.8?1/zoom:1.8,cx,cy);return}
+  ultimoToque=[agora,e.clientX,e.clientY]}
+ if(era&&!dedos.size&&plano&&moveu>=8&&!reduz&&Math.hypot(vel[0],vel[1])>.15)inercia=true;
+ if(era&&!dedos.size&&moveu<8)$('ui').classList.toggle('off')};
 cv.onpointercancel=fim;
-cv.onwheel=e=>{e.preventDefault();const[cx,cy]=ponto(e),dy=Math.max(-60,Math.min(60,e.deltaY*(e.deltaMode?33:1)));pedir(Math.exp(-dy*.0007),cx,cy)};
+cv.onwheel=e=>{e.preventDefault();const[cx,cy]=ponto(e);
+ if(e.ctrlKey)pedir(Math.exp(-e.deltaY*.01),cx,cy); // pinca do trackpad
+ else{const dy=Math.max(-120,Math.min(120,e.deltaY*(e.deltaMode?33:1)));pedir(Math.exp(-dy*.0016),cx,cy)}};
 cv.ondblclick=e=>{const[cx,cy]=ponto(e);pedir(e.shiftKey?.55:1.8,cx,cy)};
 const[mais,menos,casa]=$('zm').children;
-mais.onclick=()=>pedir(1.35);menos.onclick=()=>pedir(1/1.35);
-casa.onclick=()=>{const[mi,ma]=lim();zAlvo=Math.max(mi,Math.min(ma,T[atual].n.includes('estruturas')?.8:1));anc=[0,0];voltando=true;yaw=T[atual].mapa?0:innerHeight>innerWidth?1.22:.6;incl=.8;if(reduz&&zoom)aplicar(zAlvo/zoom)};
+mais.onclick=()=>pedir(1.4);menos.onclick=()=>pedir(1/1.4);
+casa.onclick=()=>{const[mi,ma]=lim();zAlvo=Math.max(mi,Math.min(ma,T[atual].n.includes('estruturas')?.8:1));anc=[0,0];voltando=true;inercia=false;yaw=T[atual].mapa?0:innerHeight>innerWidth?1.22:.6;incl=.8;if(reduz&&zoom)aplicar(zAlvo/zoom)};
 addEventListener('keydown',e=>{if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='+')pedir(1.3);if(e.key==='-')pedir(1/1.3);if(e.key==='0')casa.onclick()});
-cv.addEventListener('pointerdown',()=>{if(dedos.size<2){prevD=0;prevC=null}});
+cv.addEventListener('pointerdown',()=>{inercia=false;vel=[0,0];ultimoT=performance.now();if(dedos.size<2){prevD=0;prevC=null}});
 const dg=$('dicag');if(dg)dg.textContent='Arraste: girar · pinça ou rolagem: aproximar · dois dedos: mover';
 })();
 

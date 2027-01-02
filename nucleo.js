@@ -259,11 +259,11 @@ def('TLA','Terminal de líquidos','2 berços; tancagem em implantação (11 tanq
  for(const k of[0,5,10])box(0,19+k/3,42+k,210,1.6,1.6,[O,[80,190,120],Bc][k/5]);for(const x of[-30,0,30])viga([x,19,42],[x,32,4],1,[90,220,255]);
  chaoCais(160,270,8,60);navio(215,-4,95,20,'apoio')});
 def('DOME','Soluções para energia','Cais, posição SPBD e posição MED 1 (atracação de popa)',t=>{
- chaoCais(-125,125,19,120);navio(0,0,207,33,'apoio');amarras(0,0,207,33,21);barco(155,10,95,24);chaoCais(125,185,62,120);
+ chaoCais(-125,125,19,120);navio(0,0,207,33,'apoio');amarras(0,0,207,33,21);berco(0,0,207,33,21);barco(155,10,95,24);chaoCais(125,185,62,120);
  armazem(-70,92,80,38);armazem(25,95,60,32);for(let i=0;i<6;i++)for(let k=0;k<2;k++)cil(62+i*11,16,50+k*12,6,9+k*3,[O,[60,150,200]][k],10);
  for(let i=0;i<5;i++)box(-100+i*24,16,48,18,3+i%3*2,10,[150,90,60]);movel(35,45,Math.sin(t*.3))});
 def('Aliseo','Soluções em logística','Berços de apoio (158 × 32 m) e de balsa (105 × 30 m), Parâmetros Operacionais, fev/2026',t=>{
- chaoCais(-175,150,17,140);navio(-70,0,158,32,'apoio');amarras(-70,0,158,32,19);
+ chaoCais(-175,150,17,140);navio(-70,0,158,32,'apoio');amarras(-70,0,158,32,19);berco(-70,0,158,32,19);berco(85,1,105,30,19);
  box(85,0,1,105,9,30,[150,80,50]);box(85,9,1,96,1,26,[120,125,130]);for(let i=0;i<3;i++)box(55+i*30,10,1,22,7,18,[[190,70,55],[50,110,170],[60,140,90]][i]);
  const C=[[190,70,55],[50,110,170],[60,140,90],[200,150,50]];for(let i=0;i<8;i++)for(let j=0;j<4;j++)for(let k=0;k<1+(i+j)%3;k++)box(-155+i*19,16+k*7,58+j*11,17,6.6,9,C[(i+j+k)%4]);
  for(let i=0;i<4;i++)for(let k=0;k<5;k++)cil(30+i*24,16+0,60+k*9,6,4,Bc,8);armazem(80,118,110,30);movel(5,40,Math.sin(t*.25)*.8)});
@@ -274,7 +274,7 @@ def('B-Port','Base de apoio offshore','9 dársenas cobertas registradas nas cond
  if(plano){for(const k of[-1,1])box(140,29,-60+k*25,7,27,7,Y);box(140,56,-60,9,6,64,Y);box(140,50,-60,12,6,12,K);viga([140,50,-60],[140,26,-60],.4,K);box(140,23,-60,16,3,10,[230,80,50])} // pórtico do dique (ilustrativo)
  for(let i=0;i<4;i++)armazem(-150+i*100,180,66,34)});
 def('Intermoor','Serviços de ancoragem','90 m de frente de cais (Acteon, sem data; conferir vigência); âncoras, amarras e estacas ilustrativos',t=>{
- chaoCais(-55,55,18,150);navio(20,0,183,33,'apoio');amarras(20,0,183,33,20);
+ chaoCais(-55,55,18,150);navio(20,0,183,33,'apoio');amarras(20,0,183,33,20);berco(20,0,183,33,20);
  for(let i=0;i<4;i++)for(let k=0;k<2;k++)ancora(-38+i*26,70+k*28);
  for(let k=0;k<4;k++)for(let x=-45;x<45;x+=4.6)box(x,16,117+k*4,3.2,2+(Math.round(x)%2?0:1),2.2,[75,70,68]);
  for(let i=0;i<6;i++){viga([-48+i*5,19,135],[-48+i*5,19,148],2,[150,80,50])}armazem(28,135,44,24);movel(30,35,.9+Math.sin(t*.3)*.4)});

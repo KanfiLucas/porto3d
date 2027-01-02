@@ -211,7 +211,9 @@ function torre(x,z,h){for(const i of[-7,7])for(const k of[-7,7])box(x+i,16,z+k,2
 function ancora(x,z){box(x,16,z,3,3,26,K);box(x,16,z-12,22,3,3,K);for(const k of[-1,1])viga([x,18,z+13],[x+k*10,18,z+5],1.6,K);box(x,17,z+14,7,3,3,[120,125,135])}
 function darsena(x,z){ // dársena coberta, aberta para o mar
  for(const k of[-1,1])box(x+k*16,0,z,4,26,116,G);
- if(plano){box(x,25,z-18,34,3,5,[255,195,40]);box(x+6,21,z-18,8,4,8,[40,45,55]);viga([x+6,21,z-18],[x+6,12,z-18],.35,[40,45,55])} // ponte rolante interna (ilustrativa)
+ if(plano){box(x,25,z-18,34,3,5,[255,195,40]);box(x+6,21,z-18,8,4,8,[40,45,55]);viga([x+6,21,z-18],[x+6,12,z-18],.35,[40,45,55]);
+  for(const k of[-1,1]){box(x+k*13.5,10,z,2,3,104,[90,100,115]);for(let u=-48;u<=48;u+=16)box(x+k*15.5,24,z+u,1.6,2,5,[255,245,190])} // trilhos e luzes internas
+  box(x,26,z-56,36,3,3,[120,130,140])} // viga da boca da darsena (ilustrativos)
  for(const k of[-1,1])face([[x+k*18,26,z-58],[x,38,z-58],[x,38,z+58],[x+k*18,26,z+58]],k<0?[190,215,230]:[140,175,200]);
  navio(x,z,0,0,'apoio')}
 function barco(x,z,L,B){mover(()=>navio(0,0,L,B,'apoio'),([u,y,w])=>[x+w,y,z-u])} // atracado de popa

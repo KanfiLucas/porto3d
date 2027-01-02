@@ -363,22 +363,40 @@ function ondas(t){
    if(!fc.cs)fc.cs=[null,null,null,null];
    fc.p[0]=marP[a];fc.p[1]=marP[a+W];fc.p[2]=marP[a+W+1];fc.p[3]=marP[a+1];
    fc.cs[0]=marC[a];fc.cs[1]=marC[a+W];fc.cs[2]=marC[a+W+1];fc.cs[3]=marC[a+1];
-   fc.c=marC[a];fc.agua=1;M.push(fc);nf++}
+   fc.c=marC[a];fc.spec=.55;fc.agua=1;M.push(fc);nf++}
   return}
- // pirâmide: poucas cristas suaves sobre fundo preto, para não embaçar o reflexo
- const R=raio*.9,l=R*.058,e=R*.007;let np=0,nf=0,nc=0;
- const ys=[0,Math.sin(Math.PI/4)*l*.22,Math.sin(2*Math.PI/4)*l*.22,Math.sin(3*Math.PI/4)*l*.22,Math.sin(4*Math.PI/4)*l*.22];
- for(let i=-5;i<=5;i++)for(let j=-5;j<=5;j++){const x=(i+(j&1)*.5)*R/5.2+Math.sin(t*.5+j)*R*.02,z=j*R/5.2,d=Math.hypot(x,z)/R;if(d>1)continue;
-  const b=(1-d*.7)*(.65+.35*Math.sin(t*1.6+i*2+j));
+ // pirâmide: cristas como fitas com gradiente por vértice sobre fundo preto. A cor
+ // varia de forma contínua no espaço e some nas pontas e nas bordas; a versão
+ // anterior usava uma cor chapada por ponto da grade e o brilho alternava por
+ // índice, o que desenhava um padrão quadriculado no reflexo.
+ const R=raio*.9,l=R*.105,e=R*.012;let np=0,nf=0,nc=0;
+ const corPiramide=(x,z,peso)=>{
   while(marC.length<=nc)marC.push([0,0,0]);
-  const col=marC[nc++];col[0]=25*b|0;col[1]=135*b|0;col[2]=210*b|0;
-  for(let k=0;k<4;k++){const x0=x-l+k*l/2,x1=x0+l/2;
-   while(marP.length<np+4)marP.push([0,0,0]);
-   const q0=marP[np],q1=marP[np+1],q2=marP[np+2],q3=marP[np+3];np+=4;
-   q0[0]=x0;q0[1]=0;q0[2]=z+ys[k];q1[0]=x1;q1[1]=0;q1[2]=z+ys[k+1];
-   q2[0]=x1;q2[1]=0;q2[2]=z+ys[k+1]+e;q3[0]=x0;q3[1]=0;q3[2]=z+ys[k]+e;
-   let fc=marF[nf];if(!fc)fc=marF[nf]={p:[null,null,null,null],cs:[null,null,null,null],c:null,agua:1};
-   fc.p[0]=q0;fc.p[1]=q1;fc.p[2]=q2;fc.p[3]=q3;delete fc.cs;fc.c=col;fc.agua=1;M.push(fc);nf++}}}
+  const col=marC[nc++],d=Math.min(1,Math.hypot(x,z)/R),
+   fase=x/R*5.1+z/R*3.7+t*1.35+1.4*Math.sin(z/R*2.3-t*.37)+.9*Math.sin(x/R*1.7+t*.29),
+   onda=Math.pow(.5+.5*Math.sin(fase),1.5),
+   b=peso*(1-d*.72)*(.42+.58*onda);
+  col[0]=18*b|0;col[1]=122*b|0;col[2]=208*b|0;return col};
+ for(let i=-5;i<=5;i++)for(let j=-5;j<=5;j++){
+  const x=(i+((j&1)*.5-.25))*R/5.4+Math.sin(j*1.7)*R*.018,
+   z=j*R/5.4+Math.sin(i*1.3)*R*.012;
+  if(Math.hypot(x,z)>R)continue;
+  for(let k=0;k<6;k++){
+   const s0=k/6,s1=(k+1)/6,x0=x-l/2+s0*l,x1=x-l/2+s1*l,
+    z0=z+Math.sin(Math.PI*s0)*l*.16,z1=z+Math.sin(Math.PI*s1)*l*.16,
+    fim0=Math.pow(Math.sin(Math.PI*s0),.7),fim1=Math.pow(Math.sin(Math.PI*s1),.7);
+   for(let faixa=0;faixa<2;faixa++){
+    const o0=faixa?0:-e,o1=faixa?e:0,w0=faixa?1:0,w1=faixa?0:1;
+    while(marP.length<np+4)marP.push([0,0,0]);
+    const q0=marP[np],q1=marP[np+1],q2=marP[np+2],q3=marP[np+3];np+=4;
+    q0[0]=x0;q0[1]=0;q0[2]=z0+o0;q1[0]=x1;q1[1]=0;q1[2]=z1+o0;
+    q2[0]=x1;q2[1]=0;q2[2]=z1+o1;q3[0]=x0;q3[1]=0;q3[2]=z0+o1;
+    let fc=marF[nf];if(!fc)fc=marF[nf]={p:[null,null,null,null],cs:[null,null,null,null],c:null,agua:1};
+    if(!fc.cs)fc.cs=[null,null,null,null];
+    fc.p[0]=q0;fc.p[1]=q1;fc.p[2]=q2;fc.p[3]=q3;
+    fc.cs[0]=corPiramide(x0,z0+o0,fim0*w0);fc.cs[1]=corPiramide(x1,z1+o0,fim1*w0);
+    fc.cs[2]=corPiramide(x1,z1+o1,fim1*w1);fc.cs[3]=corPiramide(x0,z0+o1,fim0*w1);
+    fc.c=fc.cs[faixa?0:3];fc.spec=.18;fc.agua=1;M.push(fc);nf++}}}}
 if(!gl)$('nome').textContent='Este navegador não suporta 3D (WebGL).';
 // v58: luz de verdade no shader (modelagem/pirâmide são o carro-chefe): normal por
 // face no buffer, luz direcional com céu, brilho especular na água das ondas, névoa
@@ -429,7 +447,7 @@ function malha(){let nv=0,nl=0;const linhas=contorno&&!(plano&&T[atual].mapa);
  for(const f of modelo){
   const A=f.p[0],B=f.p[1],C=f.p[2],ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],wx=C[0]-A[0],wy=C[1]-A[1],wz=C[2]-A[2];
   let nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx;const t=Math.hypot(nx,ny,nz)||1;nx/=t;ny/=t;nz/=t;
-  const spec=f.cs?.55:f.agua===2?.25:(f.brilho||0);
+  const spec=f.cs?(f.spec??.55):f.agua===2?.25:(f.brilho||0);
   for(let i=1;i<f.p.length-1;i++)for(const n of[0,i,i+1]){const q=f.p[n],k=f.cs?f.cs[n]:f.c;
    buf[o++]=q[0];buf[o++]=q[1];buf[o++]=q[2];buf[o++]=k[0]/255;buf[o++]=k[1]/255;buf[o++]=k[2]/255;
    buf[o++]=nx;buf[o++]=ny;buf[o++]=nz;buf[o++]=spec}

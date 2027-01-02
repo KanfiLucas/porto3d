@@ -51,7 +51,7 @@ function preparar(todas){const c=navigator.connection;if(c&&(c.saveData||/2g/.te
 setTimeout(()=>preparar(true),15000);addEventListener('online',()=>preparar(true));
 const sh=(t,c)=>{const o=GLc.createShader(t);GLc.shaderSource(o,c);GLc.compileShader(o);return o},PG=GLc.createProgram();
 GLc.attachShader(PG,sh(GLc.VERTEX_SHADER,'attribute vec3 g;attribute vec2 u;uniform float a,s,d,inv,prof,meio;uniform vec2 incl,desl,tela;varying vec2 v;void main(){float co=cos(a),si=sin(a),x=g.x*co-g.z*si,z=g.x*si+g.z*co;float qy=inv*(g.y*incl.x+z*incl.y)*s+d;gl_Position=vec4(x*s*2./tela.x+desl.x,1.-2.*(meio+qy)/tela.y+desl.y,(z*incl.x-g.y*incl.y)/prof,1.);v=u;}'));
-GLc.attachShader(PG,sh(GLc.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D m;uniform float sombra;varying vec2 v;void main(){if(sombra>0.){float r=length(v-.5)*2.;gl_FragColor=vec4(0.,0.,0.,.45*(1.-smoothstep(.35,1.,r)));}else{vec3 c=texture2D(m,v).rgb;gl_FragColor=vec4(min(c*1.12+.015,1.),1.);}}'));
+GLc.attachShader(PG,sh(GLc.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D m;uniform float sombra;varying vec2 v;void main(){if(sombra>0.){float r=length(v-.5)*2.;gl_FragColor=vec4(0.,0.,0.,.45*(1.-smoothstep(.35,1.,r)));}else{vec3 c=texture2D(m,v).rgb;gl_FragColor=vec4(min(c*1.06+.01,1.),1.);}}')); // v79: realce menor, emenda tonal menos amplificada
 GLc.bindAttribLocation(PG,6,'g');GLc.bindAttribLocation(PG,7,'u');GLc.linkProgram(PG);const BF=GLc.createBuffer();
 function quad(p,uv){const V=[];for(const i of[0,1,2,0,2,3])V.push(p[i][0],p[i][1],p[i][2],uv[i][0],uv[i][1]);GLc.bufferData(GLc.ARRAY_BUFFER,new Float32Array(V),GLc.STREAM_DRAW);GLc.drawArrays0(GLc.TRIANGLES,0,6)}
 GLc.drawArrays0=GLc.drawArrays.bind(GLc);let prontoEm='';
@@ -69,7 +69,7 @@ function chao([nome,lo0,la0]){const P=GLc.getParameter(GLc.CURRENT_PROGRAM),B=GL
  GLc.uniform1f(GLc.getUniformLocation(PG,'sombra'),0);let ok=0,tot=0;
  const pt=(lo,la,y=-25)=>[(lo-lo0)*k,y,(la-la0)*110570];
  for(const zz of[Math.max(8,z-2),z]){for(let x=Math.floor(txl(W,zz));x<=Math.floor(txl(E,zz));x++)for(let y=Math.floor(tyl(N,zz));y<=Math.floor(tyl(S,zz));y++){const t=textura(zz,x,y);if(zz===z){tot++;if(t.ok)ok++}if(!t.ok)continue;GLc.bindTexture(GLc.TEXTURE_2D,t.t);
-   quad([pt(lox(x,zz),lay(y,zz)),pt(lox(x+1,zz),lay(y,zz)),pt(lox(x+1,zz),lay(y+1,zz)),pt(lox(x,zz),lay(y+1,zz))],[[0,0],[1,0],[1,1],[0,1]])}}
+   /* v79: sobreposicao minima com UV recuado esconde a borda do JPEG */ const cx=(lox(x,zz)+lox(x+1,zz))/2,cy=(lay(y,zz)+lay(y+1,zz))/2,ex=(lo,la)=>pt(cx+(lo-cx)*1.004,cy+(la-cy)*1.004);quad([ex(lox(x,zz),lay(y,zz)),ex(lox(x+1,zz),lay(y,zz)),ex(lox(x+1,zz),lay(y+1,zz)),ex(lox(x,zz),lay(y+1,zz))],[[.002,.002],[.998,.002],[.998,.998],[.002,.998]])}}
  if(SAT[nome]){GLc.enable(GLc.BLEND);GLc.blendFunc(GLc.SRC_ALPHA,GLc.ONE_MINUS_SRC_ALPHA);GLc.uniform1f(GLc.getUniformLocation(PG,'sombra'),1);
   for(const[x,w,r]of SOMBRAS)quad([[x-r,-24,w-r],[x+r,-24,w-r],[x+r,-24,w+r],[x-r,-24,w+r]],[[0,0],[1,0],[1,1],[0,1]]);GLc.disable(GLc.BLEND)}
  GLc.depthMask(true);GLc.enable(GLc.DEPTH_TEST);

@@ -245,3 +245,12 @@ body.descanso #zm:focus-within{opacity:1}
 /* v97: descanso ainda mais discreto — titulo e rotulos recuam mais, cena protagonista */
 body.descanso #topo b{opacity:.28}
 body.descanso span[style*=absolute]{opacity:.72}
+
+/* v101: layout ainda mais limpo — véus mais leves sobre a cena e descanso
+   mais discreto; crédito da licença continua visível, só recua no descanso */
+#topo{background:linear-gradient(#04101c73,#04101c00)}
+#barra{background:#04101c66}
+#barra button{background:#0a2a3873}
+#leg{background:#04101c80}
+body.descanso #escala{opacity:.18}
+body.descanso #credito{opacity:.45}

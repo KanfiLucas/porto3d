@@ -165,3 +165,11 @@ body:has(#capa:not([hidden])) #barra,body:has(#capa:not([hidden])) #topo,body:ha
 #bussola{width:38px;height:38px;opacity:.88}
 #escala{background:#04101c99;font-size:10.5px}
 #credito{opacity:.82}
+
+/* bloco 23 */
+/* v61: layout que respira — barra, bussola e recentrar esmaecem apos 6 s sem toque
+   na exploracao livre e voltam ao primeiro toque; nada some do DOM nem do foco */
+#barra,#bussola,#zm{transition:opacity .6s}
+body.descanso #barra,body.descanso #bussola,body.descanso #zm{opacity:.16}
+body.descanso #barra:focus-within,body.descanso #zm:focus-within{opacity:1}
+@media (prefers-reduced-motion:reduce){#barra,#bussola,#zm{transition:none}}

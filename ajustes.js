@@ -114,3 +114,12 @@ for(const id of['bc','bl']){const b=$(id);if(!b)continue;
 new MutationObserver(()=>{for(const id of['bc','bl']){const b=$(id);
  if(b)b.setAttribute('aria-expanded',String(!F.hidden&&b===ultimo))}})
  .observe(F,{attributes:true,attributeFilter:['hidden']})})();
+
+// v61: descanso da interface — apos 6 s sem toque na exploracao livre, barra,
+// bussola e recentrar esmaecem (classe no body); qualquer toque/mouse/tecla acorda.
+// Nao atua na capa, na apresentacao, no holograma nem com painel aberto.
+(()=>{let t=0;const acordar=()=>{document.body.classList.remove('descanso');clearTimeout(t);
+  t=setTimeout(()=>{const livre=plano&&document.getElementById('capa').hidden&&document.getElementById('nav').hidden&&document.getElementById('folha').hidden&&document.getElementById('final').hidden;
+   if(livre)document.body.classList.add('descanso')},6000)};
+ for(const e of['pointerdown','pointermove','wheel','keydown','touchstart'])addEventListener(e,acordar,{passive:true});
+ acordar()})();

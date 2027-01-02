@@ -395,6 +395,7 @@ if(length(norm.xyz)>.1){vec3 N=normalize(norm.xyz);
  vec3 H=normalize(L+vec3(0.,.55,.85));
  col+=pow(abs(dot(N,H)),48.)*norm.w*vec3(.75,.9,1.);}
  col*=brilho;
+ if(brilho>1.01){float lum=dot(col,vec3(.299,.587,.114));col=mix(vec3(lum),col,1.12);col=mix(col,col/(col+vec3(.3))*1.3,.35)}
  col=mix(col,fundo,smoothstep(-.02,.12,prof2)*nevoa);
  gl_FragColor=vec4(col,1.);}`;
 const pr=gl.createProgram();[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]].forEach(([tp,src])=>{const h=gl.createShader(tp);gl.shaderSource(h,src);gl.compileShader(h);gl.attachShader(pr,h)});
@@ -426,7 +427,7 @@ function enquadrar(S,ky,kz,sinal){const P=[],angs=mesmo?[-.25,0,.25].map(d=>yaw+
   P.push(p[0]*co-p[2]*kz*si,sinal*(p[1]*ky*.9004+(p[0]*si+p[2]*kz*co)*.435))}
  let a=1e9,b=-1e9;for(let i=1;i<P.length;i+=2){a=Math.min(a,P[i]);b=Math.max(b,P[i])}
  const vc=(a+b)/2,meia=(b-a)/2;let melhor={s:0};
- for(let r=.2;r<=.4;r+=.02){const c=S*r;let esc=Math.min((.485*S-c)/meia,(c-.05*S)/meia);
+ for(let r=.2;r<=.4;r+=.02){const c=S*r;let esc=Math.min((.49*S-c)/meia,(c-.04*S)/meia);
   for(let i=0;i<P.length;i+=2){const q=Math.abs(P[i])-(P[i+1]-vc);if(q>0)esc=Math.min(esc,c*.95/q)}
   if(esc>melhor.s)melhor={s:esc,c,vc}}
  return melhor}
@@ -457,7 +458,7 @@ function loop(t){
  gl.uniform3f(u.e,1,ky,kz);gl.uniform2f(u.tela,W,H);gl.uniform1f(u.meio,L/2);gl.uniform1f(u.s,esc);
  gl.uniform1f(u.d,desl-vcq*esc);gl.uniform1f(u.inv,sinal);gl.uniform1f(u.prof,raio*8);
  gl.uniform2f(u.incl,.9004,.435);gl.uniform2f(u.desl,0,0);gl.uniform1f(u.persp,plano&&!T[atual].mapa?.22/raio:0);
- gl.uniform1f(u.brilho,plano?1:1.18);gl.uniform1f(u.nevoa,plano&&!T[atual].mapa?.16:0);
+ gl.uniform1f(u.brilho,plano?1:1.26);gl.uniform1f(u.nevoa,plano&&!T[atual].mapa?.16:0);
  if(plano)gl.uniform3f(u.fundo,8/255,20/255,34/255);else gl.uniform3f(u.fundo,0,0,0);
  rotulos(ang,W,L);
  if(plano){gl.uniform2f(u.incl,Math.cos(incl),Math.sin(incl));gl.uniform1f(u.s,Math.min(W,L)/((T[atual].mapa?2.1:1.75)*raio)*zoom);gl.uniform1f(u.d,0);gl.uniform1f(u.inv,-1);

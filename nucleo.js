@@ -198,7 +198,7 @@ def('GO Tratch','Soluções ambientais','Berço 1: até 91,1 × 25 m (Parâmetro
  navio(0,0,91,25,'apoio');chaoCais(-65,65,15,115);armazem(-30,88,52,30);for(let i=0;i<3;i++)for(let k=0;k<2;k++){cil(14+i*19,16,62+k*24,14,14,[220,225,230],18);cil(14+i*19,30,62+k*24,5,3,[60,150,200],12)}
  box(33,19,47,48,2,2,O);box(-40,16,45,26,8,14,[60,140,90]);
  for(let i=0;i<14;i++){const a=i/13*Math.PI;box(Math.cos(a)*62,0,-4-Math.sin(a)*24,8,2.5,3,[250,120,30])}}); // barreira de contenção
-def('TLA','Terminal de líquidos','2 berços; tancagem em implantação (11 tanques, 38,6 mil m³ na 1ª fase, licenciado para 108 mil m³, Vast; expansível a 300 mil; operação prevista para o fim de 2026/início de 2027, fontes de dez/2026, a conferir)',t=>{
+def('TLA','Terminal de líquidos','2 berços; tancagem em implantação (11 tanques, 38,6 mil m³ na 1ª fase, licenciado para 108 mil m³, Vast; expansível a 300 mil; em dez/2026 o terminal estava pronto, com primeiras operações previstas para a virada do ano e contratos âncora Vibra/efen de cerca de 30 mil m³ (BNamericas, dez/2026); confirmação de início a conferir)',t=>{
  navio(0,0,185,33,'oleo');chaoCais(-125,125,19,190);
  for(let i=0;i<4;i++)for(let k=0;k<2;k++){const x=-87+i*58,z=92+k*56;cil(x,16,z,44,22,[222,226,230],28);cil(x,38,z,30,3,Bc,28);if(plano){for(let j=0;j<12;j++){const g=j*.22-2.4;box(x+Math.cos(g)*23,16+j*1.8,z+Math.sin(g)*23,4,1,4,[90,100,115])}for(let j=0;j<18;j++){const g=j*Math.PI/9;box(x+Math.cos(g)*21.5,38,z+Math.sin(g)*21.5,.8,4,.8,Y)}}cil(x,24,z,44.6,1.5,[60,150,200],28);viga([x+22,16,z],[x+8,39,z-20],.5,Y)}
  for(const z of[62,182])box(0,16,z,236,3,2,[150,160,170]);for(const x of[-118,118])box(x,16,122,2,3,120,[150,160,170]);

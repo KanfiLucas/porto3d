@@ -5,11 +5,17 @@
 const cv=document.getElementById('c'),gl=cv.getContext('webgl',{antialias:true})||cv.getContext('experimental-webgl'),$=id=>document.getElementById(id);
 let M=[];
 // caixa: centro x,z; base y; comprimento, altura, largura (metros)
+// v54: faces montadas direto, sem tabela de índices nem map/slice por caixa (o modelo
+// das maquetes reconstrói ~15x/s); cantos compartilhados entre as faces da mesma caixa.
+// Saída idêntica à anterior, verificada em bancada (inclusive cores fracionárias).
 function box(x,y,z,l,h,w,c){
  const a=x-l/2,b=x+l/2,d=z-w/2,e=z+w/2,t=y+h;
- const P=[[a,y,d],[b,y,d],[b,y,e],[a,y,e],[a,t,d],[b,t,d],[b,t,e],[a,t,e]];
- [[4,5,6,7,1],[0,1,5,4,.7],[2,3,7,6,.8],[1,2,6,5,.55],[3,0,4,7,.6]].forEach(f=>
-  M.push({p:f.slice(0,4).map(i=>P[i]),c:c.map(v=>v*f[4]|0)}));
+ const P0=[a,y,d],P1=[b,y,d],P2=[b,y,e],P3=[a,y,e],P4=[a,t,d],P5=[b,t,d],P6=[b,t,e],P7=[a,t,e];
+ M.push({p:[P4,P5,P6,P7],c:[c[0]|0,c[1]|0,c[2]|0]},
+        {p:[P0,P1,P5,P4],c:[c[0]*.7|0,c[1]*.7|0,c[2]*.7|0]},
+        {p:[P2,P3,P7,P6],c:[c[0]*.8|0,c[1]*.8|0,c[2]*.8|0]},
+        {p:[P1,P2,P6,P5],c:[c[0]*.55|0,c[1]*.55|0,c[2]*.55|0]},
+        {p:[P3,P0,P4,P7],c:[c[0]*.6|0,c[1]*.6|0,c[2]*.6|0]});
 }
 function face(p,c){M.push({p,c})}
 function cil(x,y,z,d,h,c,n=16){const R=d/2,P=[...Array(n)].map((_,i)=>[x+R*Math.cos(i*2*Math.PI/n),z+R*Math.sin(i*2*Math.PI/n)]);
@@ -313,25 +319,51 @@ function rebocador(t){const i=M.length,x=Math.sin(t*.25)*130,d=Math.cos(t*.25)>0
 let nMar=48,antes=0,media=25,ajuste=0;
 function malhaMar(){const a=performance.now(),d=a-antes;antes=a;if(d<250)media=media*.95+d*.05;
  if(a-ajuste>2500){if(media>38&&nMar>28){nMar-=8;ajuste=a}else if(media<20&&nMar<64){nMar+=8;ajuste=a}}return nMar}
+// v54: vértices, cores e faces das ondas em pools reutilizados entre reconstruções
+// (antes eram ~2.400 objetos de vértice e ~1.800 faces novas a cada reconstrução,
+// ~15x/s nas maquetes). Seguro porque só há uma chamada de ondas por reconstrução e
+// o modelo antigo é descartado antes da leitura (malha/enquadrar/limites ignoram ou
+// leem já o modelo novo). Saída idêntica à anterior, verificada em bancada.
+let marP=[],marC=[],marF=[];
 function ondas(t){
  const mapa=T[atual].mapa;
  if(plano){ // superfície com ondulação, brilho nas cristas e borda que some no escuro
-  const R=raio*(mapa?1.25:1.7),N=malhaMar(),p=2*R/N,L=R/(mapa?18:15),y0=mapa?-8:-4,V=[];
-  for(let i=0;i<=N;i++){V[i]=[];for(let j=0;j<=N;j++){const x=-R+i*p,z=-R+j*p,
+  const R=raio*(mapa?1.25:1.7),N=malhaMar(),p=2*R/N,L=R/(mapa?18:15),y0=mapa?-8:-4,W=N+1,total=W*W;
+  while(marP.length<total){marP.push([0,0,0]);marC.push([0,0,0])}
+  for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){const x=-R+i*p,z=-R+j*p,idx=i*W+j,
    // ondas cruzadas com fases distorcidas, para não formar um padrão repetido
    u=x/L+1.3*Math.sin(z/L*.37+t*.3),w=z/L+1.1*Math.sin(x/L*.29-t*.25),
    h=Math.sin(u*.9+w*.45+t*1.3)+.6*Math.sin(w*1.6-u*.5-t*1.7)+.35*Math.sin(u*.4-w*2.4+t*2.3),
-   f=Math.max(0,Math.min(1,(1-Math.hypot(x,z)/R)*1.8)),c=Math.pow(Math.max(0,h-.7),2)*14;
-   V[i][j]={p:[x,y0+(mapa?0:h*.7),z],c:(()=>{const fundo=[8,20,34],prof=Math.max(0,1-Math.hypot(x,z)/R*1.6),agua=[10+h*2+c*.7+prof*6,62+h*8+c*1.8+prof*34,100+h*11+c*1.9+prof*30];return agua.map((v,k)=>Math.max(0,fundo[k]+(v-fundo[k])*f|0))})()}}}
-  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const q=[V[i][j],V[i+1][j],V[i+1][j+1],V[i][j+1]],mx=q[0].p[0]+p/2;
-   if(Math.hypot(mx,q[0].p[2]+p/2)>R||(mapa&&mx<-1500))continue;
-   M.push({p:q.map(v=>v.p),cs:q.map(v=>v.c),c:q[0].c,agua:1})}
+   dist=Math.hypot(x,z),f=Math.max(0,Math.min(1,(1-dist/R)*1.8)),c=Math.pow(Math.max(0,h-.7),2)*14,
+   prof=Math.max(0,1-dist/R*1.6),pt=marP[idx],col=marC[idx];
+   pt[0]=x;pt[1]=y0+(mapa?0:h*.7);pt[2]=z;
+   col[0]=Math.max(0,8+(10+h*2+c*.7+prof*6-8)*f|0);
+   col[1]=Math.max(0,20+(62+h*8+c*1.8+prof*34-20)*f|0);
+   col[2]=Math.max(0,34+(100+h*11+c*1.9+prof*30-34)*f|0)}
+  let nf=0;
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const mx=-R+i*p+p/2,mz=-R+j*p+p/2;
+   if(Math.hypot(mx,mz)>R||(mapa&&mx<-1500))continue;
+   const a=i*W+j;let fc=marF[nf];
+   if(!fc)fc=marF[nf]={p:[null,null,null,null],cs:[null,null,null,null],c:null,agua:1};
+   if(!fc.cs)fc.cs=[null,null,null,null];
+   fc.p[0]=marP[a];fc.p[1]=marP[a+W];fc.p[2]=marP[a+W+1];fc.p[3]=marP[a+1];
+   fc.cs[0]=marC[a];fc.cs[1]=marC[a+W];fc.cs[2]=marC[a+W+1];fc.cs[3]=marC[a+1];
+   fc.c=marC[a];fc.agua=1;M.push(fc);nf++}
   return}
  // pirâmide: poucas cristas suaves sobre fundo preto, para não embaçar o reflexo
- const R=raio*.9,l=R*.075,e=R*.009;
+ const R=raio*.9,l=R*.075,e=R*.009;let np=0,nf=0,nc=0;
+ const ys=[0,Math.sin(Math.PI/4)*l*.22,Math.sin(2*Math.PI/4)*l*.22,Math.sin(3*Math.PI/4)*l*.22,Math.sin(4*Math.PI/4)*l*.22];
  for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const x=(i+(j&1)*.5)*R/4.3+Math.sin(t*.5+j)*R*.02,z=j*R/4.3,d=Math.hypot(x,z)/R;if(d>1)continue;
-  const b=(1-d*.7)*(.65+.35*Math.sin(t*1.6+i*2+j)),c=[25*b,135*b,210*b].map(k=>k|0),y=k=>Math.sin(k*Math.PI/4)*l*.22;
-  for(let k=0;k<4;k++){const x0=x-l+k*l/2,x1=x0+l/2;M.push({p:[[x0,0,z+y(k)],[x1,0,z+y(k+1)],[x1,0,z+y(k+1)+e],[x0,0,z+y(k)+e]],c,agua:1})}}}
+  const b=(1-d*.7)*(.65+.35*Math.sin(t*1.6+i*2+j));
+  while(marC.length<=nc)marC.push([0,0,0]);
+  const col=marC[nc++];col[0]=25*b|0;col[1]=135*b|0;col[2]=210*b|0;
+  for(let k=0;k<4;k++){const x0=x-l+k*l/2,x1=x0+l/2;
+   while(marP.length<np+4)marP.push([0,0,0]);
+   const q0=marP[np],q1=marP[np+1],q2=marP[np+2],q3=marP[np+3];np+=4;
+   q0[0]=x0;q0[1]=0;q0[2]=z+ys[k];q1[0]=x1;q1[1]=0;q1[2]=z+ys[k+1];
+   q2[0]=x1;q2[1]=0;q2[2]=z+ys[k+1]+e;q3[0]=x0;q3[1]=0;q3[2]=z+ys[k]+e;
+   let fc=marF[nf];if(!fc)fc=marF[nf]={p:[null,null,null,null],cs:[null,null,null,null],c:null,agua:1};
+   fc.p[0]=q0;fc.p[1]=q1;fc.p[2]=q2;fc.p[3]=q3;delete fc.cs;fc.c=col;fc.agua=1;M.push(fc);nf++}}}
 if(!gl)$('nome').textContent='Este navegador não suporta 3D (WebGL).';
 const VS=`attribute vec3 p,c;uniform float a,s,d,th,inv,prof;uniform vec2 incl;uniform float persp;uniform vec2 desl;uniform vec3 e;uniform vec2 tela;uniform float meio;varying vec3 cor;
 void main(){float co=cos(a),si=sin(a),ce=incl.x,se=incl.y;

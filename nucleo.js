@@ -588,7 +588,7 @@ function quadro(t){
  gl.uniform3f(u.e,1,ky,kz);gl.uniform2f(u.tela,W,H);gl.uniform1f(u.meio,L/2);gl.uniform1f(u.s,esc);
  gl.uniform1f(u.d,desl-vcq*esc);gl.uniform1f(u.inv,sinal);gl.uniform1f(u.prof,raio*8);
  gl.uniform2f(u.incl,.9004,.435);gl.uniform2f(u.desl,0,0);gl.uniform1f(u.persp,plano&&!T[atual].mapa?.22/raio:0);
- gl.uniform1f(u.brilho,plano?1:1.14); // v79: brilho do reflexo sem branco puro
+ gl.uniform1f(u.brilho,plano?1:1.17); // v108: reflexo um pouco mais vivo, branco segue abaixo do estouro pelo ombro do shader
 gl.uniform1f(u.nevoa,plano&&!T[atual].mapa?.16:0); // v83: nevoa das maquetes volta a ser aplicada
  if(plano)gl.uniform3f(u.fundo,8/255,20/255,34/255);else gl.uniform3f(u.fundo,0,0,0);
  rotulos(ang,W,L);

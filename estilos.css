@@ -195,7 +195,7 @@ body.descanso #credito{opacity:.55}
 @media (prefers-reduced-motion:reduce){#topo span,#escala,#credito{transition:none}}
 #bussola{width:34px;height:34px;opacity:.85}
 #zm button{width:38px;height:38px}
-#hsair{opacity:.55}
+#hsair{opacity:.72}
 #hb button{background:#0a2a3899}
 @media (max-width:640px){
  #barra button{min-height:42px;font-size:11.5px;padding:7px 1px}

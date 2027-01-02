@@ -341,7 +341,10 @@ function ondas(t){
  const mapa=T[atual].mapa;
  if(plano){ // superfície com ondulação, brilho nas cristas e borda que some no escuro
   const R=raio*(mapa?1.25:1.7),N=malhaMar(),p=2*R/N,L=R/(mapa?18:15),y0=mapa?-8:-4,W=N+1,total=W*W;
-  while(marP.length<total){marP.push([0,0,0]);marC.push([0,0,0])}
+  // v66: pools dimensionados em separado — a piramide (que roda na abertura, antes
+  // do mapa) deixa marP maior que marC; crescer os dois juntos deixava marC curto e
+  // ondas() morria em marC[idx] undefined a cada quadro, congelando a cena no mapa
+  while(marP.length<total)marP.push([0,0,0]);while(marC.length<total)marC.push([0,0,0])
   for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){const x=-R+i*p,z=-R+j*p,idx=i*W+j,
    // ondas cruzadas com fases distorcidas, para não formar um padrão repetido
    u=x/L+1.3*Math.sin(z/L*.37+t*.3),w=z/L+1.1*Math.sin(x/L*.29-t*.25),
@@ -456,7 +459,7 @@ function quadro(t){
  const ang=yaw+(mesmo&&girar?Math.sin(t*.0004)*.25:0);
  if(tour&&t-tour>12000){tour=t;let p=(atual+1)%T.length;while(!plano&&T[p].mapa)p=(p+1)%T.length;carregar(p)}
  const chave=[atual,plano,contorno,mar,realce,Math.round(Math.log2(zoom)*3),T[atual].mapa?!!EP:0,T[atual].est||T[atual].mapa?0:Math.floor(t/66)].join(),nova=chave!==chaveAtual;
- if(nova){M=[];T[atual].f(t/1000);if(!T[atual].mapa){if(mar)ondas(t/1000);rebocador(t/1000)}else if(plano&&mar&&T[atual].n.startsWith('Porto'))ondas(t/1000);modelo=M;}
+ if(nova){M=[];T[atual].f(t/1000);try{if(!T[atual].mapa){if(mar)ondas(t/1000);rebocador(t/1000)}else if(plano&&mar&&T[atual].n.startsWith('Porto'))ondas(t/1000)}catch(e){if(++errosQuadro<=3)console.warn('ondas',e)}modelo=M;}
  // com o painel aberto, desenha só na área livre (medidas em cache, v46)
  const ui=uiEl,pk=ui.className+'|'+innerWidth+'x'+innerHeight+'|'+cv.width+'x'+cv.height;
  if(pk!==painelChave){painelChave=pk;ladoCache=!ui.classList.contains('off')&&ui.offsetWidth<innerWidth*.6?ui.offsetWidth*(cv.width/innerWidth):0;

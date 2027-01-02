@@ -22,9 +22,7 @@ function cil(x,y,z,d,h,c,n=16){const R=d/2,P=[...Array(n)].map((_,i)=>[x+R*Math.
  P.forEach((p,i)=>{const q=P[(i+1)%n];face([[p[0],y,p[1]],[q[0],y,q[1]],[q[0],y+h,q[1]],[p[0],y+h,p[1]]],c);M[M.length-1].brilho=.14});face(P.map(p=>[p[0],y+h,p[1]]),c.map(v=>Math.min(255,v*1.15|0)));M[M.length-1].brilho=.2}
 function navio(x,z,L,B,tipo){if(!L)return;const n0=M.length;
  // v64: sombra de contato sobre a água (assenta o navio; fora do enquadramento e do contorno)
- for(const[sx,sz,c,y]of[[.60,.86,plano?[10,44,66]:[7,34,54],.2],[.57,.79,plano?[8,39,59]:[5,30,49],.27],[.54,.72,plano?[6,34,52]:[4,26,44],.35]]){
-  const P=[];for(let i=0;i<24;i++){const g=i*Math.PI/12;P.push([x+Math.cos(g)*L*sx,y,z+Math.sin(g)*B*sz])}
-  face(P,c);M[M.length-1].agua=2}
+ sombraElipse(x,z,L*.55,B*.74,.34);
  casco(x,z,L,B,tipo);
  // v73: luzes de navegação (proa branca, bombordo vermelha, boreste verde) — leitura
  // imediata de orientação do navio na maquete e no reflexo da pirâmide
@@ -86,8 +84,22 @@ function quebramar(z,l){if(plano){const n=Math.round(l/8);for(let i=0;i<=n;i++)f
 // agua=2 fica fora do enquadramento e do contorno)
 // v91: sombra de contato com borda em degraus (halo maior e mais claro sob o
 // nucleo escuro) — de perto nao le mais como retangulo de borda dura
-function sombraAgua(x,z,l,w){const halo=(dl,dw,c,y)=>{face([[x-(l+dl)/2,y,z-(w+dw)/2],[x+(l+dl)/2,y,z-(w+dw)/2],[x+(l+dl)/2,y,z+(w+dw)/2],[x-(l+dl)/2,y,z+(w+dw)/2]],c);M[M.length-1].agua=2};
- halo(46,34,plano?[10,44,66]:[7,34,54],.18);halo(22,16,plano?[8,39,59]:[5,30,49],.24);halo(0,0,plano?[6,34,52]:[4,26,44],.3)}
+// v96: sombra com gradiente de verdade por vertice (cs): aneis concentricos
+// interpolados no shader, da cor quase da agua ate o nucleo escuro. Os degraus
+// chapados da v91 diferiam pouco entre si, mas o externo saltava direto para a
+// agua clara (verde +52, azul +64) e a borda lia dura no navegador real.
+function sombraGradiente(anel){ // anel(escala) -> pontos [x,y,z] do contorno
+ const cores=plano?[[15,80,110],[10,52,76],[6,34,52]]:[[10,52,76],[7,38,58],[4,26,44]],
+  escalas=[1.22,1.1,1],aneis=escalas.map(anel);
+ for(let r=0;r<2;r++)for(let i=0;i<aneis[r].length;i++){const j=(i+1)%aneis[r].length;
+  M.push({p:[aneis[r][i],aneis[r][j],aneis[r+1][j],aneis[r+1][i]],
+   cs:[cores[r],cores[r],cores[r+1],cores[r+1]],c:cores[r+1],agua:2})}
+ face(aneis[2],cores[2]);M[M.length-1].agua=2}
+function sombraAgua(x,z,l,w){sombraGradiente(e=>{const P=[];
+ for(let i=0;i<28;i++){const g=i*Math.PI/14,co=Math.cos(g),si=Math.sin(g);
+  P.push([x+Math.sign(co)*Math.pow(Math.abs(co),.55)*(l/2+14)*e,.3,z+Math.sign(si)*Math.pow(Math.abs(si),.55)*(w/2+11)*e])}return P})}
+function sombraElipse(x,z,rx,rz,y=.32){sombraGradiente(e=>{const P=[];
+ for(let i=0;i<24;i++){const g=i*Math.PI/12;P.push([x+Math.cos(g)*rx*e,y,z+Math.sin(g)*rz*e])}return P})}
 function pier(x,z,l,w){sombraAgua(x,z,l+24,w+30);box(x,11,z,l,5,w,[170,185,195]);for(let i=0;i<=10;i++)box(x-l/2+i*l/10,0,z,7,11,w*.8,[90,110,125])}
 // guindaste móvel portuário: chassi, sapatas, torre, cabine e lança que gira
 function movel(x,z,g){const Y=[255,195,40],K=[40,45,55],px=x+Math.sin(g)*55,pz=z-Math.cos(g)*55;
@@ -368,7 +380,7 @@ addEventListener('resize',()=>{medirCanvas();resize()});medirCanvas();resize();
 let realce=true,mar=true,contorno=true;
 // rebocador em movimento (ilustrativo); fica fora do cálculo de enquadramento
 function rebocador(t){const i=M.length,x=Math.sin(t*.25)*130,d=Math.cos(t*.25)>0?1:-1,z=-135;
- const P=[];for(let i=0;i<18;i++){const g=i*Math.PI/9;P.push([x+Math.cos(g)*20,.35,z+Math.sin(g)*10])}face(P,[6,34,52]);M[M.length-1].agua=2;
+ sombraElipse(x,z,20,10,.35);
  box(x,0,z,34,9,13,[240,120,40]);box(x-d*4,9,z,13,9,9,[240,240,245]);box(x-d*7,18,z,3,8,3,[255,210,60]);
  for(let k=1;k<5;k++)box(x-d*(17+k*9),0,z,5,1,3+k*3,[190,225,255]);
  for(let k=i;k<M.length;k++)M[k].agua=2}
@@ -393,14 +405,19 @@ function ondas(t){
    // ondas cruzadas com fases distorcidas, para não formar um padrão repetido
    u=x/L+1.3*Math.sin(z/L*.37+t*.3),w=z/L+1.1*Math.sin(x/L*.29-t*.25),
    h=Math.sin(u*.9+w*.45+t*1.3)+.6*Math.sin(w*1.6-u*.5-t*1.7)+.35*Math.sin(u*.4-w*2.4+t*2.3),
-   dist=Math.hypot(x,z),f=Math.max(0,Math.min(1,(1-dist/R)*1.8)),c=Math.pow(Math.max(0,h-.7),2)*14+(mapa?0:Math.pow(Math.max(0,Math.sin(x*.11+z*.17+t*2.2)),24)*16),
+   dist=Math.hypot(x,z),f=Math.max(0,Math.min(1,(1-dist/R)*1.8)),c=Math.pow(Math.max(0,h-.7),2)*10+(mapa?0:Math.pow(Math.max(0,Math.sin(x*.045+z*.07+t*2.2)),24)*10),
    prof=Math.max(0,1-dist/R*1.6),pt=marP[idx],col=marC[idx];
-   pt[0]=x;pt[1]=y0+(mapa?0:h*.7);pt[2]=z;
-   // v91: ruido estavel por vertice quebra a regularidade da grade na agua vazia
-   const nz=(Math.abs(Math.sin(i*269.5+j*183.3)*28001.8384)%1-.5)*(mapa?2:5);
-   col[0]=Math.max(0,8+(10+h*2+c*.7+prof*6-8)*f+nz*.4|0);
-   col[1]=Math.max(0,20+(62+h*8+c*1.8+prof*34-20)*f+nz|0);
-   col[2]=Math.max(0,34+(100+h*11+c*1.9+prof*30-34)*f+nz*1.2|0)}
+   // v96: vertices deslocados por hash estavel (grade irregular, sem linhas
+   // retas) e cor sem ruido independente por vertice — o ruido da v91 e o
+   // brilho por face desenhavam losangos na agua vazia. Variacao suave so
+   // das ondas cruzadas, com coeficientes menores.
+   const jx=(Math.abs(Math.sin(i*269.5+j*183.3)*28001.8384)%1-.5)*p*.44,
+    jz=(Math.abs(Math.sin(i*113.7+j*347.9)*19341.2718)%1-.5)*p*.44,
+    borda=(i==0||j==0||i==N||j==N)?0:1;
+   pt[0]=x+jx*borda;pt[1]=y0+(mapa?0:h*.35);pt[2]=z+jz*borda;
+   col[0]=Math.max(0,8+(10+h*1.4+c*.6+prof*6-8)*f|0);
+   col[1]=Math.max(0,20+(62+h*5+c*1.4+prof*34-20)*f|0);
+   col[2]=Math.max(0,34+(100+h*7+c*1.5+prof*30-34)*f|0)}
   let nf=0;
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){const mx=-R+i*p+p/2,mz=-R+j*p+p/2;
    if(Math.hypot(mx,mz)>R||(mapa&&mx<-1500))continue;
@@ -411,7 +428,7 @@ function ondas(t){
    // por celula (hash) em vez da paridade — a paridade ainda desenhava losangos
    const alt=(Math.abs(Math.sin(i*127.1+j*311.7)*43758.5453)%1)<.5?1:0;fc.p[0]=marP[a];fc.p[1]=marP[alt?a+1:a+W];fc.p[2]=marP[a+W+1];fc.p[3]=marP[alt?a+W:a+1];
    fc.cs[0]=marC[a];fc.cs[1]=marC[alt?a+1:a+W];fc.cs[2]=marC[a+W+1];fc.cs[3]=marC[alt?a+W:a+1];
-   fc.c=marC[a];fc.spec=.55;fc.agua=1;M.push(fc);nf++}
+   fc.c=marC[a];fc.spec=.22;fc.agua=1;M.push(fc);nf++} // v96: especular menor, sem quadriculado por face
   return}
  // pirâmide: cristas como fitas com gradiente por vértice sobre fundo preto. A cor
  // varia de forma contínua no espaço e some nas pontas e nas bordas; a versão

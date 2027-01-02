@@ -69,9 +69,9 @@ if(plano)base.forEach((p,i)=>{const n=base[(i+1)%base.length],o=q=>[x+(q[0]-x)*1
  box(a+L*.095,h+32,z,L*.05,6,B*.98,[235,240,245]);cil(a+L*.045,h,z,11,44,[255,160,40],12);box(a+L*.1,h+38,z,2,18,2,[220,220,220]);box(x+L*.47,h,z,2,14,2,[220,220,220]);
  if(plano){box(a+L*.9,h,z,L*.05,5,B*.4,[90,100,115]);for(const k of[-1,1]){cil(a+L*.9,h+5,z+k*B*.22,5,4,[255,195,40],10);box(a+L*.13,h+24,z+k*(w-1),L*.07,5,4,[255,120,40])}} // guincho de âncora e baleeiras
  if(tipo=='minerio')for(let i=0;i<7;i++){box(a+L*(.2+i*.095),h,z,L*.07,4,B*.6,[230,150,70]);
-  if(plano){box(a+L*(.2+i*.095),h+4,z,L*.072,1,B*.62,[190,110,55]);for(const k of[-1,1])box(a+L*(.2+i*.095),h,z+k*B*.34,L*.075,2,2,[90,95,105])}} // tampas das escotilhas e trilhos
+  if(plano){box(a+L*(.2+i*.095),h+4,z,L*.072,1,B*.62,[190,110,55]);for(const k of[-1,1])box(a+L*(.2+i*.095),h,z+k*B*.34,L*.075,2,2,[90,95,105]);if(i<6)box(a+L*(.2475+i*.095),h,z,3,5,B*.66,[165,95,50])}} // tampas, trilhos e travamentos das escotilhas
  if(tipo=='oleo'){box(x+L*.03,h,z,L*.68,3,5,[255,220,90]);for(let i=0;i<4;i++)box(a+L*(.28+i*.14),h,z,6,7,B*.7,[200,200,120]);
-  if(plano){box(x,h,z-B*.28,16,8,10,[190,195,205]);for(let i=0;i<3;i++)cil(x-6+i*6,h+8,z-B*.28,3.4,5,[90,220,255],10);box(x,h+3,z-B*.14,3,3,B*.3,[255,220,90])}} // manifold central
+  if(plano){box(x,h,z-B*.28,16,8,10,[190,195,205]);for(let i=0;i<3;i++)cil(x-6+i*6,h+8,z-B*.28,3.4,5,[90,220,255],10);box(x,h+3,z-B*.14,3,3,B*.3,[255,220,90]);box(x+L*.03,h+7,z,L*.66,1.2,3.4,[210,215,222]);for(let u=.22;u<.84;u+=.1){box(a+L*u,h+3,z,1.6,4,3,[120,130,140]);cil(a+L*u,h+3,z-B*.18,2.6,3,[230,80,60],8)}}} // manifold, passarela central e válvulas
  if(tipo=='gas')for(let i=0;i<4;i++){const cx=a+L*(.27+i*.15);cil(cx,h,z,B*.7,16,[210,230,255]);cil(cx,h+16,z,B*.45,7,[240,250,255]);
   if(plano)cil(cx,h+8,z,B*.72,1.4,[120,170,220],16)} // faixa dos tanques esféricos
  if(tipo=='apoio'){box(q-L*.12,h,z,L*.14,26,B*.8,[235,240,245]);box(a+L*.4,h,z,L*.4,3,B*.7,[120,200,140]);box(a+L*.4,h,z,7,30,7,[255,210,60]);box(a+L*.47,h+30,z,L*.16,4,5,[255,210,60])}
@@ -106,7 +106,7 @@ function ponte(x0,x1,t){longo(x0,x1,11,0,4,16,[170,185,195]);longo(x0,x1,17,-4,3
  for(let i=0;i<(x1-x0)/40;i++)box(x0+(i*40+t*18)%(x1-x0),20,-4,11,3,4,[255,90,50])}
 function rebocadores(x){longo(x-85,x+85,11,30,5,22,[150,165,175]);for(const d of[-45,45]){box(x+d,0,58,36,9,13,[235,120,40]);box(x+d-5,9,58,12,9,9,[240,240,245])}}
 // v60: amarras do navio aos cabeços do cais (leitura de atracação; ilustrativo)
-function amarras(x,z,L,B,zq,yq=16){if(!plano)return;const K=[35,40,48];for(const s of[-1,1]){viga([x+s*L*.4,20,z+B*.3],[x+s*L*.47,yq,zq],.35,K);viga([x+s*L*.3,20,z+B*.38],[x+s*L*.38,yq,zq],.35,K);box(x+s*L*.47,yq,zq,3,3,3,[240,200,40]);box(x+s*L*.38,yq,zq,3,3,3,[240,200,40])}}
+function amarras(x,z,L,B,zq,yq=16,sgn=1){if(!plano)return;const K=[35,40,48];for(const s of[-1,1]){viga([x+s*L*.4,20,z+sgn*B*.3],[x+s*L*.47,yq,zq],.35,K);viga([x+s*L*.3,20,z+sgn*B*.38],[x+s*L*.38,yq,zq],.35,K);box(x+s*L*.47,yq,zq,3,3,3,[240,200,40]);box(x+s*L*.38,yq,zq,3,3,3,[240,200,40])}}
 // remapeia as faces criadas por fn (para girar ou espelhar um conjunto)
 function mover(fn,m){const n=M.length;fn();for(let i=n;i<M.length;i++)M[i].p=M[i].p.map(m)}
 // T-ORE conforme Informações Portuárias da Ferroport (jun/2025). +x = norte, +z = oeste
@@ -114,7 +114,8 @@ function minerio(x,t){sombraAgua(x,0,470,58);longo(x-221,x+221,3,0,5,25,[170,185
  for(const k of[-1,1])for(let i=0;i<14;i++){const u=x-195+i*30;
   box(u,3,k*14.1,3,3.6,3.3,[25,28,32]); // 14 defensas por berço, a cada 30 m
   box(u,8,k*10.5,2.4,2.4,2.4,[240,200,40])} // 14 pontos de amarração
- navio(x,-40.8,300,50,'minerio');navio(x,40.8,300,50,'minerio');
+ navio(x,-40.8,300,50,'minerio');navio(x,40.8,300,50,'minerio');amarras(x,-40.8,300,50,-11,10);amarras(x,40.8,300,50,11,10,-1);
+ if(plano){viga([x+118,8,-12],[x+132,24,-24],.8,[200,205,212]);viga([x+118,8,12],[x+132,24,24],.8,[200,205,212])} // escadas de acesso aos navios (ilustrativas)
  // um único carregador, atendendo um berço de cada vez
  const c=x+Math.sin(t*.25)*90,lado=Math.sin(t*.08)>0?1:-1;guindaste(c,0,lado);
  if(plano){box(x,15,-7.5,430,5,6,[198,204,212]);for(let u=-200;u<=200;u+=50)box(x+u,8,-7.5,3,7,3,[120,130,140]);box(x-196,8,-7.5,20,28,17,[225,230,238]);box(x-196,36,-7.5,22,2,19,[60,110,150])} // galeria de correia e torre (ilustrativos)
@@ -137,7 +138,7 @@ function toil(x0){caixoes(x0);[[250,300,50],[700,340,61],[1150,340,61]].forEach(
   // braço de carregamento articulado sobre plataforma
   const c=[90,220,255];box(x+d,14,12,14,5,14,[190,195,205]);box(x+d,19,12,4,22,4,c);viga([x+d,41,12],[x+d,54,-4],1.6,c);viga([x+d,54,-4],[x+d,24,-20-b[2]*.22],1.2,c);box(x+d,41,17,5,6,6,[60,65,75])}
  // dolfins com defensas e passarela
- if(plano)for(const u of[-.3,-.1,.1,.3]){box(x+u*b[1],0,-13,14,13,12,[165,172,182]);box(x+u*b[1],4,-19.5,10,8,3,[25,28,32]);box(x+u*b[1],11,-2,3,2,18,[150,160,170])}})}
+ if(plano)for(const u of[-.3,-.1,.1,.3]){box(x+u*b[1],0,-13,14,13,12,[165,172,182]);box(x+u*b[1],4,-19.5,10,8,3,[25,28,32]);box(x+u*b[1],11,-2,3,2,18,[150,160,170])}amarras(x,-20-b[2]/2,b[1],b[2],-8,14)})}
 // usina em ciclo combinado (ilustrativa): 3 turbinas a gás, caldeiras, turbina a vapor e subestação
 function usina(){const G=[105,120,130],W=[225,230,238],A=[60,120,170],K=[70,75,85];
  box(0,16,83,5,3,120,[255,220,90]);box(0,0,188,380,12,100,G);box(0,12,142,370,.8,6,[60,65,75]);

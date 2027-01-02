@@ -156,7 +156,7 @@ const T=[
 {n:'T1 – Visão geral',kz:1.3,i:'T-ORE e T-OIL: quebra-mar paralelo a leste do píer, a cerca de 560 m (estimado pelos faroletes); ponte encurtada',f(t){minerio(0,t);mover(()=>toil(-712),([x,y,z])=>[x,y,-z-512])}},
 {n:'T-ORE – Minério de ferro',kz:1.3,i:'Píer de 442 × 25 m, berços Leste e Oeste, um carregador, ponte pelo oeste',f(t){minerio(0,t)}},
 {n:'T-OIL – Petróleo',i:'Quebra-mar de 47 caixões (1.424 m); berços Sul, Central e Norte',f(){toil(-712)}},
-{n:'T-MULT – Multicargas (T2)',i:'Cais de 500 m; navio-tipo de 250 × 40 m e um de apoio; pátios ilustrativos',f(t){
+{n:'T-MULT – Multicargas (T2)',i:'Cais de 500 m; dois berços para Panamax (navio-tipo de 250 × 40 m); pátios ilustrativos',f(t){
  longo(-250,250,0,0,16,120,[105,120,130]);if(plano){ // cais: faixas, borda de segurança, postes, pilhas de contêineres e caminhões (ilustrativos)
   box(0,16,-57,500,1,4,[245,200,40]);for(const z of[-6,14])for(let x=-240;x<240;x+=22)box(x,16,z,11,.6,1.4,[230,235,235]);
   for(let x=-230;x<=230;x+=92){box(x,16,56,2,38,2,[150,160,170]);box(x,54,53,8,3,5,[255,245,190])}
@@ -164,7 +164,7 @@ const T=[
   for(let i=0;i<4;i++)for(let k=0;k<1+i%3;k++)box(233,16+k*8,21+i*10,17,7.6,9,C[(i+k)%4]);
   for(let i=0;i<3;i++){const d=i%2?-1:1,x=((t*22*d+i*170)%460+460)%460-230,z=4+d*6;
    box(x,18,z,24,3,8,[50,55,65]);box(x-d*3,21,z,17,8,8,C[(i+1)%4]);box(x+d*9,21,z,6,9,8,[235,240,245]);
-   for(const u of[-9,-4,9])for(const k of[-4,4])box(x+d*u,16,z+k,3.5,3.5,1.5,[20,20,25])}}navio(-122,-83,250,40,'carga');navio(128,-77,158,30,'apoio');
+   for(const u of[-9,-4,9])for(const k of[-4,4])box(x+d*u,16,z+k,3.5,3.5,1.5,[20,20,25])}}navio(-122,-83,250,40,'carga');navio(128,-83,250,40,'carga');
  for(const x of[-125,125]){const l=Math.sin(t*.4+x)*25;if(plano)movel(x+l,-42,Math.sin(t*.3+x)*.5);else{box(x+l,16,-42,16,8,16,[90,90,95]);box(x+l,24,-42,7,40,7,[255,205,50]);box(x+l,62,-66,5,5,56,[255,225,110])}
   box(x+55,16,-25,20,16,18,[90,220,255])}
  if(plano)for(let i=0;i<4;i++){const x=-200+i*65;monte(x,30,27,19,23,i%2?[196,128,66]:[132,120,112]);box(x+31,16,30,2,6,40,[165,170,178])}else for(let i=0;i<4;i++){const x=-200+i*65;for(let k=0;k<3;k++)box(x,16+k*7,30,48-k*14,7,38-k*11,i%2?[190,120,60]:[120,110,105])}
@@ -236,7 +236,7 @@ def('Aliseo','Soluções em logística','Berços de apoio (158 × 32 m) e de bal
  box(85,0,1,105,9,30,[150,80,50]);box(85,9,1,96,1,26,[120,125,130]);for(let i=0;i<3;i++)box(55+i*30,10,1,22,7,18,[[190,70,55],[50,110,170],[60,140,90]][i]);
  const C=[[190,70,55],[50,110,170],[60,140,90],[200,150,50]];for(let i=0;i<8;i++)for(let j=0;j<4;j++)for(let k=0;k<1+(i+j)%3;k++)box(-155+i*19,16+k*7,58+j*11,17,6.6,9,C[(i+j+k)%4]);
  for(let i=0;i<4;i++)for(let k=0;k<5;k++)cil(30+i*24,16+0,60+k*9,6,4,Bc,8);armazem(80,118,110,30);movel(5,40,Math.sin(t*.25)*.8)});
-def('B-Port','Base de apoio offshore','9 dársenas cobertas, cais reto e dique flutuante (13.700 t)',t=>{
+def('B-Port','Base de apoio offshore','Dársenas cobertas (9 previstas ao final da implantação), cais reto e dique flutuante (13.700 t)',t=>{
  chaoCais(-205,205,128,215);for(let i=0;i<9;i++){const x=-180+i*45;darsena(x,70);box(x,0,68,18,9,78,[150,60,50])}
  navio(-95,-55,183,31,'apoio');chaoCais(-205,15,-37,-22);
  box(140,0,-60,140,5,54,[190,60,50]);for(const k of[-1,1]){box(140,5,-60+k*25,140,24,6,[215,80,60]);box(100,29,-60+k*25,14,8,6,Bc)}navio(140,-60,120,26,'apoio');
@@ -250,7 +250,7 @@ def('NOV','Fábrica de flexíveis','210 m de frente de cais; 250 km de tubos fle
  chaoCais(-105,105,19,175);navio(0,0,183,33,'apoio');
  for(let i=0;i<5;i++)for(let k=0;k<2;k++)carretel(-80+i*40,58+k*40,34,t);armazem(-40,150,120,36);armazem(72,150,54,36);
  box(0,24,30,7,2,44,O);torre(74,32,34)});
-def('TechnipFMC','Fábrica de flexíveis','500 m de cais; fábrica de flexíveis e base de carretéis (spool base)',t=>{
+def('TechnipFMC','Fábrica de flexíveis','Fábrica de flexíveis e base de carretéis (spool base); comprimento do cais a conferir',t=>{
  chaoCais(-250,250,18,210);navio(-90,0,183,33,'apoio');navio(130,0,207,33,'apoio');
  torre(-72,4,70);for(let i=0;i<3;i++)carretel(30+i*70,62,56,t);for(let i=0;i<6;i++)carretel(-225+i*34,62,27,t);
  armazem(-160,150,150,52);armazem(30,150,170,52);armazem(185,150,95,52);
@@ -283,7 +283,7 @@ function canais(e,h){for(const B of[D.b1,D.b2]){const lim=B===D.b1?22:12;
  for(const[i,x,z]of B){box(x,0,z,h*.6,h,h*.6,i%2?[255,70,60]:[60,230,100]);const n=B.find(q=>q[0]===i+2);if(n&&i+2<=lim)traco([x,z],[n[1],n[2]],e,i%2?[170,60,55]:[50,160,80])}}}
 const refs=h=>{for(const[x,z]of[D.ref,D.pier])box(x,0,z,h,h*2,h,[255,190,60])};
 T.push({n:'Mapa real – área VTS',mapa:1,i:'Área de monitoramento e fundeios 1 a 11 (coordenadas do porto)',
- nomes:D.F.map((q,i)=>['F'+(i+1),...meio(q)]).concat([['F11',...D.f11],['Porto',...D.ref]]),
+ nomes:D.F.map((q,i)=>['F'+(i+1),...meio(q)]).concat([['F11',D.f11[0]+350,D.f11[1]+650],['Porto',...D.ref]]),
  f(){anel(D.area,110,[80,230,240]);anel(D.adj,45,[60,130,170]);D.F.forEach(q=>anel(q,80,[240,200,70]));box(D.f11[0],0,D.f11[1],300,200,300,[240,200,70]);canais(80,300);refs(320)}});
 T.push({n:'Mapa real – canais T1 e T2',mapa:1,i:'Boias em coordenadas publicadas; linhas ligam as boias. T1 ao norte, T2 ao sul',
  nomes:[['Canal T1',D.b1[8][1],D.b1[8][2]+200],['Canal T2',D.b2[4][1],D.b2[4][2]-500],['Ponte-cais (ref. OSM)',...D.pier],['Ref. do porto',...D.ref]],
@@ -455,7 +455,7 @@ $('modo').onclick=()=>{alterna('modo',plano=!plano);zoom=1;yaw=plano?(!T[atual].
 const BASE=$('info').innerHTML,FERRO='Ferroport, Informações Portuárias, jun/2025';
 const FICHA={'T-ORE':['Píer 442 × 25 m, dois berços, direção 345°–165°','Convés a 8 m; 14 defensas e 14 pontos de amarração por berço, a cada 30 m','Navio máximo: 300 m, boca 50 m, 220 mil t, calado 18,5 m','Carregamento: 13.000 t/h de projeto, 8.000 t/h em média','Minério chega por mineroduto, é filtrado e vai ao píer por correia'],
  'T1 ':['Canal de acesso: cerca de 18,5 km, 280 m de largura, 24,5 m de profundidade, um navio por vez','Bacia de evolução: 800 m de diâmetro, 25 m de profundidade','Quebra-mar paralelo ao píer de minério, pelo lado leste']};
-const PARAM={"T-OIL": ["Berços Norte e Central: até 340 × 61 m, calado 21 m", "Berço Sul: até 300 × 50 m, calado 17,2 m", "47 caixões; extensão total de 1.424 m"], "T-MULT": ["Cais de 500 m", "Navio-tipo: 250 × 40 m, calado 12,5 m, 106 mil t", "Manobra especial (FSRU): 295 × 46,5 m"], "GNA": ["Metaneiro-tipo: 300 × 52 m, calado 11,7 m"], "Molhe Sul": ["Até 230 × 34 m, calado 9,07 m"], "GO Tratch": ["Berço 1: até 91,1 × 25 m, calado 7,5 m"], "TLA": ["Berço 1 (tanque): até 185 × 33 m, calado 11,9 m", "Berço 2 (apoio): até 95 × 20 m, calado 9 m"], "DOME": ["Cais: até 207 × 33 m, calado 8,5 m", "SPBD: 207 × 33,43 m; MED 1: 95 × 24,05 m"], "Aliseo": ["Berços 1, 2 e 6: até 158 × 32 m, calado 8,5 m", "Berço 5: até 105 × 30 m, calado 4,3 m"], "B-Port": ["Cais Sul: até 183 × 31,2 m; Cais Norte: 183 × 30 m", "Dársenas: até 100 × 20 m; diques Sul e Norte: até 123 m"], "Intermoor": ["Apoio marítimo: até 183 × 33 m, calado 8,9 m"], "NOV": ["Apoio marítimo: até 183 × 33 m, calado 8,9 m"], "TechnipFMC": ["Até 183 × 30 m, ou 207 × 33 m com propulsores extras; calado 9,1 m"], "Complexo": ["Canal de acesso do T2: cerca de 4,6 km, 300 m de largura, 14,5 m de profundidade", "Canal interno em L: 2.663 m leste-oeste e 3.721 m norte-sul", "Bacias de evolução: 700 m e 500 m de diâmetro"]};
+const PARAM={"T-OIL": ["Berços Norte e Central: até 340 × 61 m, calado 21 m", "Berço Sul: até 300 × 50 m, calado 17,2 m", "47 caixões; extensão total de 1.424 m"], "T-MULT": ["Cais de 500 m", "Navio-tipo: 250 × 40 m, calado 12,5 m, 106 mil t", "Manobra especial (FSRU): 295 × 46,5 m"], "GNA": ["Metaneiro-tipo: 300 × 52 m, calado 11,7 m (Parâmetros Operacionais, fev/2026; conferir vigência)"], "Molhe Sul": ["Até 230 × 34 m, calado 9,07 m"], "GO Tratch": ["Berço 1: até 91,1 × 25 m, calado 7,5 m"], "TLA": ["Berço 1 (tanque): até 185 × 33 m, calado 11,9 m", "Berço 2 (apoio): até 95 × 20 m, calado 9 m"], "DOME": ["Cais: até 207 × 33 m, calado 8,5 m", "SPBD: 207 × 33,43 m; MED 1: 95 × 24,05 m"], "Aliseo": ["Berços 1, 2 e 6: até 158 × 32 m, calado 8,5 m", "Berço 5: até 105 × 30 m, calado 4,3 m"], "B-Port": ["Cais Sul: até 183 × 31,2 m; Cais Norte: 183 × 30 m", "Dársenas: até 100 × 20 m; diques Sul e Norte: até 123 m"], "Intermoor": ["Apoio marítimo: até 183 × 33 m, calado 8,9 m"], "NOV": ["Apoio marítimo: até 183 × 33 m, calado 8,9 m"], "TechnipFMC": ["Até 183 × 30 m, ou 207 × 33 m com propulsores extras; calado 9,1 m"], "Complexo": ["Canal de acesso do T2: cerca de 4,6 km, 300 m de largura, 14,5 m de profundidade", "Canal interno em L: 2.663 m leste-oeste e 3.721 m norte-sul", "Bacias de evolução: 700 m e 500 m de diâmetro"]};
 $('fontes').onclick=()=>{const n=T[atual].n,k=Object.keys(FICHA).find(k=>(n+' ').startsWith(k));
  $('info').innerHTML=(k?'<b>Ficha ('+FERRO+')</b><br>• '+FICHA[k].join('<br>• ')+'<br>':'')+Object.keys(PARAM).filter(q=>(n+' ').startsWith(q)).map(q=>'<b>Ficha (Parâmetros Operacionais do Porto do Açu, fev/2026)</b><br>• '+PARAM[q].join('<br>• ')+'<br>').join('')+BASE;$('info').hidden=!$('info').hidden};
 $('geo').onclick=()=>$('arq').click();
@@ -582,7 +582,7 @@ let ultimo=0;addEventListener('error',()=>{if(Date.now()-ultimo<5000)return;ulti
 #capa{inset:0;background:#000e;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px}#capa h1{font-size:28px;margin:0 0 8px}#capa p{max-width:420px;line-height:1.45}
 #leg{top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#000d,#0000);pointer-events:none}#leg b{font-size:19px;display:block;margin-bottom:4px}#nav{bottom:0;left:0;right:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.ap[hidden],#capa[hidden]{display:none}</style>
 <div id="capa" class="ap"><h1>Porto do Açu em 3D</h1><p>Holografia dos terminais de São João da Barra (RJ).<br><b>Modelo esquemático de visualização, não é carta náutica.</b><br>Medidas e coordenadas vêm de documentos publicados; a forma de prédios e equipamentos é ilustrativa.</p>
-<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.6">versão 23</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
+<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 24 · fundo: satélite EOxCloudless 2025 (CC BY-NC-SA 4.0), dados Copernicus Sentinel</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
 <div id="leg" class="ap" hidden></div><div id="nav" class="ap" hidden><button id="ant">‹ Voltar</button><button id="sair">Sair</button><button id="prox">Avançar ›</button></div>
 <script>
 (()=>{const $=i=>document.getElementById(i);
@@ -593,8 +593,8 @@ const R=[['Mapa real – área VTS','Mapa real em 3D','Área do porto por coorde
 ['T-OIL','T-OIL · Petróleo','Quebra-mar de 47 caixões e cerca de 1.424 m. Três berços.',1,0,.7],
 ['T-MULT','T-MULT · Multicargas','Cais de 500 m no T2. Na maquete: contêineres, montes de granel e galpões (ilustrativos).',1,0,.65],
 ['GNA','GNA · Gás natural e energia','Navio regaseificador (FSRU) atracado no T2. O segundo navio e a usina são ilustrativos.',1,0,.75],
-['B-Port','B-Port · Apoio offshore','9 dársenas cobertas, cais reto e dique flutuante.',1,0,.75],
-['TechnipFMC','TechnipFMC · Tubos flexíveis','Cais de 500 m e fábrica de tubos flexíveis.',1,0,.7],
+['B-Port','B-Port · Apoio offshore','Dársenas cobertas (9 previstas ao final da implantação), cais reto e dique flutuante.',1,0,.75],
+['TechnipFMC','TechnipFMC · Tubos flexíveis','Fábrica de tubos flexíveis e spoolbase; cais a conferir.',1,0,.7],
 ['T-ORE','Modo holograma','Coloque a pirâmide no centro da tela, escureça o ambiente e aumente o brilho.',0,0,.6]];
 let n=0;
 function ir(k){n=Math.max(0,Math.min(R.length-1,k));const[cena,tit,txt,tres,pt,inc]=R[n],i=T.findIndex(t=>t.n.startsWith(cena));if(i<0)return;
@@ -633,11 +633,11 @@ document.querySelector('canvas').addEventListener('pointerdown',()=>{cancelAnima
 (()=>{const N={'Molhe Sul':[['Enrocamento',60,62],['Atracação',-20,0]],'GO Tratch':[['Tanques',33,74],['Galpão de tratamento',-30,88],['Barreira de contenção',0,-28],['Embarcação',0,0]],'GNA':[['Usina',-60,185],['Subestação',145,180],['FSRU',-20,-25],['Metaneiro (GNL)',0,-108]],'T1 –':[['Píer de minério',120,0],['Quebra-mar e petróleo',0,-560],['Ponte de acesso',-232,320]],
 'T-ORE':[['Píer (442 m)',150,0],['Berço Oeste',-190,70],['Berço Leste',-190,-70],['Ponte de acesso',-232,330]],
 'T-OIL':[['Quebra-mar (47 caixões)',150,45],['Berço Sul',-462,20],['Berço Central',-12,20],['Berço Norte',438,20]],
-'T-MULT':[['Cais de 500 m',20,56],['Granéis em montes',-110,30],['Galpões de carga',135,32],['Contêineres',233,40],['Berço 1 · Panamax',-122,-83],['Berço 2 · apoio',128,-77],['Navio de carga',-122,-83]],
+'T-MULT':[['Cais de 500 m',20,56],['Granéis em montes',-110,30],['Galpões de carga',135,32],['Contêineres',233,40],['Berço 1 · Panamax',-122,-83],['Berço 2 · Panamax',128,-83],['Navio de carga',-122,-83]],
 'TLA':[['Tancagem',0,130],['Berço 1',0,0],['Berço 2',215,-4]],
 'DOME':[['Galpões',-40,95],['Posição MED 1',155,-25],['Navio de apoio',0,0]],
 'Aliseo':[['Contêineres',-95,75],['Balsa',85,0],['Galpão',80,118]],
-'B-Port':[['9 dársenas cobertas',-60,70],['Cais reto',-190,-45],['Dique flutuante',140,-60],['Galpões',0,185]],
+'B-Port':[['Dársenas cobertas',-60,70],['Cais reto',-190,-45],['Dique flutuante',140,-60],['Galpões',0,185]],
 'Intermoor':[['Âncoras',-20,84],['Amarras',0,124],['Navio de apoio',20,0]],
 'NOV':[['Carretéis de tubos',0,78],['Fábrica',-40,150]],
 'TechnipFMC':[['Torre de lançamento',-72,4],['Carretéis',100,62],['Fábrica',30,150]]};
@@ -679,7 +679,7 @@ $('denovo').onclick=()=>{$('final').hidden=true;$('ini').click()};$('livre').onc
 #folha h3{margin:14px 0 6px;font-size:13px;color:#7fdcf0}#folha button{display:block;width:100%;margin:5px 0;text-align:left;padding-left:12px}
 #mapa{inset:0;background:#072238;z-index:5;touch-action:none}#mapa svg{width:100%;height:100%}
 #bussola{top:calc(8px + env(safe-area-inset-top));right:10px;width:52px;height:52px;z-index:13;pointer-events:none}
-#escala{left:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:11;font-size:11px;border-bottom:3px solid #eaffff;text-align:center;pointer-events:none}
+#escala{left:18px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:11;font-size:11px;font-weight:600;color:#eaffff;background:#04101cd9;border:1px solid #2a8fa8;border-bottom:3px solid #ffd24a;border-radius:6px;padding:2px 6px 3px;text-align:center;pointer-events:none;box-sizing:border-box}
 .v4[hidden],#barra[hidden]{display:none}#dica{display:none}#leg{padding-right:70px}#nav{z-index:15}
 </style>
 <div id="credito" hidden style="position:fixed;right:6px;bottom:calc(86px + env(safe-area-inset-bottom));max-width:75%;text-align:right;z-index:11;font:10px system-ui;color:#fff;background:#0008;padding:2px 5px;border-radius:4px;pointer-events:none">Imagem de 2016 · s2maps.eu by EOX · contém dados Copernicus Sentinel modificados 2016–2017</div>
@@ -717,12 +717,10 @@ const SAT={},AREAS={'Mapa real – área VTS':[-40.93,-21.82,11],'Mapa real – 
 let ANO=2025;try{ANO=+localStorage.getItem('holo-ano')||2025}catch(e){}
 const CREDITO=a=>'EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data '+(a==2016?'2016 & 2017) · CC BY 4.0':'2025) · CC BY-NC-SA 4.0, uso não comercial')+' · ~10 m/pixel';
 window.anoImg=()=>ANO;window.trocarAno=()=>{ANO=ANO==2025?2016:2025;try{localStorage.setItem('holo-ano',ANO)}catch(e){}TEX.clear();for(const k in SAT)delete SAT[k];chaveAtual=null;carregar(atual)};
-const CHAVE='';try{localStorage.removeItem('holo-esri')}catch(e){}
-const GLc=document.querySelector('canvas').getContext('webgl'),TEX=new Map(),SOMBRAS=[];let esri=!!CHAVE;
-function textura(z,x,y){const id=(esri?'e':ANO)+'/'+z+'/'+x+'/'+y;let t=TEX.get(id);if(t)return t;t={ok:false};TEX.set(id,t);const i=new Image();window.pend=(window.pend||0)+1;const fim=()=>window.pend--;i.addEventListener('load',fim);i.addEventListener('error',fim);i.crossOrigin='anonymous';
+const GLc=document.querySelector('canvas').getContext('webgl'),TEX=new Map(),SOMBRAS=[];function textura(z,x,y){const id=ANO+'/'+z+'/'+x+'/'+y;let t=TEX.get(id);if(t)return t;t={ok:false};TEX.set(id,t);const i=new Image();window.pend=(window.pend||0)+1;const fim=()=>window.pend--;i.addEventListener('load',fim);i.addEventListener('error',fim);i.crossOrigin='anonymous';
  i.onload=()=>{t.t=GLc.createTexture();GLc.bindTexture(GLc.TEXTURE_2D,t.t);GLc.texImage2D(GLc.TEXTURE_2D,0,GLc.RGB,GLc.RGB,GLc.UNSIGNED_BYTE,i);for(const[p,v]of[[GLc.TEXTURE_WRAP_S,GLc.CLAMP_TO_EDGE],[GLc.TEXTURE_WRAP_T,GLc.CLAMP_TO_EDGE],[GLc.TEXTURE_MIN_FILTER,GLc.LINEAR],[GLc.TEXTURE_MAG_FILTER,GLc.LINEAR]])GLc.texParameteri(GLc.TEXTURE_2D,p,v);t.ok=true};
- i.onerror=()=>{if(esri){esri=false;TEX.clear();av('Chave Esri recusada: usando a imagem de 2016.')}else setTimeout(()=>TEX.delete(id),8000)};
- i.src=esri?`https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?token=${encodeURIComponent(CHAVE)}`:`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`;if(!esri&&ANO==2025)i.src=i.src.replace('s2cloudless_3857','s2cloudless-2025_3857');return t}
+ i.onerror=()=>{setTimeout(()=>TEX.delete(id),8000)};
+ i.src=`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`;if(ANO==2025)i.src=i.src.replace('s2cloudless_3857','s2cloudless-2025_3857');return t}
 function av(x){const e=document.querySelector('#topo span');if(e)e.textContent=x}
 const txl=(lo,z)=>(lo+180)/360*2**z,tyl=(la,z)=>{const q=la*Math.PI/180;return(1-Math.log(Math.tan(q)+1/Math.cos(q))/Math.PI)/2*2**z};
 const lox=(x,z)=>x/2**z*360-180,lay=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/2**z)))*180/Math.PI;
@@ -741,7 +739,7 @@ function chao([nome,lo0,la0]){const P=GLc.getParameter(GLc.CURRENT_PROGRAM),B=GL
  // inverte a câmera para saber que trecho do chão aparece na tela
  const C=[[-1.1,-1.1],[1.1,-1.1],[1.1,1.1],[-1.1,1.1]].map(([nx,ny])=>{const X=(nx-desl[0])*tela[0]/(2*sc),qy=(1-(ny-desl[1]))*tela[1]/2-meio,Z=((qy-d)/(inv*sc))/incl[1],x=X*Math.cos(a)+Z*Math.sin(a),z=-X*Math.sin(a)+Z*Math.cos(a);return[lo0+x/k,la0+z/110570]});
  const W=Math.min(...C.map(c=>c[0])),E=Math.max(...C.map(c=>c[0])),S=Math.min(...C.map(c=>c[1])),N=Math.max(...C.map(c=>c[1]));
- let z=Math.max(8,Math.min(esri?17:14,Math.round(Math.log2(156543*.928*sc))));while(z>8&&(txl(E,z)-txl(W,z)+1)*(tyl(S,z)-tyl(N,z)+1)>70)z--;
+ let z=Math.max(8,Math.min(14,Math.round(Math.log2(156543*.928*sc))));while(z>8&&(txl(E,z)-txl(W,z)+1)*(tyl(S,z)-tyl(N,z)+1)>70)z--;
  GLc.useProgram(PG);for(const[n,v]of[['a',a],['s',sc],['d',d],['inv',inv],['meio',meio],['prof',prof]])GLc.uniform1f(GLc.getUniformLocation(PG,n),v);
  for(const[n,v]of[['incl',incl],['desl',desl],['tela',tela]])GLc.uniform2fv(GLc.getUniformLocation(PG,n),v);
  GLc.bindBuffer(GLc.ARRAY_BUFFER,BF);GLc.enableVertexAttribArray(6);GLc.enableVertexAttribArray(7);GLc.vertexAttribPointer(6,3,GLc.FLOAT,false,20,0);GLc.vertexAttribPointer(7,2,GLc.FLOAT,false,20,12);GLc.depthMask(false);
@@ -754,7 +752,7 @@ function chao([nome,lo0,la0]){const P=GLc.getParameter(GLc.CURRENT_PROGRAM),B=GL
  GLc.depthMask(true);GLc.disableVertexAttribArray(6);GLc.disableVertexAttribArray(7);GLc.useProgram(P);GLc.bindBuffer(GLc.ARRAY_BUFFER,B);
  // troca o desenho pela foto só quando a maior parte dos blocos chegou
  if(!SAT[nome]&&tot&&ok>tot*.8){SAT[nome]=[];chaveAtual=null;mostrar()}
- const cr=document.getElementById('credito');cr.hidden=!SAT[nome];cr.textContent=!esri?'Base '+ANO+' · '+CREDITO(ANO):esri?'Imagem: Powered by Esri · Esri, Vantor, Earthstar Geographics, GIS User Community':'Base de 2016, ilustrativa · s2maps.eu by EOX · contém dados Copernicus Sentinel modificados 2016–2017'}
+ const cr=document.getElementById('credito');cr.hidden=!SAT[nome];cr.textContent='Base '+ANO+' · '+CREDITO(ANO)}
 // mapas reais em 3D: mar, terra em relevo, canais, fundeios em placa, boias e navios (altura e navios fora de escala)
 const D3=[['Mapa real – área VTS',-40.95,-21.83,520,900,1],['Mapa real – canais',-40.95,-21.83,300,450,0],['Mapa real – estruturas',-40.95,-21.83,0,0,0],['Complexo',-41,-21.838,200,240,0]];
 for(const[nome,lo0,la0,H,boia,fundeios]of D3){const t=T.find(t=>t.n.startsWith(nome));if(!t)continue;const antigo=t.f;
@@ -911,7 +909,7 @@ new MutationObserver(()=>{const t=L.querySelector('b'),m=t&&t.textContent.match(
 (()=>{const m=document.getElementById('salvo');if(!m||!('serviceWorker' in navigator)||!window.caches)return;
 navigator.serviceWorker.ready.then(async()=>{if(await caches.match('index.html',{ignoreSearch:true}))m.textContent='✓ App salvo: abre sem internet (a foto de satélite pode precisar de conexão)'}).catch(()=>{})})();
 </script>
-<style>span[style*=absolute]{pointer-events:auto;cursor:pointer}#folha .selo{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;color:#04101c}</style>
+<style>span[style*=absolute]{pointer-events:auto;cursor:pointer;padding:6px 8px;margin:-6px -8px}#folha .selo{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;color:#04101c}</style>
 <script>
 // toque num nome: ficha com o que é e de onde vem a informação
 (()=>{const P=['Publicado','#6ee7a0'],D=['Esquemático','#ffd166'],I=['Ilustrativo','#c9d4e3'];
@@ -935,7 +933,7 @@ const F=[[/^Píer \(442/,P,'Píer de minério de 442 × 25 m, com dois berços (
 [/^Tancagem/,P,'O TLA tem 108.000 m³ de armazenagem licenciada. A quantidade e o tamanho dos tanques desenhados são ilustrativos.'],
 [/^Berço [12]$/,P,'TLA: o berço 1 recebe navios-tanque de até 185 × 33 m; o berço 2, apoio de até 95 × 20 m. Fonte: Parâmetros Operacionais, fev/2026.'],
 [/^FSRU|^Metaneiro/,P,'O navio-tipo do GNA tem 300 × 52 m (Parâmetros Operacionais, fev/2026). O segundo navio desenhado é ilustrativo.'],
-[/^9 dársenas/,P,'A B-Port tem 9 dársenas cobertas. A forma desenhada é ilustrativa.'],
+[/^Dársenas/,P,'A B-Port prevê 9 dársenas (slips) ao final da implantação; o estágio atual é a conferir. A forma desenhada é ilustrativa.'],
 [/^Dique/,P,'Dique flutuante da B-Port. A forma desenhada é ilustrativa.']];
 rot.addEventListener('click',e=>{const t=e.target.textContent;if(!t||e.target===rot||t.startsWith('N '))return;
  const[,selo,texto]=F.find(r=>r[0].test(t))||[0,I,'Elemento ilustrativo, para ajudar a entender o terminal. Posição e forma não vêm de plantas.'];
@@ -964,11 +962,11 @@ setInterval(()=>{const t=T[atual],livre=$('capa').hidden&&$('nav').hidden&&$('fo
  if(plano&&antes==='h')document.body.classList.remove('limpo');antes=plano?'':'h';
  if(livre&&plano&&!dica){dica=true;(d=>{d.hidden=false;const s=()=>d.hidden=true;setTimeout(s,3500);addEventListener('pointerdown',s,{once:true})})($('dicag'))}
  const mapa=t.mapa&&plano&&$('capa').hidden,carregando=mapa&&navigator.onLine&&window.pend>0;if(!carregando)desde=Date.now();$('carga').hidden=!(carregando&&Date.now()-desde<15000);
- const e=$('escala');e.hidden=!(plano&&EP&&$('capa').hidden&&$('folha').hidden&&$('final').hidden);if(!e.hidden){const porPx=c.width/(EP*c.clientWidth),v=[100,200,500,1000,2000,5000,10000].find(v=>v/porPx>50)||20000;e.style.width=v/porPx+'px';e.style.color='#fff';e.textContent='≈ '+(v<1000?v+' m':v/1000+' km')}},200);
+ const e=$('escala');e.hidden=!(plano&&EP&&$('capa').hidden&&$('folha').hidden&&$('final').hidden);if(!e.hidden){const porPx=c.width/(EP*c.clientWidth),v=[100,200,500,1000,2000,5000,10000].find(v=>v/porPx>50)||20000;e.style.width=v/porPx+'px';e.textContent='≈ '+(v<1000?v+' m':v/1000+' km')}},200);
 })();
 </script>
 <style>#dicag{position:fixed;left:10px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:11;font:12px system-ui;color:#eaffff;background:#061826cc;padding:5px 9px;border-radius:8px;pointer-events:none}#dicag[hidden]{display:none}
-#capa{background:radial-gradient(circle at 50% 25%,#123a63,#04101c 70%)!important}#capa button{min-height:48px;margin:5px}#capa #ini{background:#5b2d91;border-color:#ffd24a}
+#capa{background:linear-gradient(#04101cd9,#02121fb8 55%,#04101ce6),url('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/12/2302/1581.jpg') center/cover no-repeat,#04101c!important}#capa button{min-height:48px;margin:5px}#capa #ini{background:#5b2d91;border-color:#ffd24a}
 #folha{padding-bottom:48px!important;background:linear-gradient(#061826 92%,#2a8fa8)!important}#folha input{width:100%;box-sizing:border-box;font:16px system-ui;padding:11px;border-radius:10px;border:1px solid #ffd24a;background:#04101c;color:#fff}
 span.alvo{border:2px solid #ffd24a!important;background:#5b2d91!important}#folha table{border-collapse:collapse;width:100%;font-size:13px}#folha td,#folha th{border:1px solid #2a8fa8;padding:5px;text-align:left}</style>
 <script>
@@ -976,14 +974,14 @@ span.alvo{border:2px solid #ffd24a!important;background:#5b2d91!important}#folha
 const TEXTOS={fontes:['Porto do Açu: Procedimento VTS PO.PA.COR.005 (boias, fundeios, área VTS)','Porto do Açu: Parâmetros Operacionais, fev/2026 (berços e navios-tipo)','Ferroport: Informações Portuárias, jun/2025 (T-ORE e T1)','Limite municipal de base IBGE (municipal-brazilian-geodata), simplificado','Satélite: EOxCloudless 2025 (CC BY-NC-SA 4.0) e 2016 (CC BY 4.0), by EOX, dados Copernicus Sentinel, cerca de 10 m por pixel. Uso atual educacional e gratuito; uso comercial exigiria licença da EOX ou base própria do Copernicus'],
 publicado:'Medidas de berços e navios-tipo e coordenadas de boias, faroletes e fundeios.',esquematico:'Prédios, tanques, guindastes, barcos, alturas, ponte, quebra-mar e traçados tracejados.',falta:'Plantas das instalações, costa em detalhe e imagem atual de alta resolução.',
 comparativo:[['','T1','T2'],['Onde','Mar aberto','Canal para dentro do continente'],['Canal de acesso','cerca de 18,5 km × 280 m, 24,5 m','cerca de 4,6 km × 300 m, 14,5 m'],['Destaques','Minério (T-ORE) e petróleo (T-OIL)','Multicargas, gás e bases de apoio']],
-versoes:['23: satélite 2025 e 2016, dossiê, linha do tempo, funções dos fundeios','22: saída do holograma, ponte até a costa, escala nas maquetes','21: holograma limpo, busca, links, metodologia','20: sem chave de API, holograma só em maquetes','19: fichas em todas as cenas','18: toque num nome para saber mais','17: aviso de app salvo'],
+versoes:['24: remoção de trecho de tiles externo sem uso, T-MULT com dois Panamax, números datados/conferir, capa com satélite 2025, F11 no VTS, escala e dica do holograma','23: satélite 2025 e 2016, dossiê, linha do tempo, funções dos fundeios','22: saída do holograma, ponte até a costa, escala nas maquetes','21: holograma limpo, busca, links, metodologia','20: sem chave de API, holograma só em maquetes','19: fichas em todas as cenas','18: toque num nome para saber mais','17: aviso de app salvo'],
 perguntas:{'Mapa real – área':'Onde os navios fundeiam?','Mapa real – canais':'Qual canal cada terminal usa?','Mapa real – estruturas':'O que há no T1?','Complexo':'Onde ficam T1 e T2?','':'Onde atraca e o que cada estrutura faz?'}};
 (()=>{const $=i=>document.getElementById(i),F=$('folha');
 const E=(tag,txt,pai=F)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;pai.append(e);return e};
 function metodologia(){F.innerHTML='';F.hidden=false;E('h2','Metodologia');E('p','Modelo esquemático de visualização, não é carta náutica.');
  E('h3','Fontes');TEXTOS.fontes.forEach(x=>E('p','• '+x));for(const[t,k]of[['Dado publicado','publicado'],['Esquemático','esquematico'],['Falta de dado oficial','falta']]){E('h3',t);E('p',TEXTOS[k])}
  E('h3','T1 e T2');const tb=E('table');TEXTOS.comparativo.forEach((l,i)=>{const tr=E('tr','',tb);l.forEach(c=>E(i?'td':'th',c,tr))});
- E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v21): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
+ E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v24): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
 const b=E('button','Metodologia',$('capa'));b.onclick=metodologia;F.style.zIndex=24;
 // busca e link direto
 const nomes=()=>T.flatMap(t=>(t.nomes||[]).filter(n=>!/^(N |\d$)/.test(n[0])).map(n=>[n[0],t.n]));
@@ -1010,18 +1008,18 @@ if(location.hash.length>1){const h=location.hash;history.replaceState(null,'',lo
 </script>
 <style>#hc{display:none!important}#holo{position:fixed;inset:0;z-index:19;touch-action:none}#holo[hidden],#hb[hidden]{display:none}
 #hb{position:absolute;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#hb button{font:15px system-ui;min-height:44px;padding:0 14px;color:#eaffff;background:#0a2a38cc;border:1px solid #2a8fa8;border-radius:10px}#final{z-index:23!important;overflow:auto}#folha{z-index:24}</style>
-<div id="holo" hidden><div id="hb" hidden><button></button><button>Sair do holograma</button><button>‹ Voltar</button><button>Concluir ›</button></div></div>
+<div id="holo" hidden><div id="hdica" hidden>Toque na tela para pausar ou sair</div><div id="hb" hidden><button></button><button>Sair do holograma</button><button>‹ Voltar</button><button>Concluir ›</button></div></div>
 <script>
 // holograma: camada própria que recebe qualquer toque e mostra os controles por alguns segundos
 (()=>{const $=i=>document.getElementById(i),H=$('holo'),B=$('hb'),[gi,sai,vol,fim]=B.children;let t=0,antes=false;
-const mostrar=()=>{const ap=!$('nav').hidden;vol.hidden=fim.hidden=!ap;gi.textContent=girar?'❚❚ Pausar rotação':'▶ Retomar rotação';B.hidden=false;clearTimeout(t);t=setTimeout(()=>B.hidden=true,6000)};
+const mostrar=()=>{$('hdica').hidden=true;const ap=!$('nav').hidden;vol.hidden=fim.hidden=!ap;gi.textContent=girar?'❚❚ Pausar rotação':'▶ Retomar rotação';B.hidden=false;clearTimeout(t);t=setTimeout(()=>B.hidden=true,6000)};
 const sair=()=>{if(plano)return;$('modo').click();girar=false;document.body.classList.remove('limpo');H.hidden=true;$('bv').textContent='Holograma'};
 H.addEventListener('click',e=>{if(e.target===H||e.target===B)mostrar()});
 gi.onclick=()=>{girar=!girar;mostrar()};sai.onclick=sair;vol.onclick=()=>{$('ant').click()};fim.onclick=()=>$('prox').click();
 addEventListener('keydown',e=>{if(e.key==='Escape')sair()});
 $('prox').addEventListener('click',()=>setTimeout(()=>{if($('nav').hidden&&!$('final').hidden)sair()},0));
 $('metf').onclick=()=>[...$('capa').querySelectorAll('button')].find(b=>b.textContent==='Metodologia').click();
-setInterval(()=>{const v=!plano&&$('capa').hidden&&$('final').hidden&&$('folha').hidden;H.hidden=!v;if(v&&!antes){girar=true;B.hidden=true}antes=v},150);
+let td=0;setInterval(()=>{const v=!plano&&$('capa').hidden&&$('final').hidden&&$('folha').hidden;H.hidden=!v;if(v&&!antes){girar=true;B.hidden=true;const d=$('hdica');d.hidden=false;clearTimeout(td);td=setTimeout(()=>d.hidden=true,4000)}if(!v)$('hdica').hidden=true;antes=v},150);
 // rótulo da bacia e enquadramento que a inclui
 const est=T.find(x=>x.n.startsWith('Mapa real – estruturas'));if(est){const p=[(-40.98488+40.95)*111320*Math.cos(21.83*Math.PI/180),(-21.7917+21.83)*110570];est.nomes.push(['Bacia de evolução (800 m)',p[0],p[1]]);const xz=(lo,la)=>[(lo+40.95)*111320*Math.cos(21.83*Math.PI/180),(la+21.83)*110570];
  for(const n of est.nomes){const q=n[0].startsWith('Píer')?xz(-40.9915,-21.8105):n[0].startsWith('Quebra')?xz(-40.9735,-21.804):n[0].startsWith('Bacia')?xz(-40.9925,-21.7953):null;if(q){n[1]=q[0];n[2]=q[1]}}
@@ -1034,6 +1032,7 @@ const cx=T.find(x=>x.n.startsWith('Complexo'));if(cx)cx.i+='. F11 é um fundeio 
 (()=>{const o=rotulos;rotulos=function(a,W,L){o(a,W,L);for(const e of rot.children)if(/^\d$/.test(e.textContent))e.style.display=zoom<1.6?'none':''}})();
 </script>
 <style>body.holo #topo,body.holo #barra,body.holo #leg,body.holo #nav,body.holo #bussola,body.holo #escala,body.holo #dicag,body.holo #zm{visibility:hidden!important}
+#hdica{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:21;font:12px system-ui;color:#cfe;background:#0009;padding:5px 10px;border-radius:12px;pointer-events:none}#hdica[hidden]{display:none}
 #holo #hb button:nth-child(n+3){display:none}#dicag{bottom:calc(140px + env(safe-area-inset-bottom))!important}#escala{bottom:calc(100px + env(safe-area-inset-bottom))!important}
 #barra{border-top:2px solid #ffd24a;background:#1b0d33ee!important}#barra button{background:#3d1f66!important;min-height:48px}span[style*=absolute]{border-color:#ffd24a!important}#folha{border-top-color:#ffd24a!important}#folha h3{color:#ffd24a!important}
 #credito{max-width:66%!important;font-size:9px!important}#ano{position:fixed;left:8px;top:calc(150px + env(safe-area-inset-top));z-index:11;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #ffd24a;background:#3d1f66;color:#fff;font:600 14px system-ui}#ano[hidden]{display:none}#sug button{display:block;width:100%;margin:3px 0;text-align:left}</style>
@@ -1052,7 +1051,7 @@ const DOSSIE={
 'Mapa real – área':['Onde os navios esperam?',['VTS pioneiro no Brasil (2015), 24 h por dia, com AIS; praticagem ZP-15 e rebocadores.','Toque num fundeio para ver a função (NPCP-CPM 2023). Cartas 1405 e 1406 só como referência; o app não é carta náutica.']]};
 const FUNDEIO=['plataformas e FPSO','embarcações de apoio (supply)','T-MULT','navios-tanque do TECMA','metaneiros','Capesize em lastro','petroleiros até Suezmax','quarentena (Anvisa)','emergência e grandes reparos','petroleiros até VLCC','interno, no fim do canal do T2, com raio de giro de 200 m'];
 const LINHA=[[2007,'Concepção do porto',0],[2013,'Entrada de Prumo/EIG após a crise da EBX',0],[2014,'Início da operação','Complexo'],[2016,'T-MULT, T-OIL e TECMA','T-MULT'],[2017,'Dragagem para VLCC','T-OIL'],[2021,'GNA I','GNA'],[2024,'Dez anos e licença do hub de hidrogênio',0],[2025,'GNA II e recorde de 89 milhões de t','GNA'],[2026,'Cais de 500 m do T-MULT','T-MULT']];
-const TAB=[['','T1','T2'],['Tipo','Offshore','Onshore, abrigado'],['Carga','Minério e petróleo','Gás, multicargas, apoio offshore'],['Maior navio','VLCC 340 × 61 m','GNL 300 × 52 m (fev/2026)'],['Calado','21 m (NPCP-CPM 2023)','11,7 m no GNA (fev/2026)'],['Canal','~18,5 km, 24,5 m (14 km em 2018/2020)','~4,6 km, 14,5 m'],['Operador','Ferroport e Vast','Porto do Açu, GNA e empresas instaladas'],['Volume 2025','24 Mt minério; 220 milhões de barris','T-MULT: 2,101 Mt']];
+const TAB=[['','T1','T2'],['Tipo','Offshore','Onshore, abrigado'],['Carga','Minério e petróleo','Gás, multicargas, apoio offshore'],['Maior navio','VLCC 340 × 61 m','GNL 300 × 52 m (fev/2026, conferir)'],['Calado','21 m (NPCP-CPM 2023)','11,7 m no GNA (fev/2026, conferir)'],['Canal','~18,5 km, 24,5 m (14 km em 2018/2020)','~4,6 km, 14,5 m'],['Operador','Ferroport e Vast','Porto do Açu, GNA e empresas instaladas'],['Volume 2025','24 Mt minério; 220 milhões de barris','T-MULT: 2,101 Mt']];
 (()=>{const $=i=>document.getElementById(i),F=$('folha'),curto=n=>n.split(' (')[0];
 const E=(tag,txt,pai=F)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;pai.append(e);return e};
 const abrirF=t=>{F.innerHTML='';F.hidden=false;E('h2',t)};
@@ -1060,7 +1059,7 @@ const ir=p=>{const i=T.findIndex(t=>t.n.startsWith(p));if(i>=0){F.hidden=true;wi
 function tabela(){const tb=E('table');TAB.forEach((l,i)=>{const tr=E('tr','',tb);l.forEach(c=>E(i?'td':'th',c,tr))})}
 function dossie(){abrirF('Linha do tempo');for(const[a,t,c]of LINHA){const b=E('button',a+' · '+t);b.onclick=()=>c&&ir(c)}
  E('h3','Anunciado, sem decisão final (projeto, não operação)');E('p','Hidrogênio e amônia, eólica offshore, terminal de grãos, reciclagem de plataformas, data centers e ferrovia EF-118.');
- E('h3','T1 × T2');tabela();E('h3','Território e sustentabilidade');E('p','Reserva Caruara: 40 km² de restinga, criada em 2012, mais de 880 espécies e restauração com milhões de mudas. Há empregos locais, mas muitas vagas de obra são temporárias. Programa Portodos Jovens. Contraste: a base atual segue em petróleo, minério e gás.');
+ E('h3','T1 × T2');tabela();E('h3','Território e sustentabilidade');E('p','Reserva Caruara: 40 km² de restinga, criada em 2012, mais de 880 espécies e restauração com mais de 1,5 milhão de mudas (IBRAM, 2025). Há empregos locais, mas muitas vagas de obra são temporárias. Programa Portodos Jovens. Contraste: a base atual segue em petróleo, minério e gás.');
  E('h3','Fontes e anos');E('p','Informadas no dossiê do projeto (ANTAQ via companhia 2025, NPCP-CPM 2023, material 2018/2020 e empresas citadas); não conferidas pelo app. Ligações verificáveis:');
  for(const[n,u]of[['Procedimento VTS (2025)','https://portodoacu.com.br/wp-content/uploads/2025/08/PO.PA_.COR_.-005-Procedure-for-Users-in-the-VTS-Area-of-Acu-Port-.pdf'],['Parâmetros Operacionais (fev/2026)','https://portodoacu.com.br/wp-content/uploads/2026/02/PARAMETROS-Portugues-FEV26-1.pdf'],['Ferroport (jun/2025)','https://ferroport.com.br/wp-content/uploads/2026/01/Informacoes_Portuarias_Ferroport.pdf'],['Licença da imagem','https://cloudless.eox.at/license-non-commercial']]){const a=E('a',n,E('p'));a.href=u;a.target='_blank';a.style.color='#7ff3ff'}}
 // legenda ganha o dossiê da cena; lista de cenas ganha linha do tempo e sugestões visíveis na busca

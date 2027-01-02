@@ -88,6 +88,8 @@ function ponte(x0,x1,t){longo(x0,x1,11,0,4,16,[170,185,195]);longo(x0,x1,17,-4,3
  for(let x=x0;x<x1;x+=45)box(x,0,0,5,11,13,[90,110,125]);
  for(let i=0;i<(x1-x0)/40;i++)box(x0+(i*40+t*18)%(x1-x0),20,-4,11,3,4,[255,90,50])}
 function rebocadores(x){longo(x-85,x+85,11,30,5,22,[150,165,175]);for(const d of[-45,45]){box(x+d,0,58,36,9,13,[235,120,40]);box(x+d-5,9,58,12,9,9,[240,240,245])}}
+// v60: amarras do navio aos cabeços do cais (leitura de atracação; ilustrativo)
+function amarras(x,z,L,B,zq,yq=16){if(!plano)return;const K=[35,40,48];for(const s of[-1,1]){viga([x+s*L*.4,20,z+B*.3],[x+s*L*.47,yq,zq],.35,K);viga([x+s*L*.3,20,z+B*.38],[x+s*L*.38,yq,zq],.35,K);box(x+s*L*.47,yq,zq,3,3,3,[240,200,40]);box(x+s*L*.38,yq,zq,3,3,3,[240,200,40])}}
 // remapeia as faces criadas por fn (para girar ou espelhar um conjunto)
 function mover(fn,m){const n=M.length;fn();for(let i=n;i<M.length;i++)M[i].p=M[i].p.map(m)}
 // T-ORE conforme Informações Portuárias da Ferroport (jun/2025). +x = norte, +z = oeste
@@ -98,6 +100,7 @@ function minerio(x,t){longo(x-221,x+221,3,0,5,25,[170,185,195]);
  navio(x,-40.8,300,50,'minerio');navio(x,40.8,300,50,'minerio');
  // um único carregador, atendendo um berço de cada vez
  const c=x+Math.sin(t*.25)*90,lado=Math.sin(t*.08)>0?1:-1;guindaste(c,0,lado);
+ if(plano){box(x,15,-7.5,430,5,6,[198,204,212]);for(let u=-200;u<=200;u+=50)box(x+u,8,-7.5,3,7,3,[120,130,140]);box(x-196,8,-7.5,20,28,17,[225,230,238]);box(x-196,36,-7.5,22,2,19,[60,110,150])} // galeria de correia e torre (ilustrativos)
  box(x,8,0,442,2,4,[70,70,75]);for(let i=0;i<14;i++){const u=x-221+((i*32+t*14)%Math.max(32,c-x+221));box(u,10,0,9,2,3,[170,80,50])}
  // ponte chega pelo oeste na extremidade sul; píer de rebocadores no lado norte
  box(x-232,0,478,440,9,96,[66,108,70]);box(x-232,0,427,440,5,8,[196,180,132]); // costa (ponte encurtada)
@@ -141,20 +144,21 @@ const T=[
   for(let i=0;i<4;i++)for(let k=0;k<1+i%3;k++)box(233,16+k*8,21+i*10,17,7.6,9,C[(i+k)%4]);
   for(let i=0;i<3;i++){const d=i%2?-1:1,x=((t*22*d+i*170)%460+460)%460-230,z=4+d*6;
    box(x,18,z,24,3,8,[50,55,65]);box(x-d*3,21,z,17,8,8,C[(i+1)%4]);box(x+d*9,21,z,6,9,8,[235,240,245]);
-   for(const u of[-9,-4,9])for(const k of[-4,4])box(x+d*u,16,z+k,3.5,3.5,1.5,[20,20,25])}}navio(-122,-83,250,40,'carga');navio(128,-83,250,40,'carga');
+   for(const u of[-9,-4,9])for(const k of[-4,4])box(x+d*u,16,z+k,3.5,3.5,1.5,[20,20,25])}}navio(-122,-83,250,40,'carga');navio(128,-83,250,40,'carga');amarras(-122,-83,250,40,-58);amarras(128,-83,250,40,-58);
  for(const x of[-125,125]){const l=Math.sin(t*.4+x)*25;if(plano)movel(x+l,-42,Math.sin(t*.3+x)*.5);else{box(x+l,16,-42,16,8,16,[90,90,95]);box(x+l,24,-42,7,40,7,[255,205,50]);box(x+l,62,-66,5,5,56,[255,225,110])}
   box(x+55,16,-25,20,16,18,[90,220,255])}
  if(plano)for(let i=0;i<4;i++){const x=-200+i*65;monte(x,30,27,19,23,i%2?[196,128,66]:[132,120,112]);box(x+31,16,30,2,6,40,[165,170,178])}else for(let i=0;i<4;i++){const x=-200+i*65;for(let k=0;k<3;k++)box(x,16+k*7,30,48-k*14,7,38-k*11,i%2?[190,120,60]:[120,110,105])}
  for(const x of[90,180]){if(plano){armazem(x,32,70,40);continue}box(x,16,32,70,20,40,[60,150,200]);box(x,36,32,74,5,24,[140,210,235])}}},
 {n:'GNA – Regaseificação de GNL (T2)',i:'FSRU atracada; metaneiro ao lado e usina são ilustrativos',f(){
- pier(0,20,360,26);navio(0,-34,300,52,'gas');navio(-10,-118,285,45,'gas');
+ pier(0,20,360,26);navio(0,-34,300,52,'gas');navio(-10,-118,285,45,'gas');amarras(0,-34,300,52,9);
+ if(plano){for(const x of[-105,-35,35,105]){box(x,16,27,26,11,10,[150,165,178]);cil(x-6,27,27,7,8,[210,225,235],12);cil(x+7,27,27,5,6,[230,140,60],10)}box(0,29,13,320,2,3,[230,140,60])} // skids de regaseificação e linha de vapor (ilustrativos)
  [-60,0,60].forEach(x=>{box(x,16,20,7,30,7,[90,220,255]);box(x,44,8,7,5,32,[90,220,255])});
  if(plano){usina()}else{box(0,16,95,6,4,130,[255,220,90]);box(0,0,190,220,12,80,[105,120,130]);
  for(let i=-1;i<=1;i++){box(i*60,12,185,42,30,40,[200,205,215]);box(i*60+12,42,200,9,55,9,[255,120,80])}}
  quebramar(250,500)}}];
 // Demais terminais do T2: dimensões do navio-tipo oficiais; cais e apoios são hipóteses ilustrativas
 function cais(L,B,tipo,extra){const C=L*1.35;box(0,0,B/2+34,C,16,60,[105,120,130]);
- for(let i=0;i<=8;i++)box(-C/2+i*C/8,16,B/2+8,4,4,4,[255,220,90]);navio(0,0,L,B,tipo);if(tipo=='oleo'&&L==185){box(C*.95,0,44,C*.55,16,60,[105,120,130]);navio(C*.95,0,95,20,'apoio')}if(extra)extra(C,B/2+45);if(plano)vestir(C,B)}
+ for(let i=0;i<=8;i++)box(-C/2+i*C/8,16,B/2+8,4,4,4,[255,220,90]);navio(0,0,L,B,tipo);amarras(0,0,L,B,B/2+8);if(tipo=='oleo'&&L==185){box(C*.95,0,44,C*.55,16,60,[105,120,130]);navio(C*.95,0,95,20,'apoio')}if(extra)extra(C,B/2+45);if(plano)vestir(C,B)}
 // cais das bases: borda, pista, postes, guindaste móvel, caminhão e paletes (ilustrativos)
 function vestir(C,B){const z=B/2,t=performance.now()/1000,n=Math.floor(C/22);
  box(0,16,z+5.5,C,1,2.5,[245,200,40]);for(let i=0;i<n;i++)box(-C/2+(i+.5)*C/n,16,z+46,C/n*.5,.6,1.2,[230,235,235]);
@@ -171,6 +175,7 @@ function armazem(x,z,w,d){const a=x-w/2,b=x+w/2,e=z-d/2,f=z+d/2;box(x,16,z,w,16,
  face([[a,32,e],[b,32,e],[b,40,z],[a,40,z]],[190,215,230]);face([[a,32,f],[b,32,f],[b,40,z],[a,40,z]],[150,180,200]);
  for(const k of[a,b])face([[k,32,e],[k,32,f],[k,40,z]],[75,145,185]);
  if(plano){const E=[235,240,245];box(x,39.6,z,w+1,1,1.6,E);for(const q of[e,f]){box(x,31.4,q,w+2,1.2,1.4,E);box(a,16,q,1.4,16,1.4,E);box(b,16,q,1.4,16,1.4,E)}
+  for(let i=-2;i<=2;i++){viga([x+i*w/6,32.4,e+.3],[x+i*w/6,40.4,z],.28,E);viga([x+i*w/6,32.4,f-.3],[x+i*w/6,40.4,z],.28,E)} // costuras do telhado
   box(x,16,f+.4,w*.22,11,.8,[35,45,60]);for(const i of[-.36,-.23,.23,.36])box(x+i*w,24,f+.4,w*.07,4,.8,[255,230,150]);for(const i of[-.3,0,.3])cil(x+i*w,38,z,4,4,[160,168,178],8)}
  box(x,16,e-.4,w*.22,11,.8,[35,45,60]);for(const i of[-.36,-.23,.23,.36])box(x+i*w,24,e-.4,w*.07,4,.8,[255,230,150])}
 const tanques=(C,z)=>{if(plano)box(0,19,z-C/13,C*.72,1.6,1.6,[230,140,60]);for(let i=-2;i<=2;i++){if(plano){cil(i*C/6,27,z,C/8.8,1.6,[60,150,200],20);box(i*C/6,19,z-C/26,1.6,1.6,C/13,[230,140,60])}cil(i*C/6,16,z,C/9,18,[220,225,230],20);cil(i*C/6,34,z,C/16,4,[255,255,255])}};
@@ -193,42 +198,43 @@ function barco(x,z,L,B){mover(()=>navio(0,0,L,B,'apoio'),([u,y,w])=>[x+w,y,z-u])
 function def(n,d,info,fn){T.push({n:n+' – '+d+' (T2)',kz:1.3,i:info,f(t){fn(t)}})}
 def('Molhe Sul','Atracação e apoio','Quebra-mar com atracação; navio-tipo até 230 × 34 m (NPCP-CPM, 2023)',t=>{
  for(let i=0;i<46;i++){const x=-170+i*7.5;for(let k=0;k<4;k++){const h=18-Math.abs(k-1.5)*6+((i*7+k*3)%5);box(x+((i+k)%3)*2,0,45+k*11,9,h,10,[[120,115,105],[145,140,128],[100,98,92]][(i+k)%3])}}
- chaoCais(-130,130,20,38);for(const x of[-150,150]){box(x,0,8,10,18,10,G);viga([x,16,8],[x-Math.sign(x)*22,16,24],.8,Bc)}navio(0,0,230,34,'apoio')});
+ chaoCais(-130,130,20,38);for(const x of[-150,150]){box(x,0,8,10,18,10,G);viga([x,16,8],[x-Math.sign(x)*22,16,24],.8,Bc)}navio(0,0,230,34,'apoio');amarras(0,0,230,34,22)});
 def('GO Tratch','Soluções ambientais','Berço 1: até 91,1 × 25 m (Parâmetros Operacionais, fev/2026); tanques e galpão ilustrativos',t=>{
- navio(0,0,91,25,'apoio');chaoCais(-65,65,15,115);armazem(-30,88,52,30);for(let i=0;i<3;i++)for(let k=0;k<2;k++){cil(14+i*19,16,62+k*24,14,14,[220,225,230],18);cil(14+i*19,30,62+k*24,5,3,[60,150,200],12)}
+ navio(0,0,91,25,'apoio');amarras(0,0,91,25,17);chaoCais(-65,65,15,115);armazem(-30,88,52,30);for(let i=0;i<3;i++)for(let k=0;k<2;k++){cil(14+i*19,16,62+k*24,14,14,[220,225,230],18);cil(14+i*19,30,62+k*24,5,3,[60,150,200],12)}
  box(33,19,47,48,2,2,O);box(-40,16,45,26,8,14,[60,140,90]);
  for(let i=0;i<14;i++){const a=i/13*Math.PI;box(Math.cos(a)*62,0,-4-Math.sin(a)*24,8,2.5,3,[250,120,30])}}); // barreira de contenção
 def('TLA','Terminal de líquidos','2 berços; tancagem em implantação (11 tanques, 38,6 mil m³ na 1ª fase, licenciado para 108 mil m³, Vast; expansível a 300 mil; em dez/2026 o terminal estava pronto, com primeiras operações previstas para a virada do ano e contratos âncora Vibra/efen de cerca de 30 mil m³ (BNamericas, dez/2026); confirmação de início a conferir)',t=>{
- navio(0,0,185,33,'oleo');chaoCais(-125,125,19,190);
+ navio(0,0,185,33,'oleo');amarras(0,0,185,33,21);chaoCais(-125,125,19,190);
  for(let i=0;i<4;i++)for(let k=0;k<2;k++){const x=-87+i*58,z=92+k*56;cil(x,16,z,44,22,[222,226,230],28);cil(x,38,z,30,3,Bc,28);if(plano){for(let j=0;j<12;j++){const g=j*.22-2.4;box(x+Math.cos(g)*23,16+j*1.8,z+Math.sin(g)*23,4,1,4,[90,100,115])}for(let j=0;j<18;j++){const g=j*Math.PI/9;box(x+Math.cos(g)*21.5,38,z+Math.sin(g)*21.5,.8,4,.8,Y)}}cil(x,24,z,44.6,1.5,[60,150,200],28);viga([x+22,16,z],[x+8,39,z-20],.5,Y)}
  for(const z of[62,182])box(0,16,z,236,3,2,[150,160,170]);for(const x of[-118,118])box(x,16,122,2,3,120,[150,160,170]);
  for(const k of[0,5,10])box(0,19+k/3,42+k,210,1.6,1.6,[O,[80,190,120],Bc][k/5]);for(const x of[-30,0,30])viga([x,19,42],[x,32,4],1,[90,220,255]);
  chaoCais(160,270,8,60);navio(215,-4,95,20,'apoio')});
 def('DOME','Soluções para energia','Cais, posição SPBD e posição MED 1 (atracação de popa)',t=>{
- chaoCais(-125,125,19,120);navio(0,0,207,33,'apoio');barco(155,10,95,24);chaoCais(125,185,62,120);
+ chaoCais(-125,125,19,120);navio(0,0,207,33,'apoio');amarras(0,0,207,33,21);barco(155,10,95,24);chaoCais(125,185,62,120);
  armazem(-70,92,80,38);armazem(25,95,60,32);for(let i=0;i<6;i++)for(let k=0;k<2;k++)cil(62+i*11,16,50+k*12,6,9+k*3,[O,[60,150,200]][k],10);
  for(let i=0;i<5;i++)box(-100+i*24,16,48,18,3+i%3*2,10,[150,90,60]);movel(35,45,Math.sin(t*.3))});
 def('Aliseo','Soluções em logística','Berços de apoio (158 × 32 m) e de balsa (105 × 30 m), Parâmetros Operacionais, fev/2026',t=>{
- chaoCais(-175,150,17,140);navio(-70,0,158,32,'apoio');
+ chaoCais(-175,150,17,140);navio(-70,0,158,32,'apoio');amarras(-70,0,158,32,19);
  box(85,0,1,105,9,30,[150,80,50]);box(85,9,1,96,1,26,[120,125,130]);for(let i=0;i<3;i++)box(55+i*30,10,1,22,7,18,[[190,70,55],[50,110,170],[60,140,90]][i]);
  const C=[[190,70,55],[50,110,170],[60,140,90],[200,150,50]];for(let i=0;i<8;i++)for(let j=0;j<4;j++)for(let k=0;k<1+(i+j)%3;k++)box(-155+i*19,16+k*7,58+j*11,17,6.6,9,C[(i+j+k)%4]);
  for(let i=0;i<4;i++)for(let k=0;k<5;k++)cil(30+i*24,16+0,60+k*9,6,4,Bc,8);armazem(80,118,110,30);movel(5,40,Math.sin(t*.25)*.8)});
 def('B-Port','Base de apoio offshore','Dársenas cobertas (9 previstas ao final da implantação; desenho do estágio final), cais reto e dique flutuante de 13.700 t (ECO, sem data; estágio a conferir)',t=>{
  chaoCais(-205,205,128,215);for(let i=0;i<9;i++){const x=-180+i*45;darsena(x,70);box(x,0,68,18,9,78,[150,60,50])}
- navio(-95,-55,183,31,'apoio');chaoCais(-205,15,-37,-22);
+ navio(-95,-55,183,31,'apoio');amarras(-95,-55,183,31,-24);chaoCais(-205,15,-37,-22);
  box(140,0,-60,140,5,54,[190,60,50]);for(const k of[-1,1]){box(140,5,-60+k*25,140,24,6,[215,80,60]);box(100,29,-60+k*25,14,8,6,Bc)}navio(140,-60,120,26,'apoio');
+ if(plano){for(const k of[-1,1])box(140,29,-60+k*25,7,27,7,Y);box(140,56,-60,9,6,64,Y);box(140,50,-60,12,6,12,K);viga([140,50,-60],[140,26,-60],.4,K);box(140,23,-60,16,3,10,[230,80,50])} // pórtico do dique (ilustrativo)
  for(let i=0;i<4;i++)armazem(-150+i*100,180,66,34)});
 def('Intermoor','Serviços de ancoragem','90 m de frente de cais (Acteon, sem data; conferir vigência); âncoras, amarras e estacas ilustrativos',t=>{
- chaoCais(-55,55,18,150);navio(20,0,183,33,'apoio');
+ chaoCais(-55,55,18,150);navio(20,0,183,33,'apoio');amarras(20,0,183,33,20);
  for(let i=0;i<4;i++)for(let k=0;k<2;k++)ancora(-38+i*26,70+k*28);
  for(let k=0;k<4;k++)for(let x=-45;x<45;x+=4.6)box(x,16,117+k*4,3.2,2+(Math.round(x)%2?0:1),2.2,[75,70,68]);
  for(let i=0;i<6;i++){viga([-48+i*5,19,135],[-48+i*5,19,148],2,[150,80,50])}armazem(28,135,44,24);movel(30,35,.9+Math.sin(t*.3)*.4)});
 def('NOV','Fábrica de flexíveis','Frente de cais de 210 m (material de 2026, conferir); capacidade citada entre cerca de 220 e 250 km/ano (fontes divergem)',t=>{
- chaoCais(-105,105,19,175);navio(0,0,183,33,'apoio');
+ chaoCais(-105,105,19,175);navio(0,0,183,33,'apoio');amarras(0,0,183,33,21);
  for(let i=0;i<5;i++)for(let k=0;k<2;k++)carretel(-80+i*40,58+k*40,34,t);armazem(-40,150,120,36);armazem(72,150,54,36);
  box(0,24,30,7,2,44,O);torre(74,32,34)});
 def('TechnipFMC','Fábrica de flexíveis','Fábrica de flexíveis e base de carretéis (spool base); comprimento do cais a conferir',t=>{
- chaoCais(-250,250,18,210);navio(-90,0,183,33,'apoio');navio(130,0,207,33,'apoio');
+ chaoCais(-250,250,18,210);navio(-90,0,183,33,'apoio');navio(130,0,207,33,'apoio');amarras(-90,0,183,33,20);amarras(130,0,207,33,20);
  torre(-72,4,70);for(let i=0;i<3;i++)carretel(30+i*70,62,56,t);for(let i=0;i<6;i++)carretel(-225+i*34,62,27,t);
  armazem(-160,150,150,52);armazem(30,150,170,52);armazem(185,150,95,52);
  cil(-225,16,115,12,80,[210,215,220],12);box(0,16,100,470,.6,3,K);box((t*18%440)-220,17,100,22,8,10,Y);movel(-20,38,Math.sin(t*.3))});

@@ -136,7 +136,10 @@ M2.onwheel=e=>{e.preventDefault();vb.u=Math.max(1.5,Math.min(120,vb.u*(e.deltaY>
 const NORTE=/^(T1 –|T-ORE|T-OIL)/;
 function mostrar(){const t=T[atual],pl=t.plana;const d3=D3.find(d=>t.n.startsWith(d[0]));if(d3){}
  if(!d3)$('credito').hidden=true;M2.hidden=$('escala').hidden=!pl;if(pl){enquadrar(pl);pintar()}
- $('topo').firstChild.textContent=t.n.split(' (')[0];$('topo').lastChild.textContent=t.i||'';$('topo').hidden=!$('capa').hidden||!$('nav').hidden;$('bv').textContent=plano?'Holograma':'Sair do holograma';$('bv').disabled=false;$('bv').style.opacity=t.mapa?.45:1}
+ $('topo').firstChild.textContent=t.n.split(' (')[0];$('topo').lastChild.textContent=t.i||'';$('topo').hidden=!$('capa').hidden||!$('nav').hidden;$('bv').textContent=plano?'Holograma':'Sair do holograma';$('bv').disabled=false;$('bv').style.opacity=t.mapa?.45:1;
+ // v90: no mapa o Holograma fica esmaecido, mas explicando o porquê (title/leitor de tela e aviso ao tocar)
+ const dica=t.mapa?'O holograma funciona nas maquetes: abra ☰ Cenas e escolha um terminal':'Ver esta maquete na pirâmide holográfica';
+ $('bv').title=dica;$('bv').setAttribute('aria-label',dica)}
 const orig=carregar;carregar=i=>{orig(i);mostrar()};
 // bússola: fixa no mapa; no T1 acompanha o giro (+x do modelo = norte, aproximado)
 const rot0=rotulos;rotulos=(a,W,Lh)=>{rot0(a,W,Lh);const t=T[atual],ok=t.mapa||(plano&&NORTE.test(t.n));$('bussola').style.display=ok?'':'none';

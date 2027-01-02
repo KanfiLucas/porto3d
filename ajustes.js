@@ -12,7 +12,7 @@
 // duplo toque aproxima/afasta ancorado, inercia curta ao soltar o arrasto e suavizacao
 // com constante de tempo (90 ms) so para rolagem, botoes e duplo toque.
 (()=>{const $=i=>document.getElementById(i),reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let zAlvo=zoom,zAplicado=zoom,anc=[0,0],voltando=false,prevD=0,prevC=null,vel=[0,0],ultimoT=0,inercia=false,ultimoToque=null,inicio2=0,centro2=null,fichaPendente=0;
+let zAlvo=zoom,zAplicado=zoom,anc=[0,0],voltando=false,prevD=0,prevC=null,vel=[0,0],ultimoT=0,inercia=false,ultimoToque=null,inicio2=0,centro2=null,fichaPendente=0,ultimoZoomDuplo=0;
 const lim=()=>T[atual].n.includes('estruturas')?[.45,4.5]:T[atual].mapa?[.45,6]:[.45,2.8];
 const trava=()=>{const mx=cv.width*Math.max(1,zoom),my=cv.height*Math.max(1,zoom);px0=Math.max(-mx,Math.min(mx,px0));py0=Math.max(-my,Math.min(my,py0))};
 const aplicar=f=>{px0=anc[0]-f*(anc[0]-px0);py0=anc[1]-f*(anc[1]-py0);zoom*=f;zAplicado=zoom;trava()};
@@ -49,10 +49,10 @@ const fim=e=>{dedos.delete(e.pointerId);if(dedos.size<2){prevD=0;prevC=null}dist
 cv.onpointerup=e=>{const era=dedos.size;fim(e);
  if(era===2&&plano&&centro2&&e.timeStamp-inicio2<350&&moveu<24){ // toque com dois dedos: afasta
   const k=cv.width/(cv.clientWidth||innerWidth);pedir(1/1.8,(centro2[0]-innerWidth/2)*k,(centro2[1]-innerHeight/2)*k);centro2=null;return}
- if(era&&!dedos.size&&plano&&moveu<8){ // duplo toque: aproxima ancorado; perto do limite, volta
+ if(era&&!dedos.size&&plano&&moveu<8){ // v90: duplo toque/clique sempre aproxima 1,8x ancorado, sem abrir ficha e sem alternar de volta no teto (pedir clampa no limite; afastar é pinça, dois dedos ou botão −)
   const agora=e.timeStamp;
-  if(ultimoToque&&agora-ultimoToque[0]<320&&Math.hypot(e.clientX-ultimoToque[1],e.clientY-ultimoToque[2])<48){
-   ultimoToque=null;clearTimeout(fichaPendente);fichaPendente=0;const[cx,cy]=ponto(e),[mi,ma]=lim();pedir(zoom>ma*.8?1/zoom:1.8,cx,cy);return}
+  if(ultimoToque&&agora-ultimoToque[0]<450&&Math.hypot(e.clientX-ultimoToque[1],e.clientY-ultimoToque[2])<48){
+   ultimoToque=null;ultimoZoomDuplo=agora;clearTimeout(fichaPendente);fichaPendente=0;window.__fichaSuprimirAte=Date.now()+600;const[cx,cy]=ponto(e);pedir(1.8,cx,cy);return}
   ultimoToque=[agora,e.clientX,e.clientY];
   // toque curto perto de um rotulo abre a ficha; espera um instante para o
   // segundo toque do duplo toque poder cancelar e virar zoom.
@@ -67,7 +67,7 @@ cv.onpointerup=e=>{const era=dedos.size;fim(e);
      dy=Math.max(0,Math.abs(y-(r.top+r.bottom)/2)-Math.max(20,r.height/2)),
      d=Math.hypot(dx,dy);
     if(d<menor){menor=d;melhor=sp}}
-   if(melhor&&menor<=28&&window.abrirFichaRotulo)window.abrirFichaRotulo(melhor.textContent)},280)}
+   if(melhor&&menor<=28&&window.abrirFichaRotulo)window.abrirFichaRotulo(melhor.textContent)},380)}
  if(era&&!dedos.size&&plano&&moveu>=8&&!reduz&&Math.hypot(vel[0],vel[1])>.15)inercia=true;
  if(era&&!dedos.size&&moveu<8)$('ui').classList.toggle('off')};
 cv.onpointercancel=fim;
@@ -79,7 +79,13 @@ cv.onwheel=e=>{e.preventDefault();const[cx,cy]=ponto(e);
 addEventListener('wheel',e=>{if(!plano||e.target===cv)return;
  if(e.target.closest&&e.target.closest('#folha,#barra,#capa,#nav,#holo,input,select,textarea'))return;
  cv.onwheel(e)},{passive:false});
-cv.ondblclick=e=>{const[cx,cy]=ponto(e);pedir(e.shiftKey?.55:1.8,cx,cy)};
+// v90: o dblclick do mouse chega depois do duplo toque detectado no pointerup;
+// ele só cancela a ficha (e fecha a que o primeiro clique lento possa ter aberto),
+// sem somar um segundo zoom. Shift+duplo clique afasta, como antes.
+cv.ondblclick=e=>{clearTimeout(fichaPendente);fichaPendente=0;window.__fichaSuprimirAte=Date.now()+600;
+ const fo=$('folha');if(fo&&!fo.hidden&&Date.now()-(window.__fichaAbertaEm||0)<900)fo.hidden=true;
+ if(e.shiftKey){const[cx,cy]=ponto(e);pedir(.55,cx,cy);return}
+ if(e.timeStamp-ultimoZoomDuplo>500){const[cx,cy]=ponto(e);pedir(1.8,cx,cy)}};
 const[mais,menos,casa]=$('zm').children;
 mais.onclick=()=>pedir(1.4);menos.onclick=()=>pedir(1/1.4);
 casa.onclick=()=>{const[mi,ma]=lim();zAlvo=Math.max(mi,Math.min(ma,T[atual].n.includes('estruturas')?.8:1));anc=[0,0];voltando=true;inercia=false;yaw=T[atual].mapa?0:innerHeight>innerWidth?1.22:.6;incl=.8;if(reduz&&zoom)aplicar(zAlvo/zoom)};

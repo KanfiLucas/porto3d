@@ -235,3 +235,9 @@ body.descanso span[style*=absolute]{opacity:.78}
 #barra button{background:#0a2a3885;text-shadow:0 1px 3px #000}
 body.descanso #barra{opacity:.1}
 body.descanso #escala{opacity:.25}
+
+/* v90: no descanso os controles de zoom/recentrar mantem presenca minima
+   tocavel — tocar onde eles estao acorda a interface e age no mesmo toque,
+   em vez de o toque atravessar para a cena sem acionar nada */
+body.descanso #zm{opacity:.18;pointer-events:auto}
+body.descanso #zm:focus-within{opacity:1}

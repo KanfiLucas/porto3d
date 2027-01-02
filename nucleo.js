@@ -159,12 +159,14 @@ function caixoes(x0){sombraAgua(x0+712,36,1460,86);for(let i=0;i<47;i++){const x
  for(let x=x0+40;x<x0+1420;x+=110){box(x,19,55,1.6,24,1.6,[150,160,170]);box(x,43,53,6,2.5,4,[255,245,190])}
  box(x0+90,19,50,46,16,18,[225,230,238]);box(x0+90,35,50,48,2,20,[60,110,150]);
  for(const x of[x0+18,x0+1425]){cil(x,19,48,9,30,[240,240,240],12);cil(x,49,48,12,6,[255,90,70],12)}}
-function toil(x0){caixoes(x0);[[250,300,50],[700,340,61],[1150,340,61]].forEach(b=>{const x=x0+b[0];navio(x,-20-b[2]/2,b[1],b[2],'oleo');
+function toil(x0){caixoes(x0);canalBoias(x0+90,-215,1,0,5,310);[[250,300,50],[700,340,61],[1150,340,61]].forEach(b=>{const x=x0+b[0];navio(x,-20-b[2]/2,b[1],b[2],'oleo');
  for(const d of[-66,0,66]){if(!plano){box(x+d,14,8,7,24,7,[90,220,255]);box(x+d,36,-8,5,4,34,[90,220,255]);continue}
   // braço de carregamento articulado sobre plataforma
   const c=[90,220,255];box(x+d,14,12,14,5,14,[190,195,205]);box(x+d,19,12,4,22,4,c);viga([x+d,41,12],[x+d,54,-4],1.6,c);viga([x+d,54,-4],[x+d,24,-20-b[2]*.22],1.2,c);box(x+d,41,17,5,6,6,[60,65,75])}
  // dolfins com defensas e passarela
- if(plano)for(const u of[-.3,-.1,.1,.3]){box(x+u*b[1],0,-13,14,13,12,[165,172,182]);box(x+u*b[1],4,-19.5,10,8,3,[25,28,32]);box(x+u*b[1],11,-2,3,2,18,[150,160,170])}amarras(x,-20-b[2]/2,b[1],b[2],-8,14)})}
+ if(plano)for(const u of[-.3,-.1,.1,.3]){box(x+u*b[1],0,-13,14,13,12,[165,172,182]);box(x+u*b[1],4,-19.5,10,8,3,[25,28,32]);box(x+u*b[1],11,-2,3,2,18,[150,160,170])}amarras(x,-20-b[2]/2,b[1],b[2],-8,14);
+ if(plano){viga([x+b[1]*.32,20,-11],[x+b[1]*.32+15,31,-20-b[2]*.28],.8,[200,205,212]);viga([x+b[1]*.32+3,20,-11],[x+b[1]*.32+18,31,-20-b[2]*.28],.8,[200,205,212]);box(x+b[1]*.32+1.5,19,-9,9,1.5,6,[150,160,170])} // escada de acesso ao petroleiro (ilustrativa)
+ })}
 // usina em ciclo combinado (ilustrativa): 3 turbinas a gás, caldeiras, turbina a vapor e subestação
 function usina(){const G=[105,120,130],W=[225,230,238],A=[60,120,170],K=[70,75,85];
  box(0,16,83,5,3,120,[255,220,90]);box(0,0,188,380,12,100,G);box(0,12,142,370,.8,6,[60,65,75]);

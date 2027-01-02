@@ -64,7 +64,7 @@ let ultimo=0;addEventListener('error',()=>{if(Date.now()-ultimo<5000)return;ulti
 </script>
 
 <div id="capa" class="ap"><h1>Porto do Açu em 3D</h1><p>Holografia dos terminais de São João da Barra (RJ).<br><b>Modelo esquemático de visualização, não é carta náutica.</b><br>Medidas e coordenadas vêm de documentos publicados; a forma de prédios e equipamentos é ilustrativa.</p>
-<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 43 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
+<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 44 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
 <div id="leg" class="ap" hidden></div><div id="nav" class="ap" hidden><button id="ant">‹ Voltar</button><button id="sair">Sair</button><button id="prox">Avançar ›</button></div>
 <script>
 (()=>{const $=i=>document.getElementById(i);
@@ -161,7 +161,7 @@ $('denovo').onclick=()=>{$('final').hidden=true;$('ini').click()};$('livre').onc
 // na pirâmide a tela se limpa sozinha, para o reflexo não pegar botões nem textos
 (()=>{const c=document.querySelector('canvas'),B=document.body;let relogio=0,estado='',ini=null;
 const agendar=()=>{clearTimeout(relogio);B.classList.remove('limpo');if(!plano&&document.getElementById('capa').hidden)relogio=setTimeout(()=>{if(!plano&&document.getElementById('folha').hidden&&document.getElementById('final').hidden)B.classList.add('limpo')},document.getElementById('nav').hidden?30:4500)};
-setInterval(()=>{const e=plano+'|'+atual+'|'+document.getElementById('capa').hidden+'|'+document.getElementById('folha').hidden;if(e!==estado){estado=e;agendar()}},250);
+setInterval(()=>{if(document.hidden)return;const e=plano+'|'+atual+'|'+document.getElementById('capa').hidden+'|'+document.getElementById('folha').hidden;if(e!==estado){estado=e;agendar()}},250);
 c.addEventListener('pointerdown',e=>ini=[e.clientX,e.clientY]);
 c.addEventListener('pointerup',e=>{if(plano||!ini||Math.hypot(e.clientX-ini[0],e.clientY-ini[1])>8)return;if(B.classList.contains('limpo'))agendar();else{clearTimeout(relogio);B.classList.add('limpo')}});
 })();
@@ -249,7 +249,7 @@ rot.addEventListener('click',e=>{const t=e.target.textContent;if(!t||e.target===
 })();
 </script>
 
-<div id="zm" hidden><button aria-label="Aproximar">+</button><button aria-label="Afastar">−</button><button aria-label="Recentrar">⌂</button></div><div id="hc" hidden><button>−</button><button>+</button><button>▶ Retomar giro</button><button>Sair do holograma</button></div><div id="av" hidden></div><div id="dicag" hidden>Arraste: girar · pinça: zoom</div><div id="carga" hidden>⏳ Carregando satélite…</div>
+<div id="zm" hidden><button aria-label="Aproximar">+</button><button aria-label="Afastar">−</button><button aria-label="Recentrar">⌂</button></div><div id="hc" hidden><button aria-label="Diminuir holograma">−</button><button aria-label="Aumentar holograma">+</button><button>▶ Retomar giro</button><button>Sair do holograma</button></div><div id="av" hidden></div><div id="dicag" hidden>Arraste: girar · pinça: zoom</div><div id="carga" hidden>⏳ Carregando satélite…</div>
 <script>
 (()=>{const $=i=>document.getElementById(i),c=document.querySelector('canvas');let ta=0,tam=.86,antes='',desde=0,dica=false;
 window.semAviso=()=>{$('av').hidden=true};
@@ -276,7 +276,7 @@ const E=(tag,txt,pai=F)=>{const e=document.createElement(tag);if(txt)e.textConte
 function metodologia(){F.innerHTML='';F.hidden=false;E('h2','Metodologia');E('p','Modelo esquemático de visualização, não é carta náutica.');
  E('h3','Fontes');TEXTOS.fontes.forEach(x=>E('p','• '+x));for(const[t,k]of[['Dado publicado','publicado'],['Esquemático','esquematico'],['Falta de dado oficial','falta']]){E('h3',t);E('p',TEXTOS[k])}
  E('h3','T1 e T2');const tb=E('table');TAB.forEach((l,i)=>{const tr=E('tr','',tb);l.forEach(c=>E(i?'td':'th',c,tr))});
- E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v43): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
+ E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v44): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
 const b=E('button','Metodologia',$('capa'));b.onclick=metodologia;F.style.zIndex=24;
 // busca e link direto
 const nomes=()=>T.flatMap(t=>(t.nomes||[]).filter(n=>!/^(N |\d$)/.test(n[0])).map(n=>[n[0],t.n]));
@@ -297,7 +297,7 @@ let passo=0,z0=1;const L=$('leg');new MutationObserver(()=>{const m=L.textConten
 $('ba').addEventListener('click',e=>{z0=zoom;if(passo>0&&confirm('Continuar do passo '+(passo+1)+'? (Cancelar começa do início)')){const n=passo;setTimeout(()=>{for(let i=0;i<n;i++)$('prox').click()},50)}},true);
 $('sair').addEventListener('click',()=>setTimeout(()=>zoom=z0,80));
 // pergunta da cena, também como texto alternativo
-let rotuloCanvas='';setInterval(()=>{const t=T[atual],k=Object.keys(TEXTOS.perguntas).find(k=>t.n.startsWith(k)),sp=$('topo').lastChild,q=TEXTOS.perguntas[k];if(sp&&!sp.textContent.startsWith(q))sp.textContent=q+' '+(t.i||'');const rot=curto(t.n)+'. '+q;if(rot!==rotuloCanvas){rotuloCanvas=rot;document.querySelector('canvas').setAttribute('aria-label',rot)}},500);
+let rotuloCanvas='';setInterval(()=>{if(document.hidden)return;const t=T[atual],k=Object.keys(TEXTOS.perguntas).find(k=>t.n.startsWith(k)),sp=$('topo').lastChild,q=TEXTOS.perguntas[k];if(sp&&!sp.textContent.startsWith(q))sp.textContent=q+' '+(t.i||'');const rot=curto(t.n)+'. '+q;if(rot!==rotuloCanvas){rotuloCanvas=rot;document.querySelector('canvas').setAttribute('aria-label',rot)}},500);
 if(location.hash.length>1){const h=location.hash;history.replaceState(null,'',location.pathname);history.pushState(null,'',h);doHash()}
 })();
 </script>
@@ -313,7 +313,7 @@ gi.onclick=()=>{girar=!girar;mostrar()};sai.onclick=sair;vol.onclick=()=>{$('ant
 addEventListener('keydown',e=>{if(e.key==='Escape')sair()});
 $('prox').addEventListener('click',()=>setTimeout(()=>{if($('nav').hidden&&!$('final').hidden)sair()},0));
 $('metf').onclick=()=>[...$('capa').querySelectorAll('button')].find(b=>b.textContent==='Metodologia').click();
-let td=0;setInterval(()=>{const v=!plano&&$('capa').hidden&&$('final').hidden&&$('folha').hidden;H.hidden=!v;if(v&&!antes){girar=!matchMedia('(prefers-reduced-motion: reduce)').matches;B.hidden=true;const d=$('hdica');d.hidden=false;clearTimeout(td);td=setTimeout(()=>d.hidden=true,4000)}if(!v)$('hdica').hidden=true;antes=v},150);
+let td=0;setInterval(()=>{if(document.hidden)return;const v=!plano&&$('capa').hidden&&$('final').hidden&&$('folha').hidden;H.hidden=!v;if(v&&!antes){girar=!matchMedia('(prefers-reduced-motion: reduce)').matches;B.hidden=true;const d=$('hdica');d.hidden=false;clearTimeout(td);td=setTimeout(()=>d.hidden=true,4000)}if(!v)$('hdica').hidden=true;antes=v},150);
 // rótulo da bacia e enquadramento que a inclui
 const est=T.find(x=>x.n.startsWith('Mapa real – estruturas'));if(est){const p=[(-40.98488+40.95)*111320*Math.cos(21.83*Math.PI/180),(-21.7917+21.83)*110570];est.nomes.push(['Bacia de evolução (800 m)',p[0],p[1]]);const xz=(lo,la)=>[(lo+40.95)*111320*Math.cos(21.83*Math.PI/180),(la+21.83)*110570];
  for(const n of est.nomes){const q=n[0].startsWith('Píer')?xz(-40.9915,-21.8105):n[0].startsWith('Quebra')?xz(-40.9735,-21.804):n[0].startsWith('Bacia')?xz(-40.9925,-21.7953):null;if(q){n[1]=q[0];n[2]=q[1]}}
@@ -347,7 +347,7 @@ rot.addEventListener('click',e=>{const m=e.target.textContent.match(/^F(\d+)/);i
 for(const k in DOSSIE)TEXTOS.perguntas[k]=DOSSIE[k][0];
 $('hb').children[1].addEventListener('click',()=>setTimeout(limpar,60));addEventListener('keydown',e=>{if(e.key==='Escape')setTimeout(limpar,60)});
 function limpar(){const b=$('leg').querySelector('b');if(!$('nav').hidden&&b&&/holograma/i.test(b.textContent))$('leg').textContent='Fim do roteiro. Toque em Concluir.'}
-setInterval(()=>{document.body.classList.toggle('holo',!plano&&$('capa').hidden&&$('final').hidden&&$('folha').hidden)},150);
+setInterval(()=>{if(document.hidden)return;document.body.classList.toggle('holo',!plano&&$('capa').hidden&&$('final').hidden&&$('folha').hidden)},150);
 })();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>

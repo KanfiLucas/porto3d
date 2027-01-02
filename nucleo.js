@@ -24,7 +24,13 @@ function navio(x,z,L,B,tipo){if(!L)return;const n0=M.length;
  // v64: sombra de contato sobre a água (assenta o navio; fora do enquadramento e do contorno)
  const P=[];for(let i=0;i<24;i++){const g=i*Math.PI/12;P.push([x+Math.cos(g)*L*.54,.35,z+Math.sin(g)*B*.72])}
  face(P,plano?[6,34,52]:[4,26,44]);M[M.length-1].agua=2;
- casco(x,z,L,B,tipo);for(let i=n0;i<M.length;i++)M[i].nav=x+','+z}
+ casco(x,z,L,B,tipo);
+ // v73: luzes de navegação (proa branca, bombordo vermelha, boreste verde) — leitura
+ // imediata de orientação do navio na maquete e no reflexo da pirâmide
+ const luz=(lx,ly,lz,c)=>{const n=M.length;box(lx,ly,lz,3,3,3,c);for(let i=n;i<M.length;i++)M[i].brilho=.7};
+ luz(x+L*.47,34,z,[255,250,225]);luz(x-L*.42,40,z,[255,250,225]);
+ luz(x+L*.3,26,z+B*.52,[255,70,60]);luz(x+L*.3,26,z-B*.52,[60,255,140]);
+ for(let i=n0;i<M.length;i++)M[i].nav=x+','+z}
 function casco(x,z,L,B,tipo){
  const h=22,a=x-L/2,q=x+L/2-L*.13,w=B/2;
  // meio contorno: popa arredondada, costado reto e proa em curva

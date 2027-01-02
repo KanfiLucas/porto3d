@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
-  Porto do Açu em 3D — PWA de arquivo único (decisão registrada: separar em vários
-  arquivos aumentaria o risco de quebrar offline/instalação; a organização é interna).
+  Porto do Açu em 3D — PWA modular (dados.js na v36 e estilos.css na v38, ambos no precache offline;
+  núcleo e camadas de comportamento seguem neste arquivo).
   Mapa de camadas, na ordem de execução (a ordem importa: camadas posteriores
   ajustam comportamento das anteriores sem reescrevê-las):
     1. Núcleo WebGL e cenas esquemáticas (script principal)
@@ -11,7 +11,7 @@
        linha do tempo, comparativo T1×T2) — dados editáveis, fonte e ano juntos
     5. Camadas de versão: v28 aproximação, v31 layout/busca, v32 arrastar,
        v33 acessibilidade (e seguintes, sempre ao final)
-  Estilos: blocos de estilo em camadas na mesma ordem histórica de cascata.
+  Estilos: estilos.css, blocos na mesma ordem histórica de cascata.
   Dados geográficos e números: só com fonte pública e data; incerteza sinalizada.
 -->
 <html lang="pt-BR">
@@ -21,17 +21,7 @@
 <title>Porto do Açu em 3D</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-v2.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Porto 3D"><meta name="theme-color" content="#081422"><meta name="description" content="Modelo 3D esquemático e interativo do Porto do Açu, em São João da Barra (RJ): terminais T1 e T2, canais, fundeios e satélite de 2025, com fontes públicas. Não é carta náutica."><link rel="preconnect" href="https://tiles.maps.eox.at">
-<style>
-html,body{margin:0;height:100%;background:#000;color:#cfe;font:14px system-ui,sans-serif;overflow:hidden}
-canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
-#ui{position:fixed;left:0;right:0;bottom:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#000d;max-height:45%;overflow:auto;text-align:center}
-button{background:#062a33;color:#dff;border:1px solid #2aa;border-radius:6px;padding:8px 10px;margin:3px}
-button[aria-pressed=true]{background:#2dd;color:#000}
-label{display:inline-block;margin:4px 8px}
-input{vertical-align:middle;width:110px}
-.off{display:none}
-@media (orientation:landscape) and (max-height:600px){#ui{left:auto;top:0;width:230px;max-height:none;box-sizing:border-box;padding-right:calc(8px + env(safe-area-inset-right))}}
-</style>
+<link rel="stylesheet" href="estilos.css">
 </head>
 <body>
 <canvas id="c" role="img" aria-label="Modelo 3D interativo do Porto do Açu"></canvas>
@@ -593,11 +583,9 @@ const arq=document.getElementById('arq');if(arq)ex.append(arq);document.getEleme
 let ultimo=0;addEventListener('error',()=>{if(Date.now()-ultimo<5000)return;ultimo=Date.now();try{carregar(1)}catch(e){}});
 })();
 </script>
-<style>.ap{position:fixed;z-index:20;color:#eaffff;font:15px system-ui,sans-serif;text-align:center}.ap button{font:inherit;padding:10px 16px;margin:4px;border-radius:8px;border:1px solid #2aa;background:#062a33;color:#eaffff}
-#capa{inset:0;background:#000e;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px}#capa h1{font-size:28px;margin:0 0 8px}#capa p{max-width:420px;line-height:1.45}
-#leg{top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#000d,#0000);pointer-events:none}#leg b{font-size:19px;display:block;margin-bottom:4px}#nav{bottom:0;left:0;right:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.ap[hidden],#capa[hidden]{display:none}</style>
+
 <div id="capa" class="ap"><h1>Porto do Açu em 3D</h1><p>Holografia dos terminais de São João da Barra (RJ).<br><b>Modelo esquemático de visualização, não é carta náutica.</b><br>Medidas e coordenadas vêm de documentos publicados; a forma de prédios e equipamentos é ilustrativa.</p>
-<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 37 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
+<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 38 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
 <div id="leg" class="ap" hidden></div><div id="nav" class="ap" hidden><button id="ant">‹ Voltar</button><button id="sair">Sair</button><button id="prox">Avançar ›</button></div>
 <script>
 (()=>{const $=i=>document.getElementById(i);
@@ -624,7 +612,7 @@ addEventListener('keydown',e=>{if($('nav').hidden)return;if(e.key=='ArrowRight'|
 const bt=document.createElement('button');bt.textContent='Apresentação';bt.onclick=()=>$('ini').click();$('fontes').before(bt);
 })();
 </script>
-<style>#dica{position:fixed;left:0;right:0;bottom:calc(68px + env(safe-area-inset-bottom));z-index:19;text-align:center;color:#bfefff;font:13px system-ui;pointer-events:none}</style>
+
 <div id="dica" hidden>Arraste para girar · dois dedos para aproximar</div>
 <script>
 // versão por link: sem os itens que não funcionam numa página publicada; apresentação automática e aproximação suave
@@ -665,7 +653,7 @@ const b=document.createElement('button');b.textContent='Nomes';b.setAttribute('a
   for(let k=0;k<12;k++){const c=postos.find(p=>Math.abs(p.x-x)<(p.w+e.w)/2+3&&Math.abs(p.y-y)<e.h+3);if(!c)break;y=c.y-e.h-4}
   postos.push({x,y,w:e.w});e.el.style.left=x+'px';e.el.style.top=Math.max(110,Math.min(innerHeight-95,y))+'px'}}})();
 </script>
-<style>#final{inset:0;background:#000;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;overflow:auto}#final[hidden]{display:none}#final p{max-width:420px;text-align:left;line-height:1.45;margin:8px 0}</style>
+
 <div id="final" class="ap" hidden><h2>O que você viu</h2><p>Mapa real, o complexo, os terminais T1 e T2 em maquete e o modo holograma. Modelo esquemático, não oficial.</p>
 <p><b>De documentos publicados:</b> medidas de berços e navios-tipo, coordenadas de boias, faroletes e áreas de fundeio. A costa é o limite municipal, simplificado.</p>
 <p><b>Ilustrativo:</b> prédios, tanques, guindastes, veículos e barcos de apoio. Quebra-mar e píer no mapa são esquemáticos.</p>
@@ -680,20 +668,7 @@ $('prox').addEventListener('click',()=>{if($('nav').hidden)$('final').hidden=fal
 $('denovo').onclick=()=>{$('final').hidden=true;$('ini').click()};$('livre').onclick=()=>$('final').hidden=true;
 })();
 </script>
-<style>
-#ui{display:none!important}
-.v4{position:fixed;font:14px system-ui,sans-serif;color:#eaffff;box-sizing:border-box}
-#topo{top:0;left:0;right:0;padding:calc(8px + env(safe-area-inset-top)) 70px 14px 14px;background:linear-gradient(#04101cee,#04101c00);z-index:12;pointer-events:none}
-#topo b{display:block;font-size:17px}#topo span{font-size:12px;opacity:.85;display:block;overflow-wrap:anywhere}
-#barra{bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#04101ce6;z-index:12}
-.v4 button,#folha button{font:inherit;color:#eaffff;background:#0a2a38;border:1px solid #2a8fa8;border-radius:10px;padding:11px 4px}
-#folha{left:0;right:0;bottom:0;max-height:72%;overflow:auto;background:#061826;border-top:1px solid #2a8fa8;border-radius:16px 16px 0 0;z-index:14;padding:12px 14px calc(16px + env(safe-area-inset-bottom))}
-#folha h3{margin:14px 0 6px;font-size:13px;color:#7fdcf0}#folha button{display:block;width:100%;margin:5px 0;text-align:left;padding-left:12px}
-#mapa{inset:0;background:#072238;z-index:5;touch-action:none}#mapa svg{width:100%;height:100%}
-#bussola{top:calc(8px + env(safe-area-inset-top));right:10px;width:52px;height:52px;z-index:13;pointer-events:none}
-#escala{left:18px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:11;font-size:11px;font-weight:600;color:#eaffff;background:#04101cd9;border:1px solid #2a8fa8;border-bottom:3px solid #5fe0f0;border-radius:6px;padding:2px 6px 3px;text-align:center;pointer-events:none;box-sizing:border-box}
-.v4[hidden],#barra[hidden]{display:none}#dica{display:none}#leg{padding-right:70px}#nav{z-index:15}
-</style>
+
 <div id="credito" hidden style="position:fixed;right:6px;bottom:calc(86px + env(safe-area-inset-bottom));max-width:75%;text-align:right;z-index:11;font:10px system-ui;color:#fff;background:#0008;padding:2px 5px;border-radius:4px;pointer-events:none">Base 2025 · EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0, uso não comercial · ~10 m/pixel</div>
 <div id="mapa" class="v4" hidden></div><div id="topo" class="v4"><b></b><span></span></div>
 <svg id="bussola" class="v4" viewBox="-26 -26 52 52"><circle r="24" fill="#04101ccc" stroke="#2a8fa8"/><g><path d="M0-19L6 3H-6Z" fill="#ff5a4d"/><path d="M0 19L6 3H-6Z" fill="#cfe"/><text y="-7" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">N</text></g></svg>
@@ -847,8 +822,7 @@ for(const id of['ini','prox','ant','sair','exp','denovo','livre'])$(id)&&$(id).a
 addEventListener('resize',mostrar);abrir(T.findIndex(t=>t.n.startsWith('Mapa real – área')));
 })();
 </script>
-<style>body.limpo #topo,body.limpo #barra,body.limpo #bussola,body.limpo #leg,body.limpo #nav{visibility:hidden!important}
-#toque{position:fixed;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));text-align:center;font:12px system-ui;color:#567;pointer-events:none;display:none}body.limpo #toque{display:none}</style>
+
 <div id="toque">toque para mostrar os botões</div>
 <script>
 // na pirâmide a tela se limpa sozinha, para o reflexo não pegar botões nem textos
@@ -859,7 +833,7 @@ c.addEventListener('pointerdown',e=>ini=[e.clientX,e.clientY]);
 c.addEventListener('pointerup',e=>{if(plano||!ini||Math.hypot(e.clientX-ini[0],e.clientY-ini[1])>8)return;if(B.classList.contains('limpo'))agendar();else{clearTimeout(relogio);B.classList.add('limpo')}});
 })();
 </script>
-<style>body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}button,summary,select{touch-action:manipulation}</style>
+
 <script>
 // iPhone: não amplia a página com pinça e se recupera se o sistema descartar o 3D em segundo plano
 (()=>{for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
@@ -868,10 +842,8 @@ c.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!document.hidden
 })();
 </script>
 
-<style>span[style*=absolute]{font-size:14px!important;font-weight:600}</style>
-<style>#fundo{position:fixed;inset:0;z-index:13;background:#0006;touch-action:none}#fundo[hidden]{display:none}
-#folha #fechar{position:sticky;top:0;float:right;width:44px;height:44px;margin:0 0 4px 8px;padding:0;text-align:center;font-size:18px;z-index:1}
-#folha button.atual{border-color:#7ff3ff;background:#11566b;font-weight:600}</style>
+
+
 <div id="fundo" hidden></div>
 <script>
 // menus: fecham ao tocar fora, no ✕ ou com Esc; a cena aberta fica destacada na lista
@@ -889,18 +861,8 @@ F.addEventListener('touchstart',e=>y=F.scrollTop<=0?e.touches[0].clientY:null,{p
 F.addEventListener('touchend',e=>{if(y!==null&&e.changedTouches[0].clientY-y>90)F.hidden=true;y=null},{passive:true});
 })();
 </script>
-<style>
-/* celular deitado: barra baixa e centralizada, texto curto e menu em duas colunas */
-@media (orientation:landscape) and (max-height:500px){
-#barra{left:50%;right:auto;transform:translateX(-50%);width:min(520px,92%);background:none;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
-#barra button{padding:6px 2px;font-size:13px;background:#0a2a38e6}
-#topo{right:50%;padding-top:calc(6px + env(safe-area-inset-top));background:none;text-shadow:0 0 4px #000}#topo b{font-size:15px}#topo span{max-height:2.6em}
-#credito{bottom:calc(48px + env(safe-area-inset-bottom))!important;max-width:45%!important}
-#folha{max-height:92%;left:auto;width:min(440px,70%);border-radius:16px 0 0 0;border-left:1px solid #2a8fa8}
-span[style*=absolute]{font-size:11px!important}#nav button{padding:6px 12px}#leg{padding-bottom:4px;background:none;text-shadow:0 0 4px #000}#leg b{font-size:15px}}
-</style>
-<style>#capa{background:linear-gradient(#000c,#02121fd0 55%,#000e)!important}body:has(#capa:not([hidden])) span[style*=absolute]{display:none}#capa h1{letter-spacing:.5px;text-shadow:0 0 18px #2ad}#capa #ini{background:#0e6f8a;border-color:#7ff3ff;font-weight:600}
-#progresso{display:block;height:4px;margin:0 auto 8px;max-width:420px;background:#ffffff26;border-radius:2px;overflow:hidden}#progresso i{display:block;height:100%;background:#5fe0f0;transition:width .4s}</style>
+
+
 <script>
 (()=>{gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1); // contornos sem falhas sobre as faces
 const L=document.getElementById('leg'),p=document.createElement('span'),b=document.createElement('i');p.id='progresso';p.append(b);
@@ -920,7 +882,7 @@ new MutationObserver(()=>{const t=L.querySelector('b'),m=t&&t.textContent.match(
 (()=>{const m=document.getElementById('salvo');if(!m||!('serviceWorker' in navigator)||!window.caches)return;
 navigator.serviceWorker.ready.then(async()=>{if(await caches.match('index.html',{ignoreSearch:true}))m.textContent='✓ App salvo: abre sem internet (a foto de satélite pode precisar de conexão)'}).catch(()=>{})})();
 </script>
-<style>span[style*=absolute]{pointer-events:auto;cursor:pointer;padding:6px 8px;margin:-6px -8px}#folha .selo{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;color:#04101c}</style>
+
 <script>
 // toque num nome: ficha com o que é e de onde vem a informação
 (()=>{const P=['Publicado','#6ee7a0'],D=['Esquemático','#7fdcf0'],I=['Ilustrativo','#c9d4e3'];
@@ -953,10 +915,7 @@ rot.addEventListener('click',e=>{const t=e.target.textContent;if(!t||e.target===
  fo.innerHTML='';fo.append(h,b,p,c);fo.hidden=false});
 })();
 </script>
-<style>#zm{position:fixed;right:8px;top:52%;z-index:11;display:flex;flex-direction:column;gap:6px}#zm button,#hc button{width:44px;height:44px;font-size:20px;color:#eaffff;background:#0a2a38d9;border:1px solid #2a8fa8;border-radius:10px}
-#hc{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));z-index:22;display:flex;gap:8px;justify-content:center}#hc[hidden],#zm[hidden]{display:none}#hc button{width:auto;min-width:48px;padding:0 12px;font-size:15px}
-#av{pointer-events:none;position:fixed;left:12px;right:12px;top:42%;z-index:30;background:#061826f2;color:#eaffff;border:1px solid #7ff3ff;border-radius:12px;padding:14px;text-align:center;font:15px system-ui}#av[hidden]{display:none}
-#carga{position:fixed;left:50%;transform:translateX(-50%);top:calc(100px + env(safe-area-inset-top));z-index:11;background:#061826e6;color:#eaffff;border-radius:14px;padding:6px 14px;font:13px system-ui}#carga[hidden]{display:none}</style>
+
 <div id="zm" hidden><button aria-label="Aproximar">+</button><button aria-label="Afastar">−</button><button aria-label="Recentrar">⌂</button></div><div id="hc" hidden><button>−</button><button>+</button><button>▶ Retomar giro</button><button>Sair do holograma</button></div><div id="av" hidden></div><div id="dicag" hidden>Arraste: girar · pinça: zoom</div><div id="carga" hidden>⏳ Carregando satélite…</div>
 <script>
 (()=>{const $=i=>document.getElementById(i),c=document.querySelector('canvas');let ta=0,tam=.86,antes='',desde=0,dica=false;
@@ -976,10 +935,7 @@ setInterval(()=>{const t=T[atual],livre=$('capa').hidden&&$('nav').hidden&&$('fo
  const e=$('escala');e.hidden=!(plano&&EP&&$('capa').hidden&&$('folha').hidden&&$('final').hidden);if(!e.hidden){const porPx=c.width/(EP*c.clientWidth),v=[5,10,15,20,30,50,75,100,150,200,300,500,750,1000,1500,2000,3000,5000,7500,10000,15000,20000].find(v=>v/porPx>=55)||20000;e.style.width=Math.min(150,v/porPx)+'px';e.textContent='≈ '+(v<1000?v+' m':v/1000+' km')}},200);
 })();
 </script>
-<style>#dicag{position:fixed;left:10px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:11;font:12px system-ui;color:#eaffff;background:#061826cc;padding:5px 9px;border-radius:8px;pointer-events:none}#dicag[hidden]{display:none}
-#capa{background:linear-gradient(#04101cd9,#02121fb8 55%,#04101ce6),url('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/12/2302/1581.jpg') center/cover no-repeat,#04101c!important}#capa button{min-height:48px;margin:5px}#capa #ini{background:#0e6f8a;border-color:#7ff3ff}
-#folha{padding-bottom:48px!important;background:linear-gradient(#061826 92%,#2a8fa8)!important}#folha input{width:100%;box-sizing:border-box;font:16px system-ui;padding:11px;border-radius:10px;border:1px solid #2a8fa8;background:#04101c;color:#fff}
-span.alvo{border:2px solid #5fe0f0!important;background:#0e6f8a!important}#folha table{border-collapse:collapse;width:100%;font-size:13px}#folha td,#folha th{border:1px solid #2a8fa8;padding:5px;text-align:left}</style>
+
 <script src="dados.js"></script>
 <script>
 (()=>{const $=i=>document.getElementById(i),F=$('folha');
@@ -987,7 +943,7 @@ const E=(tag,txt,pai=F)=>{const e=document.createElement(tag);if(txt)e.textConte
 function metodologia(){F.innerHTML='';F.hidden=false;E('h2','Metodologia');E('p','Modelo esquemático de visualização, não é carta náutica.');
  E('h3','Fontes');TEXTOS.fontes.forEach(x=>E('p','• '+x));for(const[t,k]of[['Dado publicado','publicado'],['Esquemático','esquematico'],['Falta de dado oficial','falta']]){E('h3',t);E('p',TEXTOS[k])}
  E('h3','T1 e T2');const tb=E('table');TAB.forEach((l,i)=>{const tr=E('tr','',tb);l.forEach(c=>E(i?'td':'th',c,tr))});
- E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v37): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
+ E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v38): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
 const b=E('button','Metodologia',$('capa'));b.onclick=metodologia;F.style.zIndex=24;
 // busca e link direto
 const nomes=()=>T.flatMap(t=>(t.nomes||[]).filter(n=>!/^(N |\d$)/.test(n[0])).map(n=>[n[0],t.n]));
@@ -1012,8 +968,7 @@ setInterval(()=>{const t=T[atual],k=Object.keys(TEXTOS.perguntas).find(k=>t.n.st
 if(location.hash.length>1){const h=location.hash;history.replaceState(null,'',location.pathname);history.pushState(null,'',h);doHash()}
 })();
 </script>
-<style>#hc{display:none!important}#holo{position:fixed;inset:0;z-index:19;touch-action:none}#holo[hidden],#hb[hidden]{display:none}
-#hb{position:absolute;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#hb button{font:15px system-ui;min-height:44px;padding:0 14px;color:#eaffff;background:#0a2a38cc;border:1px solid #2a8fa8;border-radius:10px}#final{z-index:23!important;overflow:auto}#folha{z-index:24}</style>
+
 <div id="holo" hidden><div id="hdica" hidden>Toque na tela para pausar ou sair</div><div id="hb" hidden><button></button><button>Sair do holograma</button><button>‹ Voltar</button><button>Concluir ›</button></div></div>
 <script>
 // holograma: camada própria que recebe qualquer toque e mostra os controles por alguns segundos
@@ -1037,12 +992,7 @@ const cx=T.find(x=>x.n.startsWith('Complexo'));if(cx)cx.i+='. F11 é um fundeio 
 // números dos faroletes só aparecem ao aproximar, para não encobrir os nomes
 (()=>{const o=rotulos;rotulos=function(a,W,L){o(a,W,L);for(const e of rot.children)if(/^\d$/.test(e.textContent))e.style.display=zoom<1.6?'none':''}})();
 </script>
-<style>body.holo #topo,body.holo #barra,body.holo #leg,body.holo #nav,body.holo #bussola,body.holo #escala,body.holo #dicag,body.holo #zm{visibility:hidden!important}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #5fe0f0;outline-offset:2px}
-#hdica{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:21;font:12px system-ui;color:#cfe;background:#0009;padding:5px 10px;border-radius:12px;pointer-events:none}#hdica[hidden]{display:none}
-#holo #hb button:nth-child(n+3){display:none}#dicag{bottom:calc(140px + env(safe-area-inset-bottom))!important}#escala{bottom:calc(100px + env(safe-area-inset-bottom))!important}
-#barra{border-top:2px solid #2a8fa8;background:#04101cee!important}#barra button{background:#0a2a38!important;min-height:48px}span[style*=absolute]{border-color:#2a8fa8!important}#folha{border-top-color:#2a8fa8!important}#folha h3{color:#7fdcf0!important}
-#credito{max-width:66%!important;font-size:9px!important}#sug button{display:block;width:100%;margin:3px 0;text-align:left}</style>
+
 <script>
 (()=>{const $=i=>document.getElementById(i),F=$('folha'),curto=n=>n.split(' (')[0];
 const E=(tag,txt,pai=F)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;pai.append(e);return e};
@@ -1069,29 +1019,7 @@ setInterval(()=>{document.body.classList.toggle('holo',!plano&&$('capa').hidden&
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 
-<style>
-/* v28: hierarquia visual — cena protagonista, controles discretos, informacao sob demanda */
-#topo{padding:calc(8px + env(safe-area-inset-top)) 64px 18px 14px;background:linear-gradient(#04101cd9,#04101c00)}
-#topo b{font-size:16px;letter-spacing:.2px}
-#topo span{font-size:12px;line-height:1.35;opacity:.82;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:640px}
-#bussola{width:44px;height:44px;top:calc(8px + env(safe-area-inset-top));right:10px}
-#barra{gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#04101cd9;backdrop-filter:blur(6px)}
-#barra button{min-height:44px;padding:8px 4px;font-size:13px}
-#leg{left:10px;right:10px;top:calc(8px + env(safe-area-inset-top));padding:10px 14px;background:#04101cb8;border:1px solid #2a8fa855;border-radius:14px;backdrop-filter:blur(6px);text-align:left}
-#leg b{font-size:17px}
-#nav button{min-height:44px}
-#folha{max-height:78%;border-radius:18px 18px 0 0}
-#credito{max-width:58%!important}
-#escala{left:10px;bottom:calc(72px + env(safe-area-inset-bottom))!important}
-#dicag{left:10px;bottom:calc(106px + env(safe-area-inset-bottom))!important;font-size:11px;opacity:.92}
-#zm{right:10px;top:46%}
-#capa{padding:24px 18px}
-#capa h1{font-size:30px}
-#capa p{max-width:400px}
-#capa button{width:min(320px,86vw);min-height:50px}
-span[style*=absolute]{font-size:10.5px!important;padding:1px 5px!important;background:#04202cb3!important}
-@media (min-width:900px){#topo span{font-size:12.5px}#barra{left:50%;right:auto;transform:translateX(-50%);width:min(560px,94%);border-radius:14px 14px 0 0}#leg{left:50%;right:auto;transform:translateX(-50%);width:min(640px,94%)}}
-</style>
+
 <script>
 // v28: aproximacao suave e ancorada no ponto tocado/cursor, com limites por tipo de cena
 (()=>{const $=i=>document.getElementById(i),reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1125,16 +1053,7 @@ const dg=$('dicag');if(dg)dg.textContent='Arraste: girar · pinça ou rolagem: a
 })();
 </script>
 
-<style>
-/* v31: layout mais leve — subtitulo expansivel, aviso discreto, painel com veu leve, busca direta */
-#topo span{pointer-events:auto;cursor:pointer}
-#topo span.aberto{-webkit-line-clamp:unset;max-height:38vh;overflow:auto;background:#04101cd9;border-radius:10px;padding:6px 8px}
-#av{left:50%;right:auto;top:auto;bottom:calc(118px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(440px,88vw);padding:10px 14px;font-size:13.5px;border-radius:10px}
-#fundo{background:#02101c47}
-#folha{background:#061826f0}
-#barra{grid-template-columns:repeat(5,1fr)}
-@media (max-width:520px){#barra button{font-size:12px;padding:8px 2px}}
-</style>
+
 <script>
 // v31: subtitulo recolhivel/expansivel ao toque e busca acessivel direto da barra
 (()=>{const $=i=>document.getElementById(i),sp=$('topo').lastChild;
@@ -1173,12 +1092,7 @@ $('carga').setAttribute('role','status');
 for(const b of document.querySelectorAll('#barra button'))if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',b.textContent.trim())})();
 </script>
 
-<style>
-/* v35: painel de cenas translucido e menor, cena visivel atras */
-#folha{max-height:60%!important;background:#061826e8!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-@media (orientation:landscape) and (max-height:500px){#folha{max-height:92%!important;width:min(400px,55%)!important}}
-#barra{grid-template-columns:repeat(6,1fr)}
-</style>
+
 <script>
 // v35: botao Inicio discreto na barra, volta a capa sem sair do app
 (()=>{const $=i=>document.getElementById(i),b=document.createElement('button');

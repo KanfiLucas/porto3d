@@ -283,7 +283,7 @@ function canais(e,h){for(const B of[D.b1,D.b2]){const lim=B===D.b1?22:12;
  for(const[i,x,z]of B){box(x,0,z,h*.6,h,h*.6,i%2?[255,70,60]:[60,230,100]);const n=B.find(q=>q[0]===i+2);if(n&&i+2<=lim)traco([x,z],[n[1],n[2]],e,i%2?[170,60,55]:[50,160,80])}}}
 const refs=h=>{for(const[x,z]of[D.ref,D.pier])box(x,0,z,h,h*2,h,[255,190,60])};
 T.push({n:'Mapa real – área VTS',mapa:1,i:'Área de monitoramento; fundeios F1 a F10 contornados e F11 interno no canal do T2 (coordenadas do porto)',
- nomes:D.F.map((q,i)=>['F'+(i+1),...meio(q)]).concat([['F11',D.f11[0]-306,D.f11[1]+739],['Porto',...D.ref]]),
+ nomes:D.F.map((q,i)=>['F'+(i+1),...meio(q)]).concat([['F11',D.f11[0],D.f11[1]],['Porto',...D.ref]]),
  f(){anel(D.area,110,[80,230,240]);anel(D.adj,45,[60,130,170]);D.F.forEach(q=>anel(q,80,[240,200,70]));box(D.f11[0],0,D.f11[1],300,200,300,[240,200,70]);canais(80,300);refs(320)}});
 T.push({n:'Mapa real – canais T1 e T2',mapa:1,i:'Boias em coordenadas publicadas; linhas ligam as boias. T1 ao norte, T2 ao sul',
  nomes:[['Canal T1',D.b1[8][1],D.b1[8][2]+200],['Canal T2',D.b2[4][1],D.b2[4][2]-500],['Ponte-cais (ref. OSM)',...D.pier],['Ref. do porto',...D.ref]],
@@ -582,7 +582,7 @@ let ultimo=0;addEventListener('error',()=>{if(Date.now()-ultimo<5000)return;ulti
 #capa{inset:0;background:#000e;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px}#capa h1{font-size:28px;margin:0 0 8px}#capa p{max-width:420px;line-height:1.45}
 #leg{top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#000d,#0000);pointer-events:none}#leg b{font-size:19px;display:block;margin-bottom:4px}#nav{bottom:0;left:0;right:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.ap[hidden],#capa[hidden]{display:none}</style>
 <div id="capa" class="ap"><h1>Porto do Açu em 3D</h1><p>Holografia dos terminais de São João da Barra (RJ).<br><b>Modelo esquemático de visualização, não é carta náutica.</b><br>Medidas e coordenadas vêm de documentos publicados; a forma de prédios e equipamentos é ilustrativa.</p>
-<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 30 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
+<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 31 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
 <div id="leg" class="ap" hidden></div><div id="nav" class="ap" hidden><button id="ant">‹ Voltar</button><button id="sair">Sair</button><button id="prox">Avançar ›</button></div>
 <script>
 (()=>{const $=i=>document.getElementById(i);
@@ -741,14 +741,14 @@ function chao([nome,lo0,la0]){const P=GLc.getParameter(GLc.CURRENT_PROGRAM),B=GL
  let z=Math.max(8,Math.min(14,Math.round(Math.log2(156543*.928*sc))));while(z>8&&(txl(E,z)-txl(W,z)+1)*(tyl(S,z)-tyl(N,z)+1)>70)z--;
  GLc.useProgram(PG);for(const[n,v]of[['a',a],['s',sc],['d',d],['inv',inv],['meio',meio],['prof',prof]])GLc.uniform1f(GLc.getUniformLocation(PG,n),v);
  for(const[n,v]of[['incl',incl],['desl',desl],['tela',tela]])GLc.uniform2fv(GLc.getUniformLocation(PG,n),v);
- GLc.bindBuffer(GLc.ARRAY_BUFFER,BF);GLc.enableVertexAttribArray(6);GLc.enableVertexAttribArray(7);GLc.vertexAttribPointer(6,3,GLc.FLOAT,false,20,0);GLc.vertexAttribPointer(7,2,GLc.FLOAT,false,20,12);GLc.depthMask(false);
+ GLc.bindBuffer(GLc.ARRAY_BUFFER,BF);GLc.enableVertexAttribArray(6);GLc.enableVertexAttribArray(7);GLc.vertexAttribPointer(6,3,GLc.FLOAT,false,20,0);GLc.vertexAttribPointer(7,2,GLc.FLOAT,false,20,12);GLc.depthMask(false);GLc.disable(GLc.DEPTH_TEST);
  GLc.uniform1f(GLc.getUniformLocation(PG,'sombra'),0);let ok=0,tot=0;
  const pt=(lo,la,y=-25)=>[(lo-lo0)*k,y,(la-la0)*110570];
  for(const zz of[Math.max(8,z-2),z]){for(let x=Math.floor(txl(W,zz));x<=Math.floor(txl(E,zz));x++)for(let y=Math.floor(tyl(N,zz));y<=Math.floor(tyl(S,zz));y++){const t=textura(zz,x,y);if(zz===z){tot++;if(t.ok)ok++}if(!t.ok)continue;GLc.bindTexture(GLc.TEXTURE_2D,t.t);
    quad([pt(lox(x,zz),lay(y,zz)),pt(lox(x+1,zz),lay(y,zz)),pt(lox(x+1,zz),lay(y+1,zz)),pt(lox(x,zz),lay(y+1,zz))],[[0,0],[1,0],[1,1],[0,1]])}}
  if(SAT[nome]){GLc.enable(GLc.BLEND);GLc.blendFunc(GLc.SRC_ALPHA,GLc.ONE_MINUS_SRC_ALPHA);GLc.uniform1f(GLc.getUniformLocation(PG,'sombra'),1);
   for(const[x,w,r]of SOMBRAS)quad([[x-r,-24,w-r],[x+r,-24,w-r],[x+r,-24,w+r],[x-r,-24,w+r]],[[0,0],[1,0],[1,1],[0,1]]);GLc.disable(GLc.BLEND)}
- GLc.depthMask(true);GLc.disableVertexAttribArray(6);GLc.disableVertexAttribArray(7);GLc.useProgram(P);GLc.bindBuffer(GLc.ARRAY_BUFFER,B);
+ GLc.depthMask(true);GLc.enable(GLc.DEPTH_TEST);GLc.disableVertexAttribArray(6);GLc.disableVertexAttribArray(7);GLc.useProgram(P);GLc.bindBuffer(GLc.ARRAY_BUFFER,B);
  // troca o desenho pela foto só quando a maior parte dos blocos chegou
  if(!SAT[nome]&&tot&&ok>tot*.8){SAT[nome]=[];chaveAtual=null;mostrar()}
  const cr=document.getElementById('credito');cr.hidden=!SAT[nome];cr.textContent='Base '+ANO+' · '+CREDITO()}
@@ -795,7 +795,7 @@ function pintar(){const w=innerWidth*vb.u,h=innerHeight*vb.u,x=vb.cx-w/2,y=vb.cy
   if(postos.some(p=>Math.abs(p[0]-px)<(p[2]+lw)/2&&Math.abs(p[1]-py)<14))continue;postos.push([px,py,lw]);
   s+=`<text x="${n.x}" y="${n.y}" text-anchor="middle" font-size="${11.5*vb.u}" fill="#fff" stroke="#04101c" stroke-width="${3*vb.u}" paint-order="stroke">${t}</text>`}
  M2.innerHTML=`<svg viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="none">${s}</svg>`;M2.querySelectorAll('.pt').forEach(c=>c.setAttribute('r',Math.max(2.6,Math.min(6,60/vb.u))*vb.u));
- const passo=[200,500,1000,2000,5000,10000].find(v=>v/vb.u>55)||10000;$('escala').style.width=passo/vb.u+'px';$('escala').textContent=passo<1000?passo+' m':passo/1000+' km'}
+ const passo=[20,50,100,200,500,1000,2000,5000,10000,20000].find(v=>v/vb.u>=55)||20000;$('escala').style.width=Math.min(150,passo/vb.u)+'px';$('escala').textContent=passo<1000?passo+' m':passo/1000+' km'}
 const dedos=new Map();let dist=0;
 M2.onpointerdown=e=>{dedos.set(e.pointerId,[e.clientX,e.clientY]);M2.setPointerCapture(e.pointerId);dist=0};
 M2.onpointerup=M2.onpointercancel=e=>{dedos.delete(e.pointerId);dist=0};
@@ -961,7 +961,7 @@ setInterval(()=>{const t=T[atual],livre=$('capa').hidden&&$('nav').hidden&&$('fo
  if(plano&&antes==='h')document.body.classList.remove('limpo');antes=plano?'':'h';
  if(livre&&plano&&!dica){dica=true;(d=>{d.hidden=false;const s=()=>d.hidden=true;setTimeout(s,3500);addEventListener('pointerdown',s,{once:true})})($('dicag'))}
  const mapa=t.mapa&&plano&&$('capa').hidden,carregando=mapa&&navigator.onLine&&window.pend>0;if(!carregando)desde=Date.now();$('carga').hidden=!(carregando&&Date.now()-desde<15000);
- const e=$('escala');e.hidden=!(plano&&EP&&$('capa').hidden&&$('folha').hidden&&$('final').hidden);if(!e.hidden){const porPx=c.width/(EP*c.clientWidth),v=[100,200,500,1000,2000,5000,10000].find(v=>v/porPx>50)||20000;e.style.width=v/porPx+'px';e.textContent='≈ '+(v<1000?v+' m':v/1000+' km')}},200);
+ const e=$('escala');e.hidden=!(plano&&EP&&$('capa').hidden&&$('folha').hidden&&$('final').hidden);if(!e.hidden){const porPx=c.width/(EP*c.clientWidth),v=[5,10,20,50,100,200,500,1000,2000,5000,10000,20000].find(v=>v/porPx>=55)||20000;e.style.width=Math.min(150,v/porPx)+'px';e.textContent='≈ '+(v<1000?v+' m':v/1000+' km')}},200);
 })();
 </script>
 <style>#dicag{position:fixed;left:10px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:11;font:12px system-ui;color:#eaffff;background:#061826cc;padding:5px 9px;border-radius:8px;pointer-events:none}#dicag[hidden]{display:none}
@@ -973,14 +973,14 @@ span.alvo{border:2px solid #5fe0f0!important;background:#0e6f8a!important}#folha
 const TEXTOS={fontes:['Porto do Açu: Procedimento VTS PO.PA.COR.005, 2025 (boias, fundeios, área VTS)','Números da legenda e da linha do tempo: fontes e anos indicados na tela Linha do tempo (ANTAQ via companhia, NPCP-CPM 2023, Anglo American 2025, IBRAM 2025, entre outras), não conferidos pelo app','Porto do Açu: Parâmetros Operacionais, fev/2026 (berços e navios-tipo)','Ferroport: Informações Portuárias, jun/2025 (T-ORE e T1)','Limite municipal de base IBGE (municipal-brazilian-geodata), simplificado','Satélite: EOxCloudless 2025 (CC BY-NC-SA 4.0, uso não comercial), by EOX, dados Copernicus Sentinel, cerca de 10 m por pixel. Uso atual educacional e gratuito; uso comercial exigiria licença da EOX ou base própria do Copernicus'],
 publicado:'Medidas de berços e navios-tipo e coordenadas de boias, faroletes e fundeios.',esquematico:'Prédios, tanques, guindastes, barcos, alturas, ponte, quebra-mar e traçados tracejados.',falta:'Plantas das instalações, costa em detalhe e imagem atual de alta resolução.',
 comparativo:[['','T1','T2'],['Onde','Mar aberto','Canal para dentro do continente'],['Canal de acesso','cerca de 18,5 km × 280 m, 24,5 m','cerca de 4,6 km × 300 m, 14,5 m'],['Destaques','Minério (T-ORE) e petróleo (T-OIL)','Multicargas, gás e bases de apoio']],
-versoes:['30: aproximação só no modo plano (pinça/rolagem não alteram o zoom ao voltar do holograma) e pinça sem salto ao apoiar o segundo dedo','29: cabeçalhos de cena com fonte e data (Molhe Sul, GO Tratch, Aliseo, Intermoor e B-Port)','28: layout reorganizado (cena protagonista, informação secundária sob demanda, respiro e hierarquia no celular e no desktop) e aproximação refeita (pinça/rolagem/botões suaves e ancorados no ponto tocado, limites por tipo de cena, mover com dois dedos e recentrar suave)','27: paleta institucional azul-marinho/ciano (ícone mantido), base de satélite só 2025 (removida a foto de 2016 e a alternância, a pedido do Lucas), rótulo do F11 sobre o canal interno no VTS e na cena 2, cache de tiles renovado e fundo do mapa em zoom mais próximo','26: consistência de dados (FSRU × metaneiro, canal/bacia do T1 com divergência, ponte 3,1 km, NOV/TLA a conferir, fontes e datas na legenda e na metodologia)','25: desempenho (pré-carga de satélite menor e adiada, economia de dados) e acessibilidade (movimento reduzido, foco visível, descrição do modelo)','24: remoção de trecho de tiles externo sem uso, T-MULT com dois Panamax, números datados/conferir, capa com satélite 2025, F11 no VTS, escala e dica do holograma','23: satélite 2025 e 2016, dossiê, linha do tempo, funções dos fundeios','22: saída do holograma, ponte até a costa, escala nas maquetes','21: holograma limpo, busca, links, metodologia','20: sem chave de API, holograma só em maquetes','19: fichas em todas as cenas','18: toque num nome para saber mais','17: aviso de app salvo'],
+versoes:['31: F11 ancorado no marcador no VTS, chão de satélite sem retângulo de baixa resolução (profundidade), layout mais leve (subtítulo expansível, aviso discreto, painel com véu leve, busca na barra) e aproximação mais suave com limites por cena e escala constante','30: aproximação só no modo plano (pinça/rolagem não alteram o zoom ao voltar do holograma) e pinça sem salto ao apoiar o segundo dedo','29: cabeçalhos de cena com fonte e data (Molhe Sul, GO Tratch, Aliseo, Intermoor e B-Port)','28: layout reorganizado (cena protagonista, informação secundária sob demanda, respiro e hierarquia no celular e no desktop) e aproximação refeita (pinça/rolagem/botões suaves e ancorados no ponto tocado, limites por tipo de cena, mover com dois dedos e recentrar suave)','27: paleta institucional azul-marinho/ciano (ícone mantido), base de satélite só 2025 (removida a foto de 2016 e a alternância, a pedido do Lucas), rótulo do F11 sobre o canal interno no VTS e na cena 2, cache de tiles renovado e fundo do mapa em zoom mais próximo','26: consistência de dados (FSRU × metaneiro, canal/bacia do T1 com divergência, ponte 3,1 km, NOV/TLA a conferir, fontes e datas na legenda e na metodologia)','25: desempenho (pré-carga de satélite menor e adiada, economia de dados) e acessibilidade (movimento reduzido, foco visível, descrição do modelo)','24: remoção de trecho de tiles externo sem uso, T-MULT com dois Panamax, números datados/conferir, capa com satélite 2025, F11 no VTS, escala e dica do holograma','23: satélite 2025 e 2016, dossiê, linha do tempo, funções dos fundeios','22: saída do holograma, ponte até a costa, escala nas maquetes','21: holograma limpo, busca, links, metodologia','20: sem chave de API, holograma só em maquetes','19: fichas em todas as cenas','18: toque num nome para saber mais','17: aviso de app salvo'],
 perguntas:{'Mapa real – área':'Onde os navios fundeiam?','Mapa real – canais':'Qual canal cada terminal usa?','Mapa real – estruturas':'O que há no T1?','Complexo':'Onde ficam T1 e T2?','':'Onde atraca e o que cada estrutura faz?'}};
 (()=>{const $=i=>document.getElementById(i),F=$('folha');
 const E=(tag,txt,pai=F)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;pai.append(e);return e};
 function metodologia(){F.innerHTML='';F.hidden=false;E('h2','Metodologia');E('p','Modelo esquemático de visualização, não é carta náutica.');
  E('h3','Fontes');TEXTOS.fontes.forEach(x=>E('p','• '+x));for(const[t,k]of[['Dado publicado','publicado'],['Esquemático','esquematico'],['Falta de dado oficial','falta']]){E('h3',t);E('p',TEXTOS[k])}
  E('h3','T1 e T2');const tb=E('table');TEXTOS.comparativo.forEach((l,i)=>{const tr=E('tr','',tb);l.forEach(c=>E(i?'td':'th',c,tr))});
- E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v26): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
+ E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v31): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
 const b=E('button','Metodologia',$('capa'));b.onclick=metodologia;F.style.zIndex=24;
 // busca e link direto
 const nomes=()=>T.flatMap(t=>(t.nomes||[]).filter(n=>!/^(N |\d$)/.test(n[0])).map(n=>[n[0],t.n]));
@@ -1103,14 +1103,14 @@ span[style*=absolute]{font-size:10.5px!important;padding:1px 5px!important;backg
 // v28: aproximacao suave e ancorada no ponto tocado/cursor, com limites por tipo de cena
 (()=>{const $=i=>document.getElementById(i),reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let zAlvo=zoom,zAplicado=zoom,anc=[0,0],voltando=false,prevD=0,prevC=null;
-const lim=()=>T[atual].mapa?[.45,8]:[.45,5];
+const lim=()=>T[atual].n.includes('estruturas')?[.45,4.5]:T[atual].mapa?[.45,6]:[.45,3.2];
 const trava=()=>{const mx=cv.width*.95,my=cv.height*.95;px0=Math.max(-mx,Math.min(mx,px0));py0=Math.max(-my,Math.min(my,py0))};
 const aplicar=f=>{px0=anc[0]-f*(anc[0]-px0);py0=anc[1]-f*(anc[1]-py0);zoom*=f;zAplicado=zoom;trava()};
 const pedir=(f,cx=0,cy=0)=>{if(!plano)return;const[mi,ma]=lim();zAlvo=Math.max(mi,Math.min(ma,zAlvo*f));anc=[cx,cy];voltando=false;if(reduz&&zoom)aplicar(zAlvo/zoom)};
 const ponto=e=>{const k=cv.width/(cv.clientWidth||innerWidth);return[(e.clientX-innerWidth/2)*k,(e.clientY-innerHeight/2)*k,k]};
 (function passo(){requestAnimationFrame(passo);
  if(zoom!==zAplicado){zAlvo=zAplicado=zoom;voltando=false;return}
- if(Math.abs(Math.log(zAlvo/zoom))>.0015)aplicar(Math.exp(Math.log(zAlvo/zoom)*(reduz?1:.16)));else if(zAlvo!==zoom)aplicar(zAlvo/zoom);
+ if(Math.abs(Math.log(zAlvo/zoom))>.0015)aplicar(Math.exp(Math.log(zAlvo/zoom)*(reduz?1:.12)));else if(zAlvo!==zoom)aplicar(zAlvo/zoom);
  if(voltando){px0+=(0-px0)*(reduz?1:.16);py0+=(0-py0)*(reduz?1:.16);if(Math.abs(px0)<1&&Math.abs(py0)<1){px0=py0=0;voltando=false}}})();
 cv.onpointermove=e=>{const p=dedos.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];dedos.set(e.pointerId,[e.clientX,e.clientY]);moveu+=Math.abs(dx)+Math.abs(dy);
  if(dedos.size>1){const[a,b]=[...dedos.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2],k=cv.width/(cv.clientWidth||innerWidth);
@@ -1121,7 +1121,7 @@ cv.onpointermove=e=>{const p=dedos.get(e.pointerId);if(!p)return;const dx=e.clie
 const fim=e=>{dedos.delete(e.pointerId);if(dedos.size<2){prevD=0;prevC=null}dist=0};
 cv.onpointerup=e=>{const era=dedos.size;fim(e);if(era&&!dedos.size&&moveu<8)$('ui').classList.toggle('off')};
 cv.onpointercancel=fim;
-cv.onwheel=e=>{e.preventDefault();const[cx,cy]=ponto(e);pedir(Math.exp(-e.deltaY*.0016),cx,cy)};
+cv.onwheel=e=>{e.preventDefault();const[cx,cy]=ponto(e),dy=Math.max(-120,Math.min(120,e.deltaY*(e.deltaMode?33:1)));pedir(Math.exp(-dy*.0009),cx,cy)};
 cv.ondblclick=e=>{const[cx,cy]=ponto(e);pedir(e.shiftKey?.55:1.8,cx,cy)};
 const[mais,menos,casa]=$('zm').children;
 mais.onclick=()=>pedir(1.35);menos.onclick=()=>pedir(1/1.35);
@@ -1130,6 +1130,28 @@ addEventListener('keydown',e=>{if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.targe
 cv.addEventListener('pointerdown',()=>{if(dedos.size<2){prevD=0;prevC=null}});
 const dg=$('dicag');if(dg)dg.textContent='Arraste: girar · pinça ou rolagem: aproximar · dois dedos: mover';
 })();
+</script>
+
+<style>
+/* v31: layout mais leve — subtitulo expansivel, aviso discreto, painel com veu leve, busca direta */
+#topo span{pointer-events:auto;cursor:pointer}
+#topo span.aberto{-webkit-line-clamp:unset;max-height:38vh;overflow:auto;background:#04101cd9;border-radius:10px;padding:6px 8px}
+#av{left:50%;right:auto;top:auto;bottom:calc(118px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(440px,88vw);padding:10px 14px;font-size:13.5px;border-radius:10px}
+#fundo{background:#02101c47}
+#folha{background:#061826f0}
+#barra{grid-template-columns:repeat(5,1fr)}
+@media (max-width:520px){#barra button{font-size:12px;padding:8px 2px}}
+</style>
+<script>
+// v31: subtitulo recolhivel/expansivel ao toque e busca acessivel direto da barra
+(()=>{const $=i=>document.getElementById(i),sp=$('topo').lastChild;
+sp.title='Toque para expandir ou recolher';sp.setAttribute('role','button');sp.setAttribute('tabindex','0');sp.setAttribute('aria-expanded','false');
+const alterna=()=>{sp.classList.toggle('aberto');sp.setAttribute('aria-expanded',sp.classList.contains('aberto'))};
+sp.addEventListener('click',alterna);
+sp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();alterna()}});
+const bb=document.createElement('button');bb.id='bbusca';bb.textContent='⌕ Buscar';bb.setAttribute('aria-label','Buscar estrutura');
+bb.onclick=()=>{if($('folha').hidden)$('bc').click();setTimeout(()=>{const b=$('busca');if(b)b.focus()},80)};
+$('barra').append(bb)})();
 </script>
 </body>
 </html>

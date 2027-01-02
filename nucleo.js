@@ -439,9 +439,9 @@ if(length(norm.xyz)>.1){vec3 N=normalize(norm.xyz);
  col+=pow(abs(dot(N,H)),48.)*norm.w*vec3(.75,.9,1.);}
  col*=brilho;
  {float lum=dot(col,vec3(.299,.587,.114));col=mix(vec3(lum),col,brilho>1.01?1.16:1.05);}
- if(brilho>1.01){col=mix(col,col/(col+vec3(.38))*1.16,.7); // v79: ombro suave forte, branco ~0,93 sem estourar
+ if(brilho>1.01){col=mix(col,col/(col+vec3(.38))*1.16,.75); // v83: ombro mais forte, branco ~0,95 sem estourar e médios vivos
   col=mix(col,sqrt(max(col,vec3(0.))),.06); // sombras legiveis no reflexo
-  if(length(norm.xyz)>.1)col+=pow(1.-abs(normalize(norm.xyz).z),3.)*.18*vec3(.55,.85,1.);}
+  if(length(norm.xyz)>.1)col+=pow(1.-abs(normalize(norm.xyz).z),3.)*.14*vec3(.55,.85,1.);}
  col=mix(col,fundo,smoothstep(-.02,.12,prof2)*nevoa);
  gl_FragColor=vec4(col,1.);}`;
 const pr=gl.createProgram();[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]].forEach(([tp,src])=>{const h=gl.createShader(tp);gl.shaderSource(h,src);gl.compileShader(h);gl.attachShader(pr,h)});
@@ -516,7 +516,8 @@ function quadro(t){
  gl.uniform3f(u.e,1,ky,kz);gl.uniform2f(u.tela,W,H);gl.uniform1f(u.meio,L/2);gl.uniform1f(u.s,esc);
  gl.uniform1f(u.d,desl-vcq*esc);gl.uniform1f(u.inv,sinal);gl.uniform1f(u.prof,raio*8);
  gl.uniform2f(u.incl,.9004,.435);gl.uniform2f(u.desl,0,0);gl.uniform1f(u.persp,plano&&!T[atual].mapa?.22/raio:0);
- gl.uniform1f(u.brilho,plano?1:1.14); // v79: brilho do reflexo sem branco purogl.uniform1f(u.nevoa,plano&&!T[atual].mapa?.16:0);
+ gl.uniform1f(u.brilho,plano?1:1.14); // v79: brilho do reflexo sem branco puro
+gl.uniform1f(u.nevoa,plano&&!T[atual].mapa?.16:0); // v83: nevoa das maquetes volta a ser aplicada
  if(plano)gl.uniform3f(u.fundo,8/255,20/255,34/255);else gl.uniform3f(u.fundo,0,0,0);
  rotulos(ang,W,L);
  if(plano){gl.uniform2f(u.incl,Math.cos(incl),Math.sin(incl));gl.uniform1f(u.s,Math.min(W,L)/((T[atual].mapa?2.1:1.75)*raio)*zoom);gl.uniform1f(u.d,0);gl.uniform1f(u.inv,-1);

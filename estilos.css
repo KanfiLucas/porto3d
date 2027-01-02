@@ -212,3 +212,11 @@ body.descanso #credito{opacity:.55}
 span[style*=absolute]{pointer-events:none}
 body.descanso #topo span,body.descanso #zm{pointer-events:none}
 #carga{pointer-events:none}
+
+/* bloco 27 */
+/* v75: descanso ainda mais limpo — titulo da cena vira sombra e os rotulos
+   recuam um pouco; qualquer toque acorda tudo de volta (ajustes.js) */
+#topo b{transition:opacity .6s}
+body.descanso #topo b{opacity:.35}
+body.descanso span[style*=absolute]{opacity:.78}
+@media (prefers-reduced-motion:reduce){#topo b{transition:none}}

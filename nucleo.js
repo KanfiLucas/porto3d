@@ -471,7 +471,14 @@ const rot=document.createElement('div');rot.style.cssText='position:fixed;inset:
 const NOMES=[['T1 minério',1500,1400],['T1 petróleo',2050,900],['Ponte 3 km',0,1400],['T2 canal interno',-4100,-3400],['Acesso ao T2',1000,-1400]].map(([n,x,z])=>{const e=document.createElement('span');e.textContent=n;e.style.cssText='position:absolute;transform:translate(-50%,-130%);white-space:nowrap';rot.append(e);return[e,x,z]});
 let mostrarNomes=true,donoNomes=null,lista2=[];
 function rotulos(a,W,L){const t=T[atual],fonte=t.nomes||(t.n.startsWith('Porto')?NOMES:null);rot.hidden=!(plano&&mostrarNomes&&fonte&&fonte.length);if(rot.hidden)return;
- if(donoNomes!==fonte){donoNomes=fonte;rot.textContent='';lista2=fonte===NOMES?NOMES:fonte.map(([n,x,z])=>{const e=document.createElement('span');e.textContent=n;e.style.cssText='position:absolute;transform:translate(-50%,'+(n.startsWith('F11')?'-50%':'-160%')+');width:max-content;max-width:42vw;text-align:center;background:#04202ccc;border:1px solid #3bd;border-radius:6px;padding:2px 6px;color:#eaffff';return[e,x,z]});lista2.forEach(q=>rot.append(q[0]))}
+ if(donoNomes!==fonte){donoNomes=fonte;rot.textContent='';lista2=fonte===NOMES?NOMES:fonte.map(([n,x,z])=>{const e=document.createElement('span');e.textContent=n;
+   // F11 (v51): o centro do rótulo já cai sobre a água do canal (conferido no satélite
+   // 2025 na coordenada oficial), mas a caixa opaca cobria ~3 km na escala inicial do
+   // VTS e escondia o canal estreito, parecendo terra. Sem caixa: só o texto com sombra
+   // forte, centrado no marcador, área de toque preservada pelo padding transparente.
+   e.style.cssText=n.startsWith('F11')
+    ?'position:absolute;transform:translate(-50%,-50%);width:max-content;max-width:42vw;text-align:center;background:transparent;border:none;padding:8px 10px;color:#ffe9a8;font-weight:700;text-shadow:0 0 4px #000,0 0 4px #000,0 1px 2px #000'
+    :'position:absolute;transform:translate(-50%,-160%);width:max-content;max-width:42vw;text-align:center;background:#04202ccc;border:1px solid #3bd;border-radius:6px;padding:2px 6px;color:#eaffff';return[e,x,z]});lista2.forEach(q=>rot.append(q[0]))}
  const k=(cvW||cv.clientWidth)/cv.width,e=EP,co=Math.cos(a),si=Math.sin(a);
  for(const[el,x,z]of lista2){const ex=Math.round((W/2+px0+DX+(x*co-z*si)*e)*k*2)/2,ey=Math.round((L/2+py0-DY-(x*si+z*co)*Math.sin(incl)*e)*k*2)/2;
   if(el._ex!==ex){el._ex=ex;el.style.left=ex+'px'}if(el._ey!==ey){el._ey=ey;el.style.top=ey+'px'}}}

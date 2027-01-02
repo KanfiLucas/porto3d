@@ -180,3 +180,27 @@ body.descanso #barra:focus-within,body.descanso #zm:focus-within{opacity:1}
 body.descanso #zm{opacity:0}
 #topo{text-shadow:0 1px 3px #000,0 0 8px #04101c}
 #folha{background:#0618267a!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+
+/* bloco 25 */
+/* v65: layout ainda mais limpo — no descanso some quase tudo que fica sobre a cena
+   (subtitulo, bussola e recentrar somem; barra e escala ficam so como sombra;
+   o credito da base continua visivel, so mais discreto, por licenca) e os
+   elementos permanentes encolhem um pouco no celular */
+#topo span,#escala,#credito{transition:opacity .6s}
+body.descanso #topo span{opacity:0}
+body.descanso #bussola{opacity:0}
+body.descanso #barra{opacity:.12}
+body.descanso #escala{opacity:.3}
+body.descanso #credito{opacity:.55}
+@media (prefers-reduced-motion:reduce){#topo span,#escala,#credito{transition:none}}
+#bussola{width:34px;height:34px;opacity:.85}
+#zm button{width:38px;height:38px}
+#hsair{opacity:.55}
+#hb button{background:#0a2a3899}
+@media (max-width:640px){
+ #barra button{min-height:42px;font-size:11.5px;padding:7px 1px}
+ #topo b{font-size:14.5px}
+ #topo span{max-width:78vw}
+ #leg{padding:8px 12px}
+ #leg b{font-size:15.5px}
+}

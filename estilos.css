@@ -241,3 +241,7 @@ body.descanso #escala{opacity:.25}
    em vez de o toque atravessar para a cena sem acionar nada */
 body.descanso #zm{opacity:.18;pointer-events:auto}
 body.descanso #zm:focus-within{opacity:1}
+
+/* v97: descanso ainda mais discreto — titulo e rotulos recuam mais, cena protagonista */
+body.descanso #topo b{opacity:.28}
+body.descanso span[style*=absolute]{opacity:.72}

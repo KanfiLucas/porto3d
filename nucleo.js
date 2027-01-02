@@ -247,17 +247,17 @@ function barco(x,z,L,B){mover(()=>navio(0,0,L,B,'apoio'),([u,y,w])=>[x+w,y,z-u])
 function def(n,d,info,fn){T.push({n:n+' – '+d+' (T2)',kz:1.3,i:info,f(t){fn(t)}})}
 def('Molhe Sul','Atracação e apoio','Quebra-mar com atracação; navio-tipo até 230 × 34 m (NPCP-CPM, 2023)',t=>{
  for(let i=0;i<46;i++){const x=-170+i*7.5;for(let k=0;k<4;k++){const h=18-Math.abs(k-1.5)*6+((i*7+k*3)%5);box(x+((i+k)%3)*2,0,45+k*11,9,h,10,[[120,115,105],[145,140,128],[100,98,92]][(i+k)%3])}}
- chaoCais(-130,130,20,38);for(const x of[-150,150]){box(x,0,8,10,18,10,G);viga([x,16,8],[x-Math.sign(x)*22,16,24],.8,Bc)}navio(0,0,230,34,'apoio');amarras(0,0,230,34,22)});
+ chaoCais(-130,130,20,38);for(const x of[-150,150]){box(x,0,8,10,18,10,G);viga([x,16,8],[x-Math.sign(x)*22,16,24],.8,Bc)}navio(0,0,230,34,'apoio');amarras(0,0,230,34,22);berco(0,0,230,34,22)});
 def('GO Tratch','Soluções ambientais','Berço 1: até 91,1 × 25 m (Parâmetros Operacionais, fev/2026); tanques e galpão ilustrativos',t=>{
- navio(0,0,91,25,'apoio');amarras(0,0,91,25,17);chaoCais(-65,65,15,115);armazem(-30,88,52,30);for(let i=0;i<3;i++)for(let k=0;k<2;k++){cil(14+i*19,16,62+k*24,14,14,[220,225,230],18);cil(14+i*19,30,62+k*24,5,3,[60,150,200],12)}
+ navio(0,0,91,25,'apoio');amarras(0,0,91,25,17);berco(0,0,91,25,17);chaoCais(-65,65,15,115);armazem(-30,88,52,30);for(let i=0;i<3;i++)for(let k=0;k<2;k++){cil(14+i*19,16,62+k*24,14,14,[220,225,230],18);cil(14+i*19,30,62+k*24,5,3,[60,150,200],12)}
  box(33,19,47,48,2,2,O);box(-40,16,45,26,8,14,[60,140,90]);
  for(let i=0;i<14;i++){const a=i/13*Math.PI;box(Math.cos(a)*62,0,-4-Math.sin(a)*24,8,2.5,3,[250,120,30])}}); // barreira de contenção
 def('TLA','Terminal de líquidos','2 berços; tancagem em implantação (11 tanques, 38,6 mil m³ na 1ª fase, licenciado para 108 mil m³, Vast; expansível a 300 mil; em dez/2026 o terminal estava pronto e em comissionamento final, com testes e início do fornecimento de biocombustíveis a rebocadores (Datamar, dez/2026) e contratos âncora Vibra/efen de cerca de 30 mil m³ (BNamericas, dez/2026); confirmação de início da tancagem a conferir)',t=>{
- navio(0,0,185,33,'oleo');amarras(0,0,185,33,21);chaoCais(-125,125,19,190);
+ navio(0,0,185,33,'oleo');amarras(0,0,185,33,21);berco(0,0,185,33,21);chaoCais(-125,125,19,190);
  for(let i=0;i<4;i++)for(let k=0;k<2;k++){const x=-87+i*58,z=92+k*56;cil(x,16,z,44,22,[222,226,230],28);cil(x,38,z,30,3,Bc,28);if(plano){for(let j=0;j<12;j++){const g=j*.22-2.4;box(x+Math.cos(g)*23,16+j*1.8,z+Math.sin(g)*23,4,1,4,[90,100,115])}for(let j=0;j<18;j++){const g=j*Math.PI/9;box(x+Math.cos(g)*21.5,38,z+Math.sin(g)*21.5,.8,4,.8,Y)}}cil(x,24,z,44.6,1.5,[60,150,200],28);viga([x+22,16,z],[x+8,39,z-20],.5,Y)}
  for(const z of[62,182])box(0,16,z,236,3,2,[150,160,170]);for(const x of[-118,118])box(x,16,122,2,3,120,[150,160,170]);
  for(const k of[0,5,10])box(0,19+k/3,42+k,210,1.6,1.6,[O,[80,190,120],Bc][k/5]);for(const x of[-30,0,30])viga([x,19,42],[x,32,4],1,[90,220,255]);
- chaoCais(160,270,8,60);navio(215,-4,95,20,'apoio')});
+ chaoCais(160,270,8,60);navio(215,-4,95,20,'apoio');amarras(215,-4,95,20,10);berco(215,-4,95,20,10)});
 def('DOME','Soluções para energia','Cais, posição SPBD e posição MED 1 (atracação de popa)',t=>{
  chaoCais(-125,125,19,120);navio(0,0,207,33,'apoio');amarras(0,0,207,33,21);berco(0,0,207,33,21);barco(155,10,95,24);chaoCais(125,185,62,120);
  armazem(-70,92,80,38);armazem(25,95,60,32);for(let i=0;i<6;i++)for(let k=0;k<2;k++)cil(62+i*11,16,50+k*12,6,9+k*3,[O,[60,150,200]][k],10);

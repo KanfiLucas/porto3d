@@ -170,6 +170,12 @@ const T=[
  for(const x of[90,180]){if(plano){armazem(x,32,70,40);continue}box(x,16,32,70,20,40,[60,150,200]);box(x,36,32,74,5,24,[140,210,235])}}},
 {n:'GNA – Regaseificação de GNL (T2)',i:'FSRU atracada; metaneiro ao lado e usina são ilustrativos',f(){
  pier(0,20,360,26);if(plano)for(let x=-170;x<=170;x+=34)box(x,3,5,7,11,3,[25,28,32]);navio(0,-34,300,52,'gas');navio(-10,-118,285,45,'gas');amarras(0,-34,300,52,9);
+ if(plano){ // v88: berço da GNA em detalhe (ilustrativo, só no plano): defensas flutuantes e mangotes entre FSRU e metaneiro, passarela ao píer e cabeços
+  for(const x of[-120,-60,0,60,120]){cil(x,2,-78,9,7,[25,28,32],12);cil(x,9,-78,9.6,1.6,[245,200,40],12)}
+  for(const x of[-60,0,60]){let p=[x,26,-58];for(let i=1;i<=5;i++){const q=[x,26-Math.sin(i/5*Math.PI)*7,-58-i*7.6];viga(p,q,.9,[215,222,228]);p=q}box(x,24,-58,6,4,4,[230,140,60]);box(x,24,-96,6,4,4,[230,140,60])}
+  viga([-95,17,8],[-95,25,-10],.8,[200,205,212]);viga([-92,17,8],[-92,25,-10],.8,[200,205,212]);box(-93.5,16.5,10,7,1.5,5,[150,160,170]);
+  for(let x=-150;x<=150;x+=50)box(x,16,9,3.4,3.4,3.4,[240,200,40]);
+  for(let x=-160;x<=160;x+=64){box(x,16,31,1.6,22,1.6,[150,160,170]);box(x,38,29,6,2.5,4,[255,245,190])}}
  if(plano){for(const x of[-105,-35,35,105]){box(x,16,27,26,11,10,[150,165,178]);cil(x-6,27,27,7,8,[210,225,235],12);cil(x+7,27,27,5,6,[230,140,60],10)}box(0,29,13,320,2,3,[230,140,60])} // skids de regaseificação e linha de vapor (ilustrativos)
  [-60,0,60].forEach(x=>{box(x,16,20,7,30,7,[90,220,255]);box(x,44,8,7,5,32,[90,220,255])});
  if(plano){usina()}else{box(0,16,95,6,4,130,[255,220,90]);box(0,0,190,220,12,80,[105,120,130]);

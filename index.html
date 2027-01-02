@@ -67,7 +67,7 @@ let ultimo=0;addEventListener('error',()=>{if(Date.now()-ultimo<5000)return;ulti
 </script>
 
 <div id="capa" class="ap"><h1>Porto do Açu em 3D</h1><p>Holografia dos terminais de São João da Barra (RJ).<br><b>Modelo esquemático de visualização, não é carta náutica.</b><br>Medidas e coordenadas vêm de documentos publicados; a forma de prédios e equipamentos é ilustrativa.</p>
-<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 45 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
+<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 46 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
 <div id="leg" class="ap" hidden></div><div id="nav" class="ap" hidden><button id="ant">‹ Voltar</button><button id="sair">Sair</button><button id="prox">Avançar ›</button></div>
 <script>
 (()=>{const $=i=>document.getElementById(i);
@@ -129,11 +129,15 @@ const b=document.createElement('button');b.textContent='Nomes';b.setAttribute('a
 </script>
 <script>
 // afasta nomes que se cruzam e mantém todos dentro da tela
-(()=>{const original=rotulos;rotulos=function(a,W,L){original(a,W,L);if(rot.hidden)return;const postos=[];
+(()=>{const original=rotulos;let assinatura='';rotulos=function(a,W,L){original(a,W,L);if(rot.hidden){assinatura='';return}
+ // v46: se nenhum rótulo se moveu e a tela não mudou, o afastamento anterior continua válido
+ const sig=innerWidth+'x'+innerHeight+'|'+[...rot.children].map(el=>el.textContent+'@'+el.style.left+','+el.style.top).join('|');
+ if(sig===assinatura)return;assinatura=sig;const postos=[];
  const E=[...rot.children].map(el=>{if(el._t!==el.textContent){el._t=el.textContent;el._w=el.offsetWidth;el._h=el.offsetHeight}return{el,x:parseFloat(el.style.left),y:parseFloat(el.style.top),w:el._w,h:el._h}}).sort((p,q)=>q.y-p.y);
  for(const e of E){const x=Math.max(e.w/2+4,Math.min(innerWidth-e.w/2-4,e.x));let y=e.y;
   for(let k=0;k<12;k++){const c=postos.find(p=>Math.abs(p.x-x)<(p.w+e.w)/2+3&&Math.abs(p.y-y)<e.h+3);if(!c)break;y=c.y-e.h-4}
-  postos.push({x,y,w:e.w});e.el.style.left=x+'px';e.el.style.top=Math.max(110,Math.min(innerHeight-95,y))+'px'}}})();
+  postos.push({x,y,w:e.w});const fy=Math.max(110,Math.min(innerHeight-95,y));
+  if(e.el._dx!==x){e.el._dx=x;e.el.style.left=x+'px'}if(e.el._dy!==fy){e.el._dy=fy;e.el.style.top=fy+'px'}}}})();
 </script>
 
 <div id="final" class="ap" hidden><h2>O que você viu</h2><p>Mapa real, o complexo, os terminais T1 e T2 em maquete e o modo holograma. Modelo esquemático, não oficial.</p>
@@ -279,7 +283,7 @@ const E=(tag,txt,pai=F)=>{const e=document.createElement(tag);if(txt)e.textConte
 function metodologia(){F.innerHTML='';F.hidden=false;E('h2','Metodologia');E('p','Modelo esquemático de visualização, não é carta náutica.');
  E('h3','Fontes');TEXTOS.fontes.forEach(x=>E('p','• '+x));for(const[t,k]of[['Dado publicado','publicado'],['Esquemático','esquematico'],['Falta de dado oficial','falta']]){E('h3',t);E('p',TEXTOS[k])}
  E('h3','T1 e T2');const tb=E('table');TAB.forEach((l,i)=>{const tr=E('tr','',tb);l.forEach(c=>E(i?'td':'th',c,tr))});
- E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v45): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
+ E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v46): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
 const b=E('button','Metodologia',$('capa'));b.onclick=metodologia;F.style.zIndex=24;
 // busca e link direto
 const nomes=()=>T.flatMap(t=>(t.nomes||[]).filter(n=>!/^(N |\d$)/.test(n[0])).map(n=>[n[0],t.n]));

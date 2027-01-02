@@ -300,8 +300,10 @@ function carregar(i){chaveAtual=null;if(i!==atual){px0=py0=0;if(plano&&T[i].mapa
  [...$('bts').children].forEach((b,k)=>b.setAttribute('aria-pressed',k==i))}
 T.forEach((t,i)=>{const b=document.createElement('button');b.textContent=i?t.n.split(' – ')[0]:'T1';b.onclick=()=>{zoom=1;carregar(i)};$('bts').append(b)});
 function botao(){const i=T.length-1,b=document.createElement('button');b.textContent='Mapa';b.onclick=()=>carregar(i);$('bts').append(b)}
-function resize(){const d=Math.min(devicePixelRatio||1,window.tetoRes||2.5),w=Math.round((cv.clientWidth||innerWidth)*d),h=Math.round((cv.clientHeight||innerHeight)*d);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}}
-addEventListener('resize',resize);resize();
+let cvW=0,cvH=0; // medidas CSS do canvas em cache (v46): ler clientWidth/Height a cada quadro forçava layout
+function medirCanvas(){cvW=cv.clientWidth||innerWidth;cvH=cv.clientHeight||innerHeight}
+function resize(){if(!cvW)medirCanvas();const d=Math.min(devicePixelRatio||1,window.tetoRes||2.5),w=Math.round(cvW*d),h=Math.round(cvH*d);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}}
+addEventListener('resize',()=>{medirCanvas();resize()});medirCanvas();resize();
 let realce=true,mar=true,contorno=true;
 // rebocador em movimento (ilustrativo); fica fora do cálculo de enquadramento
 function rebocador(t){const i=M.length,x=Math.sin(t*.25)*130,d=Math.cos(t*.25)>0?1:-1,z=-135;
@@ -359,6 +361,7 @@ function enquadrar(S,ky,kz,sinal){const P=[],angs=mesmo?[-.25,0,.25].map(d=>yaw+
   for(let i=0;i<P.length;i+=2){const q=Math.abs(P[i])-(P[i+1]-vc);if(q>0)esc=Math.min(esc,c*.95/q)}
   if(esc>melhor.s)melhor={s:esc,c,vc}}
  return melhor}
+let painelChave='',ladoCache=0,painelCache=0,enqChave='',enqCache=null,limChave='',limCache=null;
 function loop(t){
  resize();
  const dt=Math.min(t-t0,50);t0=t;
@@ -367,22 +370,30 @@ function loop(t){
  if(tour&&t-tour>12000){tour=t;let p=(atual+1)%T.length;while(!plano&&T[p].mapa)p=(p+1)%T.length;carregar(p)}
  const chave=[atual,plano,contorno,mar,realce,Math.round(Math.log2(zoom)*3),T[atual].mapa?!!EP:0,T[atual].est||T[atual].mapa?0:Math.floor(t/66)].join(),nova=chave!==chaveAtual;
  if(nova){M=[];T[atual].f(t/1000);if(!T[atual].mapa){if(mar)ondas(t/1000);rebocador(t/1000)}else if(plano&&mar&&T[atual].n.startsWith('Porto'))ondas(t/1000);modelo=M;}
- // com o painel aberto, desenha só na área livre
- const ui=$('ui'),lado=!ui.classList.contains('off')&&ui.offsetWidth<innerWidth*.6?ui.offsetWidth*(cv.width/innerWidth):0;
- const W=cv.width-lado,H=cv.height,painel=lado?0:$('ui').classList.contains('off')?0:$('ui').offsetHeight*(H/innerHeight||1);
+ // com o painel aberto, desenha só na área livre (medidas em cache, v46)
+ const ui=$('ui'),pk=ui.className+'|'+innerWidth+'x'+innerHeight+'|'+cv.width+'x'+cv.height;
+ if(pk!==painelChave){painelChave=pk;ladoCache=!ui.classList.contains('off')&&ui.offsetWidth<innerWidth*.6?ui.offsetWidth*(cv.width/innerWidth):0;
+  painelCache=ladoCache||ui.classList.contains('off')?0:ui.offsetHeight*(cv.height/innerHeight||1)}
+ const lado=ladoCache,W=cv.width-lado,H=cv.height,painel=painelCache;
  const L=H-(painel||0),S=Math.min(W,L),c=S*(.15+$('afa').value/100),larg=c/1.45*$('tam').value/100;
  gl.viewport(0,0,W,H);gl.clearColor(...(plano?[8/255,20/255,34/255,1]:[0,0,0,1]));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  if(nova){tamanhos=malha();chaveAtual=chave}const[n,nl]=tamanhos;gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);
  const ky=plano?1.25:realce?Math.min(3.2,Math.max(1.8,raio/130)):1,kz=realce&&!plano&&T[atual].kz?T[atual].kz:realce&&!plano&&!T[atual].mapa?Math.min(3.5,Math.max(1,raio/200)):1,sinal=inv?-1:1;
- const q=enquadrar(S,ky,kz,sinal),esc=q.s*$('tam').value/100,desl=q.c+($('afa').value-17)*S/100;
+ // no modo plano escala/deslocamento são recalculados abaixo: não enquadrar à toa (v46)
+ let esc=0,desl=0,vcq=0;
+ if(!plano){const ek=[chaveAtual,S,ky.toFixed(3),kz.toFixed(3),sinal,mesmo,girar?Math.round(yaw*50):0].join('|');
+  if(ek!==enqChave){enqChave=ek;enqCache=enquadrar(S,ky,kz,sinal)}
+  esc=enqCache.s*$('tam').value/100;desl=enqCache.c+($('afa').value-17)*S/100;vcq=enqCache.vc}
  gl.uniform3f(u.e,1,ky,kz);gl.uniform2f(u.tela,W,H);gl.uniform1f(u.meio,L/2);gl.uniform1f(u.s,esc);
- gl.uniform1f(u.d,desl-q.vc*esc);gl.uniform1f(u.inv,sinal);gl.uniform1f(u.prof,raio*8);
+ gl.uniform1f(u.d,desl-vcq*esc);gl.uniform1f(u.inv,sinal);gl.uniform1f(u.prof,raio*8);
  gl.uniform2f(u.incl,.9004,.435);gl.uniform2f(u.desl,0,0);gl.uniform1f(u.persp,plano&&!T[atual].mapa?.22/raio:0);
  rotulos(ang,W,L);
  if(plano){gl.uniform2f(u.incl,Math.cos(incl),Math.sin(incl));gl.uniform1f(u.s,Math.min(W,L)/((T[atual].mapa?2.1:1.75)*raio)*zoom);gl.uniform1f(u.d,0);gl.uniform1f(u.inv,-1);
-  let dx=0,dy=0;{const co=Math.cos(ang),si=Math.sin(ang),se=Math.sin(incl),ce=Math.cos(incl);let a=1e9,b=-1e9,c=1e9,d=-1e9;
-   const so=perto&&(M.find(q=>q.nav)||{}).nav;for(const q of(T[atual].canto?M.slice(-10):M))if(q.agua!==1&&(!so||q.nav===so))for(const[x,y,z]of q.p){const X=x*co-z*si,Y=(x*si+z*co)*se+y*ce*1.25;a=Math.min(a,X);b=Math.max(b,X);c=Math.min(c,Y);d=Math.max(d,Y)}
-   if(b>a){const e=(T[atual].n.includes('área VTS')?.54:so?.62:.92)*Math.min(W/(b-a),L*.66/(d-c))*zoom;gl.uniform1f(u.s,e);dx=-(a+b)/2*e;dy=-(c+d)/2*e;EP=e;DX=dx;DY=dy}}
+  let dx=0,dy=0;{const lk=[chaveAtual,Math.round(ang*1000),Math.round(incl*1000),perto].join('|');
+   if(lk!==limChave){limChave=lk;const co=Math.cos(ang),si=Math.sin(ang),se=Math.sin(incl),ce=Math.cos(incl);let a=1e9,b=-1e9,c=1e9,d=-1e9;
+    const so=perto&&(M.find(q=>q.nav)||{}).nav;for(const q of(T[atual].canto?M.slice(-10):M))if(q.agua!==1&&(!so||q.nav===so))for(const[x,y,z]of q.p){const X=x*co-z*si,Y=(x*si+z*co)*se+y*ce*1.25;a=Math.min(a,X);b=Math.max(b,X);c=Math.min(c,Y);d=Math.max(d,Y)}
+    limCache=b>a?[a,b,c,d,so]:null}
+   if(limCache){const[a,b,c,d,so]=limCache,e=(T[atual].n.includes('área VTS')?.54:so?.62:.92)*Math.min(W/(b-a),L*.66/(d-c))*zoom;gl.uniform1f(u.s,e);dx=-(a+b)/2*e;dy=-(c+d)/2*e;EP=e;DX=dx;DY=dy}}
   gl.uniform2f(u.desl,2*(dx+px0)/W,2*(dy-py0)/H)}
  for(let k=0;k<(plano?1:4);k++){gl.uniform1f(u.a,mesmo?ang:ang-k*Math.PI/2);gl.uniform1f(u.th,-k*Math.PI/2);gl.drawArrays(gl.TRIANGLES,0,n);if(nl)gl.drawArrays(gl.LINES,n,nl)}
  // guia de centralização: pontos no centro e cantos do quadrado central
@@ -405,9 +416,9 @@ $('full').onclick=()=>{const e=document.documentElement,sair=document.exitFullsc
  $('ui').classList.add('off');const pedir=e.requestFullscreen||e.webkitRequestFullscreen;
  try{if(!pedir)aviso();else{const r=pedir.call(e);r&&r.catch&&r.catch(aviso)}}catch(x){aviso()}
  navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})};
-['fullscreenchange','webkitfullscreenchange','orientationchange'].forEach(n=>document.addEventListener(n,()=>setTimeout(resize,300)));
+['fullscreenchange','webkitfullscreenchange','orientationchange'].forEach(n=>document.addEventListener(n,()=>setTimeout(()=>{medirCanvas();resize()},300)));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('ui').classList.contains('off'))navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})});
-window.visualViewport&&visualViewport.addEventListener('resize',resize);
+window.visualViewport&&visualViewport.addEventListener('resize',()=>{medirCanvas();resize()});
 const dedos=new Map();let moveu=0,dist=0;
 cv.onpointerdown=e=>{if(!dedos.size)moveu=0;dedos.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);dist=0};
 cv.onpointermove=e=>{const p=dedos.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];dedos.set(e.pointerId,[e.clientX,e.clientY]);moveu+=Math.abs(dx)+Math.abs(dy);
@@ -450,8 +461,9 @@ const NOMES=[['T1 minério',1500,1400],['T1 petróleo',2050,900],['Ponte 3 km',0
 let mostrarNomes=true,donoNomes=null,lista2=[];
 function rotulos(a,W,L){const t=T[atual],fonte=t.nomes||(t.n.startsWith('Porto')?NOMES:null);rot.hidden=!(plano&&mostrarNomes&&fonte&&fonte.length);if(rot.hidden)return;
  if(donoNomes!==fonte){donoNomes=fonte;rot.textContent='';lista2=fonte===NOMES?NOMES:fonte.map(([n,x,z])=>{const e=document.createElement('span');e.textContent=n;e.style.cssText='position:absolute;transform:translate(-50%,'+(n.startsWith('F11')?'-50%':'-160%')+');width:max-content;max-width:42vw;text-align:center;background:#04202ccc;border:1px solid #3bd;border-radius:6px;padding:2px 6px;color:#eaffff';return[e,x,z]});lista2.forEach(q=>rot.append(q[0]))}
- const k=cv.clientWidth/cv.width,e=EP,co=Math.cos(a),si=Math.sin(a);
- for(const[el,x,z]of lista2){el.style.left=(W/2+px0+DX+(x*co-z*si)*e)*k+'px';el.style.top=(L/2+py0-DY-(x*si+z*co)*Math.sin(incl)*e)*k+'px'}}
+ const k=(cvW||cv.clientWidth)/cv.width,e=EP,co=Math.cos(a),si=Math.sin(a);
+ for(const[el,x,z]of lista2){const ex=Math.round((W/2+px0+DX+(x*co-z*si)*e)*k*2)/2,ey=Math.round((L/2+py0-DY-(x*si+z*co)*Math.sin(incl)*e)*k*2)/2;
+  if(el._ex!==ex){el._ex=ex;el.style.left=ex+'px'}if(el._ey!==ey){el._ey=ey;el.style.top=ey+'px'}}}
 try{const m=localStorage.getItem('holo-mapa');if(m)importar(m)}catch(e){}
 lista();const VISTAS=[['Vista: perspectiva',.6],['Vista: de cima',1.5],['Vista: do mar',.18]];let vi=0;
 const bv=document.createElement('button');bv.textContent=VISTAS[0][0];bv.onclick=()=>{vi=(vi+1)%3;bv.textContent=VISTAS[vi][0];incl=VISTAS[vi][1]};

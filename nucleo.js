@@ -22,8 +22,9 @@ function cil(x,y,z,d,h,c,n=16){const R=d/2,P=[...Array(n)].map((_,i)=>[x+R*Math.
  P.forEach((p,i)=>{const q=P[(i+1)%n];face([[p[0],y,p[1]],[q[0],y,q[1]],[q[0],y+h,q[1]],[p[0],y+h,p[1]]],c);M[M.length-1].brilho=.14});face(P.map(p=>[p[0],y+h,p[1]]),c.map(v=>Math.min(255,v*1.15|0)));M[M.length-1].brilho=.2}
 function navio(x,z,L,B,tipo){if(!L)return;const n0=M.length;
  // v64: sombra de contato sobre a água (assenta o navio; fora do enquadramento e do contorno)
- const P=[];for(let i=0;i<24;i++){const g=i*Math.PI/12;P.push([x+Math.cos(g)*L*.54,.35,z+Math.sin(g)*B*.72])}
- face(P,plano?[6,34,52]:[4,26,44]);M[M.length-1].agua=2;
+ for(const[sx,sz,c,y]of[[.60,.86,plano?[10,44,66]:[7,34,54],.2],[.57,.79,plano?[8,39,59]:[5,30,49],.27],[.54,.72,plano?[6,34,52]:[4,26,44],.35]]){
+  const P=[];for(let i=0;i<24;i++){const g=i*Math.PI/12;P.push([x+Math.cos(g)*L*sx,y,z+Math.sin(g)*B*sz])}
+  face(P,c);M[M.length-1].agua=2}
  casco(x,z,L,B,tipo);
  // v73: luzes de navegação (proa branca, bombordo vermelha, boreste verde) — leitura
  // imediata de orientação do navio na maquete e no reflexo da pirâmide
@@ -83,7 +84,10 @@ function quebramar(z,l){if(plano){const n=Math.round(l/8);for(let i=0;i<=n;i++)f
  for(let i=0;i<14;i++)box(-l/2+i*l/13,0,z+(i%2)*5,l/15,12,34,[120,125,135])}
 // v69: sombra de contato de pier/caixoes sobre a agua (assenta a estrutura;
 // agua=2 fica fora do enquadramento e do contorno)
-function sombraAgua(x,z,l,w){face([[x-l/2,.3,z-w/2],[x+l/2,.3,z-w/2],[x+l/2,.3,z+w/2],[x-l/2,.3,z+w/2]],plano?[6,34,52]:[4,26,44]);M[M.length-1].agua=2}
+// v91: sombra de contato com borda em degraus (halo maior e mais claro sob o
+// nucleo escuro) — de perto nao le mais como retangulo de borda dura
+function sombraAgua(x,z,l,w){const halo=(dl,dw,c,y)=>{face([[x-(l+dl)/2,y,z-(w+dw)/2],[x+(l+dl)/2,y,z-(w+dw)/2],[x+(l+dl)/2,y,z+(w+dw)/2],[x-(l+dl)/2,y,z+(w+dw)/2]],c);M[M.length-1].agua=2};
+ halo(46,34,plano?[10,44,66]:[7,34,54],.18);halo(22,16,plano?[8,39,59]:[5,30,49],.24);halo(0,0,plano?[6,34,52]:[4,26,44],.3)}
 function pier(x,z,l,w){sombraAgua(x,z,l+24,w+30);box(x,11,z,l,5,w,[170,185,195]);for(let i=0;i<=10;i++)box(x-l/2+i*l/10,0,z,7,11,w*.8,[90,110,125])}
 // guindaste móvel portuário: chassi, sapatas, torre, cabine e lança que gira
 function movel(x,z,g){const Y=[255,195,40],K=[40,45,55],px=x+Math.sin(g)*55,pz=z-Math.cos(g)*55;
@@ -386,17 +390,20 @@ function ondas(t){
    dist=Math.hypot(x,z),f=Math.max(0,Math.min(1,(1-dist/R)*1.8)),c=Math.pow(Math.max(0,h-.7),2)*14+(mapa?0:Math.pow(Math.max(0,Math.sin(x*.11+z*.17+t*2.2)),24)*16),
    prof=Math.max(0,1-dist/R*1.6),pt=marP[idx],col=marC[idx];
    pt[0]=x;pt[1]=y0+(mapa?0:h*.7);pt[2]=z;
-   col[0]=Math.max(0,8+(10+h*2+c*.7+prof*6-8)*f|0);
-   col[1]=Math.max(0,20+(62+h*8+c*1.8+prof*34-20)*f|0);
-   col[2]=Math.max(0,34+(100+h*11+c*1.9+prof*30-34)*f|0)}
+   // v91: ruido estavel por vertice quebra a regularidade da grade na agua vazia
+   const nz=(Math.abs(Math.sin(i*269.5+j*183.3)*28001.8384)%1-.5)*(mapa?2:5);
+   col[0]=Math.max(0,8+(10+h*2+c*.7+prof*6-8)*f+nz*.4|0);
+   col[1]=Math.max(0,20+(62+h*8+c*1.8+prof*34-20)*f+nz|0);
+   col[2]=Math.max(0,34+(100+h*11+c*1.9+prof*30-34)*f+nz*1.2|0)}
   let nf=0;
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){const mx=-R+i*p+p/2,mz=-R+j*p+p/2;
    if(Math.hypot(mx,mz)>R||(mapa&&mx<-1500))continue;
    const a=i*W+j;let fc=marF[nf];
    if(!fc)fc=marF[nf]={p:[null,null,null,null],cs:[null,null,null,null],c:null,agua:1};
    if(!fc.cs)fc.cs=[null,null,null,null];
-   // v72: diagonal alternada por celula — a diagonal fixa desenhava losangos na agua
-   const alt=(i+j)%2;fc.p[0]=marP[a];fc.p[1]=marP[alt?a+1:a+W];fc.p[2]=marP[a+W+1];fc.p[3]=marP[alt?a+W:a+1];
+   // v72: diagonal alternada por celula; v91: escolha pseudoaleatoria estavel
+   // por celula (hash) em vez da paridade — a paridade ainda desenhava losangos
+   const alt=(Math.abs(Math.sin(i*127.1+j*311.7)*43758.5453)%1)<.5?1:0;fc.p[0]=marP[a];fc.p[1]=marP[alt?a+1:a+W];fc.p[2]=marP[a+W+1];fc.p[3]=marP[alt?a+W:a+1];
    fc.cs[0]=marC[a];fc.cs[1]=marC[alt?a+1:a+W];fc.cs[2]=marC[a+W+1];fc.cs[3]=marC[alt?a+W:a+1];
    fc.c=marC[a];fc.spec=.55;fc.agua=1;M.push(fc);nf++}
   return}

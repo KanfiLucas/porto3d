@@ -269,7 +269,7 @@ def('Aliseo','Soluções em logística','Berços de apoio (158 × 32 m) e de bal
  for(let i=0;i<4;i++)for(let k=0;k<5;k++)cil(30+i*24,16+0,60+k*9,6,4,Bc,8);armazem(80,118,110,30);movel(5,40,Math.sin(t*.25)*.8)});
 def('B-Port','Base de apoio offshore','9 dársenas cobertas registradas nas condições gerais do terminal (Brasil Port, 2022; a ECO cita 9 de 25,2 m na conclusão final) e slips 1–9 com calados de 6,3 a 7,6 m nos Parâmetros Operacionais do Porto do Açu (nov/2025), cais reto de 567 m e dique flutuante de 13.700 t (ECO/Chouest); estágio físico atual a conferir',t=>{
  chaoCais(-205,205,128,215);for(let i=0;i<9;i++){const x=-180+i*45;darsena(x,70);box(x,0,68,18,9,78,[150,60,50])}
- navio(-95,-55,183,31,'apoio');amarras(-95,-55,183,31,-24);chaoCais(-205,15,-37,-22);
+ navio(-95,-55,183,31,'apoio');amarras(-95,-55,183,31,-24);berco(-95,-55,183,31,-24,-1);chaoCais(-205,15,-37,-22);
  box(140,0,-60,140,5,54,[190,60,50]);for(const k of[-1,1]){box(140,5,-60+k*25,140,24,6,[215,80,60]);box(100,29,-60+k*25,14,8,6,Bc)}navio(140,-60,120,26,'apoio');
  if(plano){for(const k of[-1,1])box(140,29,-60+k*25,7,27,7,Y);box(140,56,-60,9,6,64,Y);box(140,50,-60,12,6,12,K);viga([140,50,-60],[140,26,-60],.4,K);box(140,23,-60,16,3,10,[230,80,50])} // pórtico do dique (ilustrativo)
  for(let i=0;i<4;i++)armazem(-150+i*100,180,66,34)});
@@ -472,7 +472,7 @@ if(length(norm.xyz)>.1){vec3 N=normalize(norm.xyz);
  col*=brilho;
  {float lum=dot(col,vec3(.299,.587,.114));col=mix(vec3(lum),col,brilho>1.01?1.16:1.05);}
  if(brilho>1.01){col=mix(col,col/(col+vec3(.38))*1.16,.75); // v83: ombro mais forte, branco ~0,95 sem estourar e médios vivos
-  col=mix(col,sqrt(max(col,vec3(0.))),.06); // sombras legiveis no reflexo
+  col=mix(col,sqrt(max(col,vec3(0.))),.09); // v95: sombras mais legiveis no reflexo, branco segue ~0,95
   if(length(norm.xyz)>.1)col+=pow(1.-abs(normalize(norm.xyz).z),3.)*.14*vec3(.55,.85,1.);}
  col=mix(col,fundo,smoothstep(-.02,.12,prof2)*nevoa);
  gl_FragColor=vec4(col,1.);}`;

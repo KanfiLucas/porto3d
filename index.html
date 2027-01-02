@@ -585,7 +585,7 @@ let ultimo=0;addEventListener('error',()=>{if(Date.now()-ultimo<5000)return;ulti
 </script>
 
 <div id="capa" class="ap"><h1>Porto do Açu em 3D</h1><p>Holografia dos terminais de São João da Barra (RJ).<br><b>Modelo esquemático de visualização, não é carta náutica.</b><br>Medidas e coordenadas vêm de documentos publicados; a forma de prédios e equipamentos é ilustrativa.</p>
-<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 39 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
+<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 40 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
 <div id="leg" class="ap" hidden></div><div id="nav" class="ap" hidden><button id="ant">‹ Voltar</button><button id="sair">Sair</button><button id="prox">Avançar ›</button></div>
 <script>
 (()=>{const $=i=>document.getElementById(i);
@@ -932,7 +932,7 @@ setInterval(()=>{const t=T[atual],livre=$('capa').hidden&&$('nav').hidden&&$('fo
  if(plano&&antes==='h')document.body.classList.remove('limpo');antes=plano?'':'h';
  if(livre&&plano&&!dica){dica=true;(d=>{d.hidden=false;const s=()=>d.hidden=true;setTimeout(s,3500);addEventListener('pointerdown',s,{once:true})})($('dicag'))}
  const mapa=t.mapa&&plano&&$('capa').hidden,carregando=mapa&&navigator.onLine&&window.pend>0;if(!carregando)desde=Date.now();$('carga').hidden=!(carregando&&Date.now()-desde<15000);
- const e=$('escala');e.hidden=!(plano&&EP&&$('capa').hidden&&$('folha').hidden&&$('final').hidden);if(!e.hidden){const porPx=c.width/(EP*c.clientWidth),v=[5,10,15,20,30,50,75,100,150,200,300,500,750,1000,1500,2000,3000,5000,7500,10000,15000,20000].find(v=>v/porPx>=55)||20000;e.style.width=Math.min(150,v/porPx)+'px';e.textContent='≈ '+(v<1000?v+' m':v/1000+' km')}},200);
+ const e=$('escala'),mostra=!!(plano&&EP&&$('capa').hidden&&$('folha').hidden&&$('final').hidden);if(e.hidden===mostra)e.hidden=!mostra;if(mostra){const porPx=c.width/(EP*c.clientWidth),v=[5,10,15,20,30,50,75,100,150,200,300,500,750,1000,1500,2000,3000,5000,7500,10000,15000,20000].find(v=>v/porPx>=55)||20000,larg=Math.min(150,v/porPx).toFixed(1)+'px',txt='≈ '+(v<1000?v+' m':v/1000+' km');if(e.style.width!==larg)e.style.width=larg;if(e.textContent!==txt)e.textContent=txt}},200);
 })();
 </script>
 
@@ -943,7 +943,7 @@ const E=(tag,txt,pai=F)=>{const e=document.createElement(tag);if(txt)e.textConte
 function metodologia(){F.innerHTML='';F.hidden=false;E('h2','Metodologia');E('p','Modelo esquemático de visualização, não é carta náutica.');
  E('h3','Fontes');TEXTOS.fontes.forEach(x=>E('p','• '+x));for(const[t,k]of[['Dado publicado','publicado'],['Esquemático','esquematico'],['Falta de dado oficial','falta']]){E('h3',t);E('p',TEXTOS[k])}
  E('h3','T1 e T2');const tb=E('table');TAB.forEach((l,i)=>{const tr=E('tr','',tb);l.forEach(c=>E(i?'td':'th',c,tr))});
- E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v39): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
+ E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v40): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
 const b=E('button','Metodologia',$('capa'));b.onclick=metodologia;F.style.zIndex=24;
 // busca e link direto
 const nomes=()=>T.flatMap(t=>(t.nomes||[]).filter(n=>!/^(N |\d$)/.test(n[0])).map(n=>[n[0],t.n]));
@@ -954,7 +954,7 @@ function voar(cena,item,empurra=true){const i=T.findIndex(t=>curto(t.n)===cena);
 const doHash=()=>{if(location.hash.length>1){const[c,i]=location.hash.slice(1).split('/').map(decodeURIComponent);voar(c,i,false)}};
 addEventListener('popstate',()=>{if(location.hash.length>1)doHash();else{F.hidden=true;$('final').hidden=true;$('capa').hidden=false}});
 new MutationObserver(()=>{if(F.hidden||$('busca'))return;const t=[...F.querySelectorAll('h3')];if(!t.some(h=>h.textContent.startsWith('MAPA REAL')))return;
- const inp=document.createElement('input');inp.id='busca';inp.placeholder='Buscar estrutura (FSRU, F5, píer…)';inp.setAttribute('list','itens');const dl=document.createElement('datalist');dl.id='itens';
+ const inp=document.createElement('input');inp.id='busca';inp.placeholder='Buscar estrutura (FSRU, F5, píer…)';inp.setAttribute('aria-label','Buscar estrutura');inp.setAttribute('list','itens');const dl=document.createElement('datalist');dl.id='itens';
  nomes().forEach(([n,c])=>{const o=E('option','',dl);o.value=n+' · '+curto(c)});inp.onkeydown=e=>{if(e.key==='Enter')inp.onir()};inp.addEventListener('ir',()=>inp.onir());inp.onir=()=>{const q=inp.value.toLowerCase(),a=nomes().find(([n,c])=>(n+' · '+curto(c)).toLowerCase()===q)||nomes().find(([n])=>n.toLowerCase().includes(q));a?voar(curto(a[1]),a[0]):window.aviso('Nada encontrado.')};
  t[0].before(inp,dl);
  E('button','Metodologia e fontes').onclick=metodologia;
@@ -964,7 +964,7 @@ let passo=0,z0=1;const L=$('leg');new MutationObserver(()=>{const m=L.textConten
 $('ba').addEventListener('click',e=>{z0=zoom;if(passo>0&&confirm('Continuar do passo '+(passo+1)+'? (Cancelar começa do início)')){const n=passo;setTimeout(()=>{for(let i=0;i<n;i++)$('prox').click()},50)}},true);
 $('sair').addEventListener('click',()=>setTimeout(()=>zoom=z0,80));
 // pergunta da cena, também como texto alternativo
-setInterval(()=>{const t=T[atual],k=Object.keys(TEXTOS.perguntas).find(k=>t.n.startsWith(k)),sp=$('topo').lastChild,q=TEXTOS.perguntas[k];if(sp&&!sp.textContent.startsWith(q))sp.textContent=q+' '+(t.i||'');document.querySelector('canvas').setAttribute('aria-label',curto(t.n)+'. '+q)},500);
+let rotuloCanvas='';setInterval(()=>{const t=T[atual],k=Object.keys(TEXTOS.perguntas).find(k=>t.n.startsWith(k)),sp=$('topo').lastChild,q=TEXTOS.perguntas[k];if(sp&&!sp.textContent.startsWith(q))sp.textContent=q+' '+(t.i||'');const rot=curto(t.n)+'. '+q;if(rot!==rotuloCanvas){rotuloCanvas=rot;document.querySelector('canvas').setAttribute('aria-label',rot)}},500);
 if(location.hash.length>1){const h=location.hash;history.replaceState(null,'',location.pathname);history.pushState(null,'',h);doHash()}
 })();
 </script>

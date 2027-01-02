@@ -262,7 +262,8 @@ function darsena(x,z){ // dársena coberta, aberta para o mar
 function barco(x,z,L,B){mover(()=>navio(0,0,L,B,'apoio'),([u,y,w])=>[x+w,y,z-u])} // atracado de popa
 function def(n,d,info,fn){T.push({n:n+' – '+d+' (T2)',kz:1.3,i:info,f(t){fn(t)}})}
 def('Molhe Sul','Atracação e apoio','Quebra-mar com atracação; navio-tipo até 230 × 34 m (NPCP-CPM, 2023)',t=>{
- for(let i=0;i<46;i++){const x=-170+i*7.5;for(let k=0;k<4;k++){const h=18-Math.abs(k-1.5)*6+((i*7+k*3)%5);box(x+((i+k)%3)*2,0,45+k*11,9,h,10,[[120,115,105],[145,140,128],[100,98,92]][(i+k)%3])}}
+ if(plano){for(let i=0;i<46;i++){const x=-170+i*7.5;for(let k=0;k<4;k++){const h=18-Math.abs(k-1.5)*6+((i*7+k*3)%5);box(x+((i+k)%3)*2,0,45+k*11,9,h,10,[[120,115,105],[145,140,128],[100,98,92]][(i+k)%3])}}}
+ else{box(0,0,62,350,14,44,[125,120,110]);box(0,14,62,350,3,30,[145,140,128])} // v103: enrocamento simplificado na piramide (desempenho no reflexo)
  canalBoias(-300,-170,1,0,4,200);chaoCais(-130,130,20,38);for(const x of[-150,150]){box(x,0,8,10,18,10,G);viga([x,16,8],[x-Math.sign(x)*22,16,24],.8,Bc)}navio(0,0,230,34,'apoio');amarras(0,0,230,34,22);berco(0,0,230,34,22)});
 def('GO Tratch','Soluções ambientais','Berço 1: até 91,1 × 25 m (Parâmetros Operacionais, fev/2026); tanques e galpão ilustrativos',t=>{
  canalBoias(-240,-150,1,0,3,240);navio(0,0,91,25,'apoio');amarras(0,0,91,25,17);berco(0,0,91,25,17);chaoCais(-65,65,15,115);armazem(-30,88,52,30);for(let i=0;i<3;i++)for(let k=0;k<2;k++){cil(14+i*19,16,62+k*24,14,14,[220,225,230],18);cil(14+i*19,30,62+k*24,5,3,[60,150,200],12)}
@@ -494,11 +495,14 @@ if(length(norm.xyz)>.1){vec3 N=normalize(norm.xyz);
  {float lum=dot(col,vec3(.299,.587,.114));col=mix(vec3(lum),col,brilho>1.01?1.19:1.05);}
  if(brilho>1.01){col=mix(col,col/(col+vec3(.38))*1.16,.75); // v83: ombro mais forte, branco ~0,95 sem estourar e médios vivos
   col=mix(col,sqrt(max(col,vec3(0.))),.09); // v95: sombras mais legiveis no reflexo, branco segue ~0,95
-  if(length(norm.xyz)>.1)col+=pow(1.-abs(normalize(norm.xyz).z),3.)*.17*vec3(.55,.85,1.) // v99: contorno luminoso mais presente no reflexo;}
+  if(length(norm.xyz)>.1)col+=pow(1.-abs(normalize(norm.xyz).z),3.)*.17*vec3(.55,.85,1.);} // v99: contorno luminoso mais presente no reflexo
  col=mix(col,fundo,smoothstep(-.02,.12,prof2)*nevoa);
  gl_FragColor=vec4(col,1.);}`;
+// v104: o fechamento da linha do rim estava dentro do comentario do FS desde a v99;
+// o shader nao compilava, o programa nao linkava e o canvas ficava vazio com a
+// interface viva (rotulos DOM). A bancada de cenas agora reprova esse sintoma.
 const pr=gl.createProgram();[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]].forEach(([tp,src])=>{const h=gl.createShader(tp);gl.shaderSource(h,src);gl.compileShader(h);gl.attachShader(pr,h)});
-gl.linkProgram(pr);gl.useProgram(pr);const bufPrincipal=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bufPrincipal);gl.enable(gl.DEPTH_TEST);
+gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))console.error('Porto 3D: shader nao linkou',gl.getProgramInfoLog(pr));gl.useProgram(pr);const bufPrincipal=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bufPrincipal);gl.enable(gl.DEPTH_TEST);
 const atrPrincipal=[['p',3,0],['c',3,12],['n',4,24]].map(([n,tam,off])=>[gl.getAttribLocation(pr,n),tam,off]);
 // v63: o chao de satelite (mapa.js) usa outro programa e os atributos 6/7 e altera
 // estado global do WebGL; religar programa, buffer e atributos principais a cada

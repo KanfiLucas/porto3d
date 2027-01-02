@@ -1,4 +1,4 @@
-const C='porto-3deebadd',A=['./','index.html','manifest.webmanifest','icone-v2.png','dados.js','estilos.css','ajustes.js','mapa.js','nucleo.js','baixar.js'];
+const C='porto-1a044dda',A=['./','index.html','manifest.webmanifest','icone-v2.png','dados.js','estilos.css','ajustes.js','mapa.js','nucleo.js','baixar.js'];
 // v106: nunca servir mistura de versoes. O GitHub Pages manda max-age=600 e as
 // versoes saem a poucos minutos uma da outra: sem revalidar, o navegador pode
 // juntar index novo com modulo antigo em cache HTTP (foi o canvas vazio pos-v104).

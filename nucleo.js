@@ -78,7 +78,9 @@ if(plano)base.forEach((p,i)=>{const n=base[(i+1)%base.length],o=q=>[x+(q[0]-x)*1
 }
 function quebramar(z,l){if(plano){const n=Math.round(l/8);for(let i=0;i<=n;i++)for(let k=0;k<5;k++){const h=[5,11,15,11,5][k]+((i*7+k*3)%4),x=-l/2+i*l/n+((i+k)%3)*1.6,q=z-18+k*9+((i*5+k)%3),w=8+(i+k*2)%4,c=[[128,122,112],[150,144,132],[104,102,98]][(i*2+k)%3];
   const a=x-w/2,b=x+w/2,e=q-5,d=q+5,t=[x+((i*3+k)%5-2),h,q+((i+k*3)%5-2)];for(const[p,r]of[[[a,e],[b,e]],[[b,e],[b,d]],[[b,d],[a,d]],[[a,d],[a,e]]])face([[p[0],0,p[1]],[r[0],0,r[1]],t],c)}
- box(0,14,z,l,4,6,[195,200,206]);return}
+ box(0,14,z,l,4,6,[195,200,206]);
+ for(const u of[-.48,0,.48]){cil(u*l,18,z,6,16,[240,240,240],10);cil(u*l,34,z,7.5,4,[255,90,70],10);box(u*l,38,z,3,3,3,[255,245,190])} // faroletes do quebra-mar (ilustrativos)
+ return}
  for(let i=0;i<14;i++)box(-l/2+i*l/13,0,z+(i%2)*5,l/15,12,34,[120,125,135])}
 // v69: sombra de contato de pier/caixoes sobre a agua (assenta a estrutura;
 // agua=2 fica fora do enquadramento e do contorno)
@@ -120,7 +122,11 @@ function longo(x0,x1,y,z,h,w,c){const n=Math.ceil((x1-x0)/50),p=(x1-x0)/n;for(le
 function ponte(x0,x1,t){longo(x0,x1,11,0,4,16,[170,185,195]);longo(x0,x1,17,-4,3,4,[230,120,40]);
  for(let x=x0;x<x1;x+=45)box(x,0,0,5,11,13,[90,110,125]);
  for(let i=0;i<(x1-x0)/40;i++)box(x0+(i*40+t*18)%(x1-x0),20,-4,11,3,4,[255,90,50])}
-function rebocadores(x){longo(x-85,x+85,11,30,5,22,[150,165,175]);for(const d of[-45,45]){box(x+d,0,58,36,9,13,[235,120,40]);box(x+d-5,9,58,12,9,9,[240,240,245])}}
+function rebocadores(x){longo(x-85,x+85,11,30,5,22,[150,165,175]);
+ for(const d of[-45,45]){sombraElipse(x+d,58,24,10);box(x+d,0,58,36,9,13,[235,120,40]);box(x+d-5,9,58,12,9,9,[240,240,245]);
+  if(plano){box(x+d-5,18,58,13,1.6,10,[60,110,150]);cil(x+d+8,9,58,3,12,[40,45,55],8);box(x+d+8,21,58,3.4,3.4,3.4,[255,245,190]);
+   for(const u of[-14,14])box(x+d+u,9,52,4,4,4,[25,28,32])}} // rebocadores em detalhe (ilustrativo, só plano)
+ if(plano)for(let u=-70;u<=70;u+=35){box(x+u,16,24,3,3,3,[240,200,40]);box(x+u,3,43,6,10,3,[25,28,32])}}
 // v60: amarras do navio aos cabeços do cais (leitura de atracação; ilustrativo)
 function amarras(x,z,L,B,zq,yq=16,sgn=1){if(!plano)return;const K=[35,40,48];for(const s of[-1,1]){viga([x+s*L*.4,20,z+sgn*B*.3],[x+s*L*.47,yq,zq],.35,K);viga([x+s*L*.3,20,z+sgn*B*.38],[x+s*L*.38,yq,zq],.35,K);box(x+s*L*.47,yq,zq,3,3,3,[240,200,40]);box(x+s*L*.38,yq,zq,3,3,3,[240,200,40])}}
 // detalhe de berço das bases do T2: defensas flutuantes, escada de acesso e

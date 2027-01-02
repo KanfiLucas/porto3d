@@ -365,33 +365,54 @@ function ondas(t){
    let fc=marF[nf];if(!fc)fc=marF[nf]={p:[null,null,null,null],cs:[null,null,null,null],c:null,agua:1};
    fc.p[0]=q0;fc.p[1]=q1;fc.p[2]=q2;fc.p[3]=q3;delete fc.cs;fc.c=col;fc.agua=1;M.push(fc);nf++}}}
 if(!gl)$('nome').textContent='Este navegador não suporta 3D (WebGL).';
-const VS=`attribute vec3 p,c;uniform float a,s,d,th,inv,prof;uniform vec2 incl;uniform float persp;uniform vec2 desl;uniform vec3 e;uniform vec2 tela;uniform float meio;varying vec3 cor;
+// v58: luz de verdade no shader (modelagem/pirâmide são o carro-chefe): normal por
+// face no buffer, luz direcional com céu, brilho especular na água das ondas, névoa
+// de profundidade sutil nas maquetes e brilho reforçado na pirâmide para o reflexo.
+// Iluminação de dois lados (abs) porque a ordem dos vértices varia entre construtores.
+const VS=`attribute vec3 p,c;attribute vec4 n;uniform float a,s,d,th,inv,prof;uniform vec2 incl;uniform float persp;uniform vec2 desl;uniform vec3 e;uniform vec2 tela;uniform float meio;varying vec3 cor;varying vec4 norm;varying float prof2;
 void main(){float co=cos(a),si=sin(a),ce=incl.x,se=incl.y;
 float x=p.x*co-p.z*e.z*si,z=p.x*si+p.z*e.z*co,y=p.y*e.y;
 vec2 q=vec2(x*s,inv*(y*ce+z*se)*s+d);
 vec2 r=vec2(q.x*cos(th)-q.y*sin(th),q.x*sin(th)+q.y*cos(th));
-gl_Position=vec4(r.x*2./tela.x,1.-2.*(meio+r.y)/tela.y,(z*ce-y*se)/prof,1.+persp*(z*ce-y*se));gl_Position.xy+=desl*gl_Position.w;cor=c;}`,
-FS=`precision mediump float;varying vec3 cor;void main(){gl_FragColor=vec4(cor,1.);}`;
+gl_Position=vec4(r.x*2./tela.x,1.-2.*(meio+r.y)/tela.y,(z*ce-y*se)/prof,1.+persp*(z*ce-y*se));gl_Position.xy+=desl*gl_Position.w;cor=c;
+vec3 nn=vec3(n.x*co-n.z*e.z*si,n.y,n.x*si+n.z*e.z*co);
+nn=vec3(nn.x,inv*(nn.y*ce+nn.z*se),-nn.y*se+nn.z*ce);
+norm=vec4(nn.x*cos(th)-nn.y*sin(th),nn.x*sin(th)+nn.y*cos(th),nn.z,n.w);prof2=(z*ce-y*se)/prof;}`,
+FS=`precision mediump float;varying vec3 cor;varying vec4 norm;varying float prof2;
+uniform float brilho,nevoa;uniform vec3 fundo;
+void main(){vec3 col=cor;
+if(length(norm.xyz)>.1){vec3 N=normalize(norm.xyz);
+ vec3 L=normalize(vec3(-.45,.8,.35));
+ float dif=(abs(dot(N,L))+.35)/1.35;
+ float ceu=.5+.5*abs(N.y);
+ col=cor*(.5+.5*dif+.12*ceu);
+ vec3 H=normalize(L+vec3(0.,.55,.85));
+ col+=pow(abs(dot(N,H)),48.)*norm.w*vec3(.75,.9,1.);}
+ col*=brilho;
+ col=mix(col,fundo,smoothstep(-.02,.12,prof2)*nevoa);
+ gl_FragColor=vec4(col,1.);}`;
 const pr=gl.createProgram();[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]].forEach(([tp,src])=>{const h=gl.createShader(tp);gl.shaderSource(h,src);gl.compileShader(h);gl.attachShader(pr,h)});
 gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.enable(gl.DEPTH_TEST);
-['p','c'].forEach((n,i)=>{const l=gl.getAttribLocation(pr,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,i*12)});
-const U=n=>gl.getUniformLocation(pr,n),u={};['a','s','d','th','inv','prof','e','tela','meio','incl','persp','desl'].forEach(n=>u[n]=U(n));
+[['p',3,0],['c',3,12],['n',4,24]].forEach(([n,tam,off])=>{const l=gl.getAttribLocation(pr,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,tam,gl.FLOAT,false,40,off)});
+const U=n=>gl.getUniformLocation(pr,n),u={};['a','s','d','th','inv','prof','e','tela','meio','incl','persp','desl','brilho','nevoa','fundo'].forEach(n=>u[n]=U(n));
 // triângulos e, depois deles, as arestas em cor mais clara
 // v50: buffer tipado pré-dimensionado (contagem + preenchimento direto), sem arrays
 // intermediários nem concat; saída idêntica à anterior (verificado em bancada: mesmo
 // buffer, ~10x mais rápido num modelo sintético de 5.300 faces)
 function malha(){let nv=0,nl=0;const linhas=contorno&&!(plano&&T[atual].mapa);
  for(const f of modelo){nv+=(f.p.length-2)*3;if(linhas&&!f.agua)nl+=f.p.length*2}
- const buf=new Float32Array((nv+nl)*6);let o=0,ol=nv*6;
- for(const f of modelo){let c=f.agua?f.c:null;
-  if(!f.agua){if(plano){const A=f.p[0],B=f.p[1],C=f.p[2],ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],wx=C[0]-A[0],wy=C[1]-A[1],wz=C[2]-A[2],nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx,t=Math.hypot(nx,ny,nz)||1,lum=.6+.46*Math.abs(nx*.35+ny*.85+nz*.4)/t;
-    c=[Math.min(255,f.c[0]*lum*1.1+6),Math.min(255,f.c[1]*lum*1.1+12),Math.min(255,f.c[2]*lum*1.1+20)]}
-   else c=[Math.min(255,f.c[0]*1.15+18),Math.min(255,f.c[1]*1.15+18),Math.min(255,f.c[2]*1.15+18)]}
-  for(let i=1;i<f.p.length-1;i++)for(const n of[0,i,i+1]){const q=f.p[n],k=f.cs?f.cs[n]:c;
-   buf[o++]=q[0];buf[o++]=q[1];buf[o++]=q[2];buf[o++]=k[0]/255;buf[o++]=k[1]/255;buf[o++]=k[2]/255}
-  if(linhas&&!f.agua){const k=plano?[c[0]*.42|0,c[1]*.42|0,c[2]*.42|0]:[Math.min(255,c[0]*1.35+45),Math.min(255,c[1]*1.35+45),Math.min(255,c[2]*1.35+45)];
+ const buf=new Float32Array((nv+nl)*10);let o=0,ol=nv*10;
+ for(const f of modelo){
+  const A=f.p[0],B=f.p[1],C=f.p[2],ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],wx=C[0]-A[0],wy=C[1]-A[1],wz=C[2]-A[2];
+  let nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx;const t=Math.hypot(nx,ny,nz)||1;nx/=t;ny/=t;nz/=t;
+  const spec=f.cs?.55:f.agua===2?.25:0;
+  for(let i=1;i<f.p.length-1;i++)for(const n of[0,i,i+1]){const q=f.p[n],k=f.cs?f.cs[n]:f.c;
+   buf[o++]=q[0];buf[o++]=q[1];buf[o++]=q[2];buf[o++]=k[0]/255;buf[o++]=k[1]/255;buf[o++]=k[2]/255;
+   buf[o++]=nx;buf[o++]=ny;buf[o++]=nz;buf[o++]=spec}
+  if(linhas&&!f.agua){const c=f.c,k=plano?[c[0]*.35|0,c[1]*.35|0,c[2]*.35|0]:[Math.min(255,c[0]*1.5+60),Math.min(255,c[1]*1.5+60),Math.min(255,c[2]*1.5+60)];
    for(let i=0;i<f.p.length;i++)for(const q of[f.p[i],f.p[(i+1)%f.p.length]]){
-    buf[ol++]=q[0];buf[ol++]=q[1];buf[ol++]=q[2];buf[ol++]=k[0]/255;buf[ol++]=k[1]/255;buf[ol++]=k[2]/255}}}
+    buf[ol++]=q[0];buf[ol++]=q[1];buf[ol++]=q[2];buf[ol++]=k[0]/255;buf[ol++]=k[1]/255;buf[ol++]=k[2]/255;
+    buf[ol++]=0;buf[ol++]=0;buf[ol++]=0;buf[ol++]=0}}}
  gl.bufferData(gl.ARRAY_BUFFER,buf,gl.DYNAMIC_DRAW);return[nv,nl]}
 // acha o centro e a escala que mais preenchem o triângulo de cada face
 function enquadrar(S,ky,kz,sinal){const P=[],angs=mesmo?[-.25,0,.25].map(d=>yaw+(girar?d:0)):[...Array(12)].map((_,i)=>i*Math.PI/6);
@@ -430,6 +451,8 @@ function loop(t){
  gl.uniform3f(u.e,1,ky,kz);gl.uniform2f(u.tela,W,H);gl.uniform1f(u.meio,L/2);gl.uniform1f(u.s,esc);
  gl.uniform1f(u.d,desl-vcq*esc);gl.uniform1f(u.inv,sinal);gl.uniform1f(u.prof,raio*8);
  gl.uniform2f(u.incl,.9004,.435);gl.uniform2f(u.desl,0,0);gl.uniform1f(u.persp,plano&&!T[atual].mapa?.22/raio:0);
+ gl.uniform1f(u.brilho,plano?1:1.18);gl.uniform1f(u.nevoa,plano&&!T[atual].mapa?.16:0);
+ if(plano)gl.uniform3f(u.fundo,8/255,20/255,34/255);else gl.uniform3f(u.fundo,0,0,0);
  rotulos(ang,W,L);
  if(plano){gl.uniform2f(u.incl,Math.cos(incl),Math.sin(incl));gl.uniform1f(u.s,Math.min(W,L)/((T[atual].mapa?2.1:1.75)*raio)*zoom);gl.uniform1f(u.d,0);gl.uniform1f(u.inv,-1);
   let dx=0,dy=0;{const lk=[chaveAtual,Math.round(ang*1000),Math.round(incl*1000),perto].join('|');

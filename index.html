@@ -582,7 +582,7 @@ let ultimo=0;addEventListener('error',()=>{if(Date.now()-ultimo<5000)return;ulti
 #capa{inset:0;background:#000e;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px}#capa h1{font-size:28px;margin:0 0 8px}#capa p{max-width:420px;line-height:1.45}
 #leg{top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#000d,#0000);pointer-events:none}#leg b{font-size:19px;display:block;margin-bottom:4px}#nav{bottom:0;left:0;right:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.ap[hidden],#capa[hidden]{display:none}</style>
 <div id="capa" class="ap"><h1>Porto do Açu em 3D</h1><p>Holografia dos terminais de São João da Barra (RJ).<br><b>Modelo esquemático de visualização, não é carta náutica.</b><br>Medidas e coordenadas vêm de documentos publicados; a forma de prédios e equipamentos é ilustrativa.</p>
-<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 27 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
+<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 28 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
 <div id="leg" class="ap" hidden></div><div id="nav" class="ap" hidden><button id="ant">‹ Voltar</button><button id="sair">Sair</button><button id="prox">Avançar ›</button></div>
 <script>
 (()=>{const $=i=>document.getElementById(i);
@@ -973,7 +973,7 @@ span.alvo{border:2px solid #5fe0f0!important;background:#0e6f8a!important}#folha
 const TEXTOS={fontes:['Porto do Açu: Procedimento VTS PO.PA.COR.005, 2025 (boias, fundeios, área VTS)','Números da legenda e da linha do tempo: fontes e anos indicados na tela Linha do tempo (ANTAQ via companhia, NPCP-CPM 2023, Anglo American 2025, IBRAM 2025, entre outras), não conferidos pelo app','Porto do Açu: Parâmetros Operacionais, fev/2026 (berços e navios-tipo)','Ferroport: Informações Portuárias, jun/2025 (T-ORE e T1)','Limite municipal de base IBGE (municipal-brazilian-geodata), simplificado','Satélite: EOxCloudless 2025 (CC BY-NC-SA 4.0, uso não comercial), by EOX, dados Copernicus Sentinel, cerca de 10 m por pixel. Uso atual educacional e gratuito; uso comercial exigiria licença da EOX ou base própria do Copernicus'],
 publicado:'Medidas de berços e navios-tipo e coordenadas de boias, faroletes e fundeios.',esquematico:'Prédios, tanques, guindastes, barcos, alturas, ponte, quebra-mar e traçados tracejados.',falta:'Plantas das instalações, costa em detalhe e imagem atual de alta resolução.',
 comparativo:[['','T1','T2'],['Onde','Mar aberto','Canal para dentro do continente'],['Canal de acesso','cerca de 18,5 km × 280 m, 24,5 m','cerca de 4,6 km × 300 m, 14,5 m'],['Destaques','Minério (T-ORE) e petróleo (T-OIL)','Multicargas, gás e bases de apoio']],
-versoes:['27: paleta institucional azul-marinho/ciano (ícone mantido), base de satélite só 2025 (removida a foto de 2016 e a alternância, a pedido do Lucas), rótulo do F11 sobre o canal interno no VTS e na cena 2, cache de tiles renovado e fundo do mapa em zoom mais próximo','26: consistência de dados (FSRU × metaneiro, canal/bacia do T1 com divergência, ponte 3,1 km, NOV/TLA a conferir, fontes e datas na legenda e na metodologia)','25: desempenho (pré-carga de satélite menor e adiada, economia de dados) e acessibilidade (movimento reduzido, foco visível, descrição do modelo)','24: remoção de trecho de tiles externo sem uso, T-MULT com dois Panamax, números datados/conferir, capa com satélite 2025, F11 no VTS, escala e dica do holograma','23: satélite 2025 e 2016, dossiê, linha do tempo, funções dos fundeios','22: saída do holograma, ponte até a costa, escala nas maquetes','21: holograma limpo, busca, links, metodologia','20: sem chave de API, holograma só em maquetes','19: fichas em todas as cenas','18: toque num nome para saber mais','17: aviso de app salvo'],
+versoes:['28: layout reorganizado (cena protagonista, informação secundária sob demanda, respiro e hierarquia no celular e no desktop) e aproximação refeita (pinça/rolagem/botões suaves e ancorados no ponto tocado, limites por tipo de cena, mover com dois dedos e recentrar suave)','27: paleta institucional azul-marinho/ciano (ícone mantido), base de satélite só 2025 (removida a foto de 2016 e a alternância, a pedido do Lucas), rótulo do F11 sobre o canal interno no VTS e na cena 2, cache de tiles renovado e fundo do mapa em zoom mais próximo','26: consistência de dados (FSRU × metaneiro, canal/bacia do T1 com divergência, ponte 3,1 km, NOV/TLA a conferir, fontes e datas na legenda e na metodologia)','25: desempenho (pré-carga de satélite menor e adiada, economia de dados) e acessibilidade (movimento reduzido, foco visível, descrição do modelo)','24: remoção de trecho de tiles externo sem uso, T-MULT com dois Panamax, números datados/conferir, capa com satélite 2025, F11 no VTS, escala e dica do holograma','23: satélite 2025 e 2016, dossiê, linha do tempo, funções dos fundeios','22: saída do holograma, ponte até a costa, escala nas maquetes','21: holograma limpo, busca, links, metodologia','20: sem chave de API, holograma só em maquetes','19: fichas em todas as cenas','18: toque num nome para saber mais','17: aviso de app salvo'],
 perguntas:{'Mapa real – área':'Onde os navios fundeiam?','Mapa real – canais':'Qual canal cada terminal usa?','Mapa real – estruturas':'O que há no T1?','Complexo':'Onde ficam T1 e T2?','':'Onde atraca e o que cada estrutura faz?'}};
 (()=>{const $=i=>document.getElementById(i),F=$('folha');
 const E=(tag,txt,pai=F)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;pai.append(e);return e};
@@ -1075,5 +1075,60 @@ setInterval(()=>{document.body.classList.toggle('holo',!plano&&$('capa').hidden&
 })();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+
+<style>
+/* v28: hierarquia visual — cena protagonista, controles discretos, informacao sob demanda */
+#topo{padding:calc(8px + env(safe-area-inset-top)) 64px 18px 14px;background:linear-gradient(#04101cd9,#04101c00)}
+#topo b{font-size:16px;letter-spacing:.2px}
+#topo span{font-size:12px;line-height:1.35;opacity:.82;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:640px}
+#bussola{width:44px;height:44px;top:calc(8px + env(safe-area-inset-top));right:10px}
+#barra{gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#04101cd9;backdrop-filter:blur(6px)}
+#barra button{min-height:44px;padding:8px 4px;font-size:13px}
+#leg{left:10px;right:10px;top:calc(8px + env(safe-area-inset-top));padding:10px 14px;background:#04101cb8;border:1px solid #2a8fa855;border-radius:14px;backdrop-filter:blur(6px);text-align:left}
+#leg b{font-size:17px}
+#nav button{min-height:44px}
+#folha{max-height:78%;border-radius:18px 18px 0 0}
+#credito{max-width:58%!important}
+#escala{left:10px;bottom:calc(72px + env(safe-area-inset-bottom))!important}
+#dicag{left:10px;bottom:calc(106px + env(safe-area-inset-bottom))!important;font-size:11px;opacity:.92}
+#zm{right:10px;top:46%}
+#capa{padding:24px 18px}
+#capa h1{font-size:30px}
+#capa p{max-width:400px}
+#capa button{width:min(320px,86vw);min-height:50px}
+span[style*=absolute]{font-size:10.5px!important;padding:1px 5px!important;background:#04202cb3!important}
+@media (min-width:900px){#topo span{font-size:12.5px}#barra{left:50%;right:auto;transform:translateX(-50%);width:min(560px,94%);border-radius:14px 14px 0 0}#leg{left:50%;right:auto;transform:translateX(-50%);width:min(640px,94%)}}
+</style>
+<script>
+// v28: aproximacao suave e ancorada no ponto tocado/cursor, com limites por tipo de cena
+(()=>{const $=i=>document.getElementById(i),reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let zAlvo=zoom,zAplicado=zoom,anc=[0,0],voltando=false,prevD=0,prevC=null;
+const lim=()=>T[atual].mapa?[.45,8]:[.45,5];
+const trava=()=>{const mx=cv.width*.95,my=cv.height*.95;px0=Math.max(-mx,Math.min(mx,px0));py0=Math.max(-my,Math.min(my,py0))};
+const aplicar=f=>{px0=anc[0]-f*(anc[0]-px0);py0=anc[1]-f*(anc[1]-py0);zoom*=f;zAplicado=zoom;trava()};
+const pedir=(f,cx=0,cy=0)=>{const[mi,ma]=lim();zAlvo=Math.max(mi,Math.min(ma,zAlvo*f));anc=[cx,cy];voltando=false;if(reduz&&zoom)aplicar(zAlvo/zoom)};
+const ponto=e=>{const k=cv.width/(cv.clientWidth||innerWidth);return[(e.clientX-innerWidth/2)*k,(e.clientY-innerHeight/2)*k,k]};
+(function passo(){requestAnimationFrame(passo);
+ if(zoom!==zAplicado){zAlvo=zAplicado=zoom;voltando=false;return}
+ if(Math.abs(Math.log(zAlvo/zoom))>.0015)aplicar(Math.exp(Math.log(zAlvo/zoom)*(reduz?1:.16)));else if(zAlvo!==zoom)aplicar(zAlvo/zoom);
+ if(voltando){px0+=(0-px0)*(reduz?1:.16);py0+=(0-py0)*(reduz?1:.16);if(Math.abs(px0)<1&&Math.abs(py0)<1){px0=py0=0;voltando=false}}})();
+cv.onpointermove=e=>{const p=dedos.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];dedos.set(e.pointerId,[e.clientX,e.clientY]);moveu+=Math.abs(dx)+Math.abs(dy);
+ if(dedos.size>1){const[a,b]=[...dedos.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2],k=cv.width/(cv.clientWidth||innerWidth);
+  if(prevD&&prevC){pedir(d/prevD,(c[0]-innerWidth/2)*k,(c[1]-innerHeight/2)*k);if(plano){px0+=(c[0]-prevC[0])*k;py0+=(c[1]-prevC[1])*k;trava()}}
+  prevD=d;prevC=c;dist=d;moveu=99}
+ else if(plano&&T[atual].mapa&&zoom>1.25){const k=cv.width/(cv.clientWidth||innerWidth);px0+=dx*k;py0+=dy*k;trava()}
+ else{yaw+=dx*.006;if(plano)incl=Math.max(.15,Math.min(1.5,incl+dy*.005))}};
+const fim=e=>{dedos.delete(e.pointerId);if(dedos.size<2){prevD=0;prevC=null}dist=0};
+cv.onpointerup=e=>{const era=dedos.size;fim(e);if(era&&!dedos.size&&moveu<8)$('ui').classList.toggle('off')};
+cv.onpointercancel=fim;
+cv.onwheel=e=>{e.preventDefault();const[cx,cy]=ponto(e);pedir(Math.exp(-e.deltaY*.0016),cx,cy)};
+cv.ondblclick=e=>{const[cx,cy]=ponto(e);pedir(e.shiftKey?.55:1.8,cx,cy)};
+const[mais,menos,casa]=$('zm').children;
+mais.onclick=()=>pedir(1.35);menos.onclick=()=>pedir(1/1.35);
+casa.onclick=()=>{const[mi,ma]=lim();zAlvo=Math.max(mi,Math.min(ma,T[atual].n.includes('estruturas')?.8:1));anc=[0,0];voltando=true;yaw=T[atual].mapa?0:innerHeight>innerWidth?1.22:.6;incl=.8;if(reduz&&zoom)aplicar(zAlvo/zoom)};
+addEventListener('keydown',e=>{if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='+')pedir(1.3);if(e.key==='-')pedir(1/1.3);if(e.key==='0')casa.onclick()});
+const dg=$('dicag');if(dg)dg.textContent='Arraste: girar · pinça ou rolagem: aproximar · dois dedos: mover';
+})();
+</script>
 </body>
 </html>

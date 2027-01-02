@@ -227,3 +227,11 @@ body.descanso span[style*=absolute]{opacity:.78}
 #barra button{background:#0a2a3899}
 #credito{font-size:9.5px;opacity:.7}
 #leg{background:#04101c99}
+
+/* v85: layout ainda mais leve sobre a cena — véus mais translúcidos com sombra
+   no texto para leitura, descanso mais discreto; crédito da licença mantido */
+#topo{background:linear-gradient(#04101c8c,#04101c00)}
+#barra{background:#04101c7a}
+#barra button{background:#0a2a3885;text-shadow:0 1px 3px #000}
+body.descanso #barra{opacity:.1}
+body.descanso #escala{opacity:.25}

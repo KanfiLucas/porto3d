@@ -158,7 +158,8 @@ const T=[
   box(0,16,-57,500,1,4,[245,200,40]);for(let x=-238;x<=238;x+=28)box(x,3,-61,7,11,3,[25,28,32]); // defensas do caisfor(const z of[-6,14])for(let x=-240;x<240;x+=22)box(x,16,z,11,.6,1.4,[230,235,235]);
   for(let x=-230;x<=230;x+=92){box(x,16,56,2,38,2,[150,160,170]);box(x,54,53,8,3,5,[255,245,190])}
   const C=[[190,70,55],[50,110,170],[60,140,90],[200,150,50]];
-  for(let i=0;i<4;i++)for(let k=0;k<1+i%3;k++)box(233,16+k*8,21+i*10,17,7.6,9,C[(i+k)%4]);
+  for(let i=0;i<4;i++)for(let k=0;k<1+i%3;k++){box(233,16+k*8,21+i*10,17,7.6,9,C[(i+k)%4]);box(224.4,16+k*8,21+i*10,.6,7.6,8.4,[35,40,48])} // portas dos conteineres
+  {const x=205+Math.sin(t*.35)*18;box(x,18,36,26,4,10,[50,55,65]);box(x-4,22,36,10,9,9,[235,240,245]);for(const u of[-9,9])for(const k of[-5,5])box(x+u,16,36+k,5,5,2,[20,20,25]);viga([x+6,30,36],[x+24,52,36],2.2,[255,195,40]);box(x+26,49,36,16,3,9,[255,195,40])} // reach stacker (ilustrativo)
   for(let i=0;i<3;i++){const d=i%2?-1:1,x=((t*22*d+i*170)%460+460)%460-230,z=4+d*6;
    box(x,18,z,24,3,8,[50,55,65]);box(x-d*3,21,z,17,8,8,C[(i+1)%4]);box(x+d*9,21,z,6,9,8,[235,240,245]);
    for(const u of[-9,-4,9])for(const k of[-4,4])box(x+d*u,16,z+k,3.5,3.5,1.5,[20,20,25])}}navio(-122,-83,250,40,'carga');navio(128,-83,250,40,'carga');amarras(-122,-83,250,40,-58);amarras(128,-83,250,40,-58);
@@ -209,6 +210,7 @@ function torre(x,z,h){for(const i of[-7,7])for(const k of[-7,7])box(x+i,16,z+k,2
 function ancora(x,z){box(x,16,z,3,3,26,K);box(x,16,z-12,22,3,3,K);for(const k of[-1,1])viga([x,18,z+13],[x+k*10,18,z+5],1.6,K);box(x,17,z+14,7,3,3,[120,125,135])}
 function darsena(x,z){ // dársena coberta, aberta para o mar
  for(const k of[-1,1])box(x+k*16,0,z,4,26,116,G);
+ if(plano){box(x,25,z-18,34,3,5,[255,195,40]);box(x+6,21,z-18,8,4,8,[40,45,55]);viga([x+6,21,z-18],[x+6,12,z-18],.35,[40,45,55])} // ponte rolante interna (ilustrativa)
  for(const k of[-1,1])face([[x+k*18,26,z-58],[x,38,z-58],[x,38,z+58],[x+k*18,26,z+58]],k<0?[190,215,230]:[140,175,200]);
  navio(x,z,0,0,'apoio')}
 function barco(x,z,L,B){mover(()=>navio(0,0,L,B,'apoio'),([u,y,w])=>[x+w,y,z-u])} // atracado de popa

@@ -111,6 +111,12 @@ function ponte(x0,x1,t){longo(x0,x1,11,0,4,16,[170,185,195]);longo(x0,x1,17,-4,3
 function rebocadores(x){longo(x-85,x+85,11,30,5,22,[150,165,175]);for(const d of[-45,45]){box(x+d,0,58,36,9,13,[235,120,40]);box(x+d-5,9,58,12,9,9,[240,240,245])}}
 // v60: amarras do navio aos cabeços do cais (leitura de atracação; ilustrativo)
 function amarras(x,z,L,B,zq,yq=16,sgn=1){if(!plano)return;const K=[35,40,48];for(const s of[-1,1]){viga([x+s*L*.4,20,z+sgn*B*.3],[x+s*L*.47,yq,zq],.35,K);viga([x+s*L*.3,20,z+sgn*B*.38],[x+s*L*.38,yq,zq],.35,K);box(x+s*L*.47,yq,zq,3,3,3,[240,200,40]);box(x+s*L*.38,yq,zq,3,3,3,[240,200,40])}}
+// detalhe de berço das bases do T2: defensas flutuantes, escada de acesso e
+// postes de amarração extras (ilustrativo, só no modo plano)
+function berco(x,z,L,B,zq,sgn=1){if(!plano)return;const n=Math.max(3,Math.round(L/45));
+ for(let i=0;i<n;i++){const u=x-L*.36+i*(L*.72/(n-1));box(u,0,z+sgn*(B/2+3),14,7,6,[25,28,32]);box(u,7,z+sgn*(B/2+3),14,1.6,6,[240,200,40])}
+ viga([x+L*.18,16,zq],[x+L*.24,26,z+sgn*B*.32],.9,[200,205,212]);viga([x+L*.18,16,zq],[x+L*.24,23,z+sgn*B*.32],.5,[120,130,140]);
+ for(const s of[-1,1]){box(x+s*L*.52,16,zq,3.4,4,3.4,[240,200,40]);box(x+s*L*.52,20,zq,5,1.6,5,[90,100,115])}}
 // remapeia as faces criadas por fn (para girar ou espelhar um conjunto)
 function mover(fn,m){const n=M.length;fn();for(let i=n;i<M.length;i++)M[i].p=M[i].p.map(m)}
 // T-ORE conforme Informações Portuárias da Ferroport (jun/2025). +x = norte, +z = oeste
@@ -273,11 +279,11 @@ def('Intermoor','Serviços de ancoragem','90 m de frente de cais (Acteon, sem da
  for(let k=0;k<4;k++)for(let x=-45;x<45;x+=4.6)box(x,16,117+k*4,3.2,2+(Math.round(x)%2?0:1),2.2,[75,70,68]);
  for(let i=0;i<6;i++){viga([-48+i*5,19,135],[-48+i*5,19,148],2,[150,80,50])}armazem(28,135,44,24);movel(30,35,.9+Math.sin(t*.3)*.4)});
 def('NOV','Fábrica de flexíveis','Frente de cais de 210 m e área de 121,9 mil m² (divulgação da expansão, 2026); capacidade de cerca de 220 km/ano segundo o Porto do Açu via BNamericas (out/2026); outro anúncio de 2026 citou 250 km/ano, valor já presente em material do porto de 2020',t=>{
- chaoCais(-105,105,19,175);navio(0,0,183,33,'apoio');amarras(0,0,183,33,21);
+ chaoCais(-105,105,19,175);navio(0,0,183,33,'apoio');amarras(0,0,183,33,21);berco(0,0,183,33,21);
  for(let i=0;i<5;i++)for(let k=0;k<2;k++)carretel(-80+i*40,58+k*40,34,t);armazem(-40,150,120,36);armazem(72,150,54,36);
  box(0,24,30,7,2,44,O);torre(74,32,34)});
 def('TechnipFMC','Fábrica de flexíveis','Fábrica de flexíveis e spoolbase com mais de 2 km de extensão em área de mais de 100 mil m² na OSX Açu (OSX, relatório de 2023); comprimento do cais próprio a conferir — os 460 m citados em materiais do complexo são do cais da DOME',t=>{
- chaoCais(-250,250,18,210);navio(-90,0,183,33,'apoio');navio(130,0,207,33,'apoio');amarras(-90,0,183,33,20);amarras(130,0,207,33,20);
+ chaoCais(-250,250,18,210);navio(-90,0,183,33,'apoio');navio(130,0,207,33,'apoio');amarras(-90,0,183,33,20);amarras(130,0,207,33,20);berco(-90,0,183,33,20);berco(130,0,207,33,20);
  torre(-72,4,70);for(let i=0;i<3;i++)carretel(30+i*70,62,56,t);for(let i=0;i<6;i++)carretel(-225+i*34,62,27,t);
  armazem(-160,150,150,52);armazem(30,150,170,52);armazem(185,150,95,52);
  cil(-225,16,115,12,80,[210,215,220],12);box(0,16,100,470,.6,3,K);box((t*18%440)-220,17,100,22,8,10,Y);movel(-20,38,Math.sin(t*.3))});

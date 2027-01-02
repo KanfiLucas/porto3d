@@ -226,7 +226,7 @@ def('Aliseo','Soluções em logística','Berços de apoio (158 × 32 m) e de bal
  box(85,0,1,105,9,30,[150,80,50]);box(85,9,1,96,1,26,[120,125,130]);for(let i=0;i<3;i++)box(55+i*30,10,1,22,7,18,[[190,70,55],[50,110,170],[60,140,90]][i]);
  const C=[[190,70,55],[50,110,170],[60,140,90],[200,150,50]];for(let i=0;i<8;i++)for(let j=0;j<4;j++)for(let k=0;k<1+(i+j)%3;k++)box(-155+i*19,16+k*7,58+j*11,17,6.6,9,C[(i+j+k)%4]);
  for(let i=0;i<4;i++)for(let k=0;k<5;k++)cil(30+i*24,16+0,60+k*9,6,4,Bc,8);armazem(80,118,110,30);movel(5,40,Math.sin(t*.25)*.8)});
-def('B-Port','Base de apoio offshore','9 dársenas cobertas registradas nas condições gerais do terminal (Brasil Port, 2022; a ECO cita 9 de 25,2 m na conclusão final), cais reto de 567 m e dique flutuante de 13.700 t (ECO/Chouest); estágio atual a conferir',t=>{
+def('B-Port','Base de apoio offshore','9 dársenas cobertas registradas nas condições gerais do terminal (Brasil Port, 2022; a ECO cita 9 de 25,2 m na conclusão final) e slips 1–9 com calados de 6,3 a 7,6 m nos Parâmetros Operacionais do Porto do Açu (nov/2025), cais reto de 567 m e dique flutuante de 13.700 t (ECO/Chouest); estágio físico atual a conferir',t=>{
  chaoCais(-205,205,128,215);for(let i=0;i<9;i++){const x=-180+i*45;darsena(x,70);box(x,0,68,18,9,78,[150,60,50])}
  navio(-95,-55,183,31,'apoio');amarras(-95,-55,183,31,-24);chaoCais(-205,15,-37,-22);
  box(140,0,-60,140,5,54,[190,60,50]);for(const k of[-1,1]){box(140,5,-60+k*25,140,24,6,[215,80,60]);box(100,29,-60+k*25,14,8,6,Bc)}navio(140,-60,120,26,'apoio');
@@ -241,7 +241,7 @@ def('NOV','Fábrica de flexíveis','Frente de cais de 210 m e área de 121,9 mil
  chaoCais(-105,105,19,175);navio(0,0,183,33,'apoio');amarras(0,0,183,33,21);
  for(let i=0;i<5;i++)for(let k=0;k<2;k++)carretel(-80+i*40,58+k*40,34,t);armazem(-40,150,120,36);armazem(72,150,54,36);
  box(0,24,30,7,2,44,O);torre(74,32,34)});
-def('TechnipFMC','Fábrica de flexíveis','Fábrica de flexíveis e base de carretéis (spool base); comprimento do cais a conferir',t=>{
+def('TechnipFMC','Fábrica de flexíveis','Fábrica de flexíveis e spoolbase com mais de 2 km de extensão em área de mais de 100 mil m² na OSX Açu (OSX, relatório de 2023); comprimento do cais próprio a conferir — os 460 m citados em materiais do complexo são do cais da DOME',t=>{
  chaoCais(-250,250,18,210);navio(-90,0,183,33,'apoio');navio(130,0,207,33,'apoio');amarras(-90,0,183,33,20);amarras(130,0,207,33,20);
  torre(-72,4,70);for(let i=0;i<3;i++)carretel(30+i*70,62,56,t);for(let i=0;i<6;i++)carretel(-225+i*34,62,27,t);
  armazem(-160,150,150,52);armazem(30,150,170,52);armazem(185,150,95,52);

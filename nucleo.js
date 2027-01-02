@@ -434,6 +434,7 @@ if(length(norm.xyz)>.1){vec3 N=normalize(norm.xyz);
  col*=brilho;
  {float lum=dot(col,vec3(.299,.587,.114));col=mix(vec3(lum),col,brilho>1.01?1.16:1.05);}
  if(brilho>1.01){col=mix(col,col/(col+vec3(.3))*1.32,.38);
+  col=mix(col,sqrt(max(col,vec3(0.))),.1); // v76: sombras legiveis no reflexo, sem estourar altas luzes
   if(length(norm.xyz)>.1)col+=pow(1.-abs(normalize(norm.xyz).z),3.)*.18*vec3(.55,.85,1.);}
  col=mix(col,fundo,smoothstep(-.02,.12,prof2)*nevoa);
  gl_FragColor=vec4(col,1.);}`;

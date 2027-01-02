@@ -251,7 +251,7 @@ def('Intermoor','Serviços de ancoragem','90 m de frente de cais (Acteon, sem da
  for(let i=0;i<4;i++)for(let k=0;k<2;k++)ancora(-38+i*26,70+k*28);
  for(let k=0;k<4;k++)for(let x=-45;x<45;x+=4.6)box(x,16,117+k*4,3.2,2+(Math.round(x)%2?0:1),2.2,[75,70,68]);
  for(let i=0;i<6;i++){viga([-48+i*5,19,135],[-48+i*5,19,148],2,[150,80,50])}armazem(28,135,44,24);movel(30,35,.9+Math.sin(t*.3)*.4)});
-def('NOV','Fábrica de flexíveis','Frente de cais de 210 m e área de 121,9 mil m² (divulgação da expansão, 2026); capacidade citada entre cerca de 220 e 250 km/ano (fontes de 2026 divergem)',t=>{
+def('NOV','Fábrica de flexíveis','Frente de cais de 210 m e área de 121,9 mil m² (divulgação da expansão, 2026); capacidade de cerca de 220 km/ano segundo o Porto do Açu via BNamericas (out/2026); outro anúncio de 2026 citou 250 km/ano, valor já presente em material do porto de 2020',t=>{
  chaoCais(-105,105,19,175);navio(0,0,183,33,'apoio');amarras(0,0,183,33,21);
  for(let i=0;i<5;i++)for(let k=0;k<2;k++)carretel(-80+i*40,58+k*40,34,t);armazem(-40,150,120,36);armazem(72,150,54,36);
  box(0,24,30,7,2,44,O);torre(74,32,34)});

@@ -39,16 +39,19 @@ const lox=(x,z)=>x/2**z*360-180,lay=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/2*
 // pre-carga medida (v49): fundo z-2 e centro de cada mapa primeiro, pegada conforme a
 // orientacao da tela e prioridade baixa; 52 tiles (~383 KiB) em vez de 112 (~847 KiB).
 // Em 3G, so o primeiro mapa; com economia de dados ou 2G, nada. Base EOX 2025 CC BY-NC-SA.
-function preparar(){const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;
- const areas=Object.values(AREAS).slice(0,c&&/3g/.test(c.effectiveType||'')?1:4),deitado=innerWidth>innerHeight;
+function preparar(todas){const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;
+ // v72: na primeira entrada so o primeiro mapa e pre-carregado; os demais esperam,
+ // para a pre-carga nao competir com a tela inicial nem com os tiles visiveis
+ const areas=Object.values(AREAS).slice(0,!todas||(c&&/3g/.test(c.effectiveType||''))?1:4),deitado=innerWidth>innerHeight;
  for(const[lo,la,z]of areas)textura(z-2,Math.floor(txl(lo,z-2)),Math.floor(tyl(la,z-2)),1);
  for(const[lo,la,z]of areas){const cx=Math.floor(txl(lo,z)),cy=Math.floor(tyl(la,z)),lista=[];
   for(let i=deitado?-2:-1;i<=(deitado?2:1);i++)for(let j=deitado?-1:-2;j<=(deitado?1:2);j++)lista.push([i*i+j*j,cx+i,cy+j]);
   lista.sort((a,b)=>a[0]-b[0]).forEach(([,x,y])=>textura(z,x,y,1))}}
-(window.requestIdleCallback?requestIdleCallback(preparar,{timeout:4000}):setTimeout(preparar,2500));addEventListener('online',preparar);
+(window.requestIdleCallback?requestIdleCallback(()=>preparar(),{timeout:4000}):setTimeout(()=>preparar(),2500));
+setTimeout(()=>preparar(true),15000);addEventListener('online',()=>preparar(true));
 const sh=(t,c)=>{const o=GLc.createShader(t);GLc.shaderSource(o,c);GLc.compileShader(o);return o},PG=GLc.createProgram();
 GLc.attachShader(PG,sh(GLc.VERTEX_SHADER,'attribute vec3 g;attribute vec2 u;uniform float a,s,d,inv,prof,meio;uniform vec2 incl,desl,tela;varying vec2 v;void main(){float co=cos(a),si=sin(a),x=g.x*co-g.z*si,z=g.x*si+g.z*co;float qy=inv*(g.y*incl.x+z*incl.y)*s+d;gl_Position=vec4(x*s*2./tela.x+desl.x,1.-2.*(meio+qy)/tela.y+desl.y,(z*incl.x-g.y*incl.y)/prof,1.);v=u;}'));
-GLc.attachShader(PG,sh(GLc.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D m;uniform float sombra;varying vec2 v;void main(){if(sombra>0.){float r=length(v-.5)*2.;gl_FragColor=vec4(0.,0.,0.,.45*(1.-smoothstep(.35,1.,r)));}else{vec3 c=texture2D(m,v).rgb;gl_FragColor=vec4(min(c*1.18+.02,1.),1.);}}'));
+GLc.attachShader(PG,sh(GLc.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D m;uniform float sombra;varying vec2 v;void main(){if(sombra>0.){float r=length(v-.5)*2.;gl_FragColor=vec4(0.,0.,0.,.45*(1.-smoothstep(.35,1.,r)));}else{vec3 c=texture2D(m,v).rgb;gl_FragColor=vec4(min(c*1.12+.015,1.),1.);}}'));
 GLc.bindAttribLocation(PG,6,'g');GLc.bindAttribLocation(PG,7,'u');GLc.linkProgram(PG);const BF=GLc.createBuffer();
 function quad(p,uv){const V=[];for(const i of[0,1,2,0,2,3])V.push(p[i][0],p[i][1],p[i][2],uv[i][0],uv[i][1]);GLc.bufferData(GLc.ARRAY_BUFFER,new Float32Array(V),GLc.STREAM_DRAW);GLc.drawArrays0(GLc.TRIANGLES,0,6)}
 GLc.drawArrays0=GLc.drawArrays.bind(GLc);let prontoEm='';

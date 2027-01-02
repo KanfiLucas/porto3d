@@ -364,8 +364,9 @@ function ondas(t){
    const a=i*W+j;let fc=marF[nf];
    if(!fc)fc=marF[nf]={p:[null,null,null,null],cs:[null,null,null,null],c:null,agua:1};
    if(!fc.cs)fc.cs=[null,null,null,null];
-   fc.p[0]=marP[a];fc.p[1]=marP[a+W];fc.p[2]=marP[a+W+1];fc.p[3]=marP[a+1];
-   fc.cs[0]=marC[a];fc.cs[1]=marC[a+W];fc.cs[2]=marC[a+W+1];fc.cs[3]=marC[a+1];
+   // v72: diagonal alternada por celula — a diagonal fixa desenhava losangos na agua
+   const alt=(i+j)%2;fc.p[0]=marP[a];fc.p[1]=marP[alt?a+1:a+W];fc.p[2]=marP[a+W+1];fc.p[3]=marP[alt?a+W:a+1];
+   fc.cs[0]=marC[a];fc.cs[1]=marC[alt?a+1:a+W];fc.cs[2]=marC[a+W+1];fc.cs[3]=marC[alt?a+W:a+1];
    fc.c=marC[a];fc.spec=.55;fc.agua=1;M.push(fc);nf++}
   return}
  // pirâmide: cristas como fitas com gradiente por vértice sobre fundo preto. A cor

@@ -71,7 +71,7 @@ let ultimo=0;addEventListener('error',()=>{if(Date.now()-ultimo<5000)return;ulti
 </script>
 
 <div id="capa" class="ap"><h1>Porto do Açu em 3D</h1><p>Holografia dos terminais de São João da Barra (RJ).<br><b>Modelo esquemático de visualização, não é carta náutica.</b><br>Medidas e coordenadas vêm de documentos publicados; a forma de prédios e equipamentos é ilustrativa.</p>
-<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 71 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
+<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 72 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
 <div id="leg" class="ap" hidden></div><div id="nav" class="ap" hidden><button id="ant">‹ Voltar</button><button id="sair">Sair</button><button id="prox">Avançar ›</button></div>
 <script>
 (()=>{const $=i=>document.getElementById(i);
@@ -192,7 +192,7 @@ c.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!document.hidden
 <script>
 // menus: fecham ao tocar fora, no ✕ ou com Esc; a cena aberta fica destacada na lista
 (()=>{const F=document.getElementById('folha'),B=document.getElementById('fundo'),fechar=()=>F.hidden=true;
-new MutationObserver(()=>{B.hidden=F.hidden;if(F.hidden||document.getElementById('fechar'))return;
+new MutationObserver(()=>{B.hidden=F.hidden||!!F.querySelector('.selo');if(F.hidden||document.getElementById('fechar'))return;
  const x=document.createElement('button');x.id='fechar';x.textContent='✕';x.setAttribute('aria-label','Fechar');x.onclick=fechar;F.prepend(x);F.scrollTop=0;
  const n=T[atual].n.split(' (')[0];for(const b of F.querySelectorAll('button'))if(b.textContent===n)b.classList.add('atual')}).observe(F,{attributes:true,childList:true,attributeFilter:['hidden']});
 B.addEventListener('click',fechar);addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
@@ -280,7 +280,11 @@ setInterval(()=>{const t=T[atual],livre=$('capa').hidden&&$('nav').hidden&&$('fo
  $('zm').hidden=!(livre&&plano);if(plano){$('hc').hidden=true;c.style.transform=''}else{c.style.transform='scale('+tam+')';if(antes!=='h')setTimeout(()=>{if(!plano&&$('nav').hidden)document.body.classList.add('limpo')},0)}
  if(plano&&antes==='h')document.body.classList.remove('limpo');antes=plano?'':'h';
  if(livre&&plano&&!dica){dica=true;(d=>{d.hidden=false;const s=()=>d.hidden=true;setTimeout(s,3500);addEventListener('pointerdown',s,{once:true})})($('dicag'))}
- const mapa=t.mapa&&plano&&$('capa').hidden,carregando=mapa&&navigator.onLine&&window.pend>0;if(!carregando)desde=Date.now();$('carga').hidden=!(carregando&&Date.now()-desde<15000);
+ const mapa=t.mapa&&plano&&$('capa').hidden,carregando=mapa&&navigator.onLine&&window.pend>0;if(!carregando)desde=Date.now();
+ // v72: o aviso nao some mais aos 15 s com o satelite pendente (tela preta sem retorno
+ // na primeira entrada); depois de 8 s ele diz que o esquematico ja da para usar
+ const cargaEl=$('carga');cargaEl.hidden=!carregando;
+ if(carregando){const txt=Date.now()-desde>8000?'⏳ Satélite demorando… o mapa esquemático já dá para usar':'⏳ Carregando satélite…';if(cargaEl.textContent!==txt)cargaEl.textContent=txt}
  const e=$('escala'),mostra=!!(plano&&EP&&$('capa').hidden&&$('folha').hidden&&$('final').hidden);if(e.hidden===mostra)e.hidden=!mostra;if(mostra){const porPx=c.width/(EP*c.clientWidth),v=[5,10,15,20,30,50,75,100,150,200,300,500,750,1000,1500,2000,3000,5000,7500,10000,15000,20000].find(v=>v/porPx>=55)||20000,larg=Math.min(150,v/porPx).toFixed(1)+'px',txt='≈ '+(v<1000?v+' m':v/1000+' km');if(e.style.width!==larg)e.style.width=larg;if(e.textContent!==txt)e.textContent=txt}},100);
 })();
 </script>
@@ -292,7 +296,7 @@ const E=(tag,txt,pai=F)=>{const e=document.createElement(tag);if(txt)e.textConte
 function metodologia(){F.innerHTML='';F.hidden=false;E('h2','Metodologia');E('p','Modelo esquemático de visualização, não é carta náutica.');
  E('h3','Fontes');TEXTOS.fontes.forEach(x=>E('p','• '+x));for(const[t,k]of[['Dado publicado','publicado'],['Esquemático','esquematico'],['Falta de dado oficial','falta']]){E('h3',t);E('p',TEXTOS[k])}
  E('h3','T1 e T2');const tb=E('table');TAB.forEach((l,i)=>{const tr=E('tr','',tb);l.forEach(c=>E(i?'td':'th',c,tr))});
- E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v71): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
+ E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v72): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
 const b=E('button','Metodologia',$('capa'));b.onclick=metodologia;F.style.zIndex=24;
 // busca e link direto
 const nomes=()=>T.flatMap(t=>(t.nomes||[]).filter(n=>!/^(N |\d$)/.test(n[0])).map(n=>[n[0],t.n]));

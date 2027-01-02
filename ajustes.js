@@ -102,7 +102,7 @@ for(const b of document.querySelectorAll('#barra button'))if(!b.getAttribute('ar
 // v35: botao Inicio discreto na barra, volta a capa sem sair do app
 (()=>{const $=i=>document.getElementById(i),b=document.createElement('button');
 b.id='binicio';b.textContent='⌂ Início';b.setAttribute('aria-label','Voltar à tela inicial');
-b.onclick=()=>{$('folha').hidden=true;$('final').hidden=true;$('nav').hidden=true;$('leg').hidden=true;$('barra').hidden=true;$('topo').hidden=true;$('credito').hidden=true;$('capa').hidden=false;
+b.onclick=()=>{zoom=1;px0=py0=0;$('folha').hidden=true;$('final').hidden=true;$('nav').hidden=true;$('leg').hidden=true;$('barra').hidden=true;$('topo').hidden=true;$('credito').hidden=true;$('capa').hidden=false;
  history.pushState(null,'',location.pathname)};
 $('barra').prepend(b)})();
 

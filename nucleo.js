@@ -399,8 +399,14 @@ if(length(norm.xyz)>.1){vec3 N=normalize(norm.xyz);
  col=mix(col,fundo,smoothstep(-.02,.12,prof2)*nevoa);
  gl_FragColor=vec4(col,1.);}`;
 const pr=gl.createProgram();[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]].forEach(([tp,src])=>{const h=gl.createShader(tp);gl.shaderSource(h,src);gl.compileShader(h);gl.attachShader(pr,h)});
-gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.enable(gl.DEPTH_TEST);
-[['p',3,0],['c',3,12],['n',4,24]].forEach(([n,tam,off])=>{const l=gl.getAttribLocation(pr,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,tam,gl.FLOAT,false,40,off)});
+gl.linkProgram(pr);gl.useProgram(pr);const bufPrincipal=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bufPrincipal);gl.enable(gl.DEPTH_TEST);
+const atrPrincipal=[['p',3,0],['c',3,12],['n',4,24]].map(([n,tam,off])=>[gl.getAttribLocation(pr,n),tam,off]);
+// v63: o chao de satelite (mapa.js) usa outro programa e os atributos 6/7 e altera
+// estado global do WebGL; religar programa, buffer e atributos principais a cada
+// quadro garante que a maquete nao herde estado quebrado ao sair do mapa.
+function religarPrincipal(){gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,bufPrincipal);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
+ for(const[l,tam,off]of atrPrincipal)if(l>=0){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,tam,gl.FLOAT,false,40,off)}}
+religarPrincipal();
 const U=n=>gl.getUniformLocation(pr,n),u={};['a','s','d','th','inv','prof','e','tela','meio','incl','persp','desl','brilho','nevoa','fundo'].forEach(n=>u[n]=U(n));
 // triângulos e, depois deles, as arestas em cor mais clara
 // v50: buffer tipado pré-dimensionado (contagem + preenchimento direto), sem arrays
@@ -433,7 +439,9 @@ function enquadrar(S,ky,kz,sinal){const P=[],angs=mesmo?[-.25,0,.25].map(d=>yaw+
  return melhor}
 let painelChave='',ladoCache=0,painelCache=0,enqChave='',enqCache=null,limChave='',limCache=null;
 const uiEl=$('ui'),afaEl=$('afa'),tamEl=$('tam'); // v50: referências em cache, sem getElementById a cada quadro
-function loop(t){
+let errosQuadro=0;
+function loop(t){try{quadro(t)}catch(e){if(++errosQuadro<=3)console.warn('quadro',e);chaveAtual=null}requestAnimationFrame(loop)}
+function quadro(t){
  resize();
  const dt=Math.min(t-t0,50);t0=t;
  if(girar&&!mesmo)yaw+=dt*.0002;
@@ -466,13 +474,13 @@ function loop(t){
    if(lk!==limChave){limChave=lk;const co=Math.cos(ang),si=Math.sin(ang),se=Math.sin(incl),ce=Math.cos(incl);let a=1e9,b=-1e9,c=1e9,d=-1e9;
     const so=perto&&(M.find(q=>q.nav)||{}).nav;for(const q of(T[atual].canto?M.slice(-10):M))if(q.agua!==1&&(!so||q.nav===so))for(const[x,y,z]of q.p){const X=x*co-z*si,Y=(x*si+z*co)*se+y*ce*1.25;a=Math.min(a,X);b=Math.max(b,X);c=Math.min(c,Y);d=Math.max(d,Y)}
     limCache=b>a?[a,b,c,d,so]:null}
-   if(limCache){const[a,b,c,d,so]=limCache,vts=T[atual].n.includes('área VTS'),e=(vts?.5:so?.62:.92)*Math.min(W/(b-a),L*.66/(d-c))*zoom;gl.uniform1f(u.s,e);dx=-(a+b)/2*e;dy=-(c+d)/2*e+(vts?L*.045:0);EP=e;DX=dx;DY=dy}}
+   if(limCache){const[a,b,c,d,so]=limCache,vts=T[atual].n.includes('área VTS'),e=(vts?.5:so?.62:.96)*Math.min(W/(b-a),L*(vts||so?.66:.8)/(d-c))*zoom;gl.uniform1f(u.s,e);dx=-(a+b)/2*e;dy=-(c+d)/2*e+(vts?L*.045:0);EP=e;DX=dx;DY=dy}}
   gl.uniform2f(u.desl,2*(dx+px0)/W,2*(dy-py0)/H)}
+ religarPrincipal();
  for(let k=0;k<(plano?1:4);k++){gl.uniform1f(u.a,mesmo?ang:ang-k*Math.PI/2);gl.uniform1f(u.th,-k*Math.PI/2);gl.drawArrays(gl.TRIANGLES,0,n);if(nl)gl.drawArrays(gl.LINES,n,nl)}
  // guia de centralização: pontos no centro e cantos do quadrado central
  if(guia&&!plano){const m=Math.round(S*.04);gl.enable(gl.SCISSOR_TEST);gl.clearColor(1,1,1,1);
   for(const[x,y]of[[0,0],[-1,-1],[1,-1],[-1,1],[1,1]]){gl.scissor(W/2+x*m-3,H-L/2+y*m-3,6,6);gl.clear(gl.COLOR_BUFFER_BIT)}gl.disable(gl.SCISSOR_TEST)}
- requestAnimationFrame(loop);
 }
 const alterna=(id,v)=>$(id).setAttribute('aria-pressed',v);
 $('giro').onclick=()=>alterna('giro',girar=!girar);
@@ -557,3 +565,5 @@ const bp=document.createElement('button');bp.textContent='De perto';bp.setAttrib
 bp.onclick=()=>{perto=!perto;bp.setAttribute('aria-pressed',perto);zoom=1;px0=py0=0};
 $('modo').after(bv,bp,bc);$('modo').addEventListener('click',()=>bp.hidden=!plano);bp.hidden=true;const vis=()=>bv.hidden=bc.hidden=!plano;$('modo').addEventListener('click',vis);vis();
 carregar(1);requestAnimationFrame(loop);
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();const n=$('nome');if(n)n.textContent='O 3D foi interrompido pelo navegador; restaurando.'});
+cv.addEventListener('webglcontextrestored',()=>{try{if(sessionStorage.getItem('holo-ctx'))return;sessionStorage.setItem('holo-ctx','1')}catch(e){}location.reload()});

@@ -173,3 +173,10 @@ body:has(#capa:not([hidden])) #barra,body:has(#capa:not([hidden])) #topo,body:ha
 body.descanso #barra,body.descanso #bussola,body.descanso #zm{opacity:.16}
 body.descanso #barra:focus-within,body.descanso #zm:focus-within{opacity:1}
 @media (prefers-reduced-motion:reduce){#barra,#bussola,#zm{transition:none}}
+
+/* bloco 24 */
+/* v63: parciais do reteste — botoes de zoom somem no descanso, cabecalho legivel
+   sobre terra clara e painel com a cena mais discernivel atras */
+body.descanso #zm{opacity:0}
+#topo{text-shadow:0 1px 3px #000,0 0 8px #04101c}
+#folha{background:#0618267a!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}

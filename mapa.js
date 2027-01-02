@@ -61,6 +61,7 @@ function chao([nome,lo0,la0]){const P=GLc.getParameter(GLc.CURRENT_PROGRAM),B=GL
  let z=Math.max(8,Math.min(14,Math.round(Math.log2(156543*.928*sc))));while(z>8&&(txl(E,z)-txl(W,z)+1)*(tyl(S,z)-tyl(N,z)+1)>70)z--;
  GLc.useProgram(PG);for(const[n,v]of[['a',a],['s',sc],['d',d],['inv',inv],['meio',meio],['prof',prof]])GLc.uniform1f(GLc.getUniformLocation(PG,n),v);
  for(const[n,v]of[['incl',incl],['desl',desl],['tela',tela]])GLc.uniform2fv(GLc.getUniformLocation(PG,n),v);
+ const atrAntes=[6,7].map(i=>[GLc.getVertexAttrib(i,GLc.VERTEX_ATTRIB_ARRAY_ENABLED),GLc.getVertexAttrib(i,GLc.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING),GLc.getVertexAttrib(i,GLc.VERTEX_ATTRIB_ARRAY_SIZE),GLc.getVertexAttrib(i,GLc.VERTEX_ATTRIB_ARRAY_TYPE),GLc.getVertexAttrib(i,GLc.VERTEX_ATTRIB_ARRAY_NORMALIZED),GLc.getVertexAttrib(i,GLc.VERTEX_ATTRIB_ARRAY_STRIDE),GLc.getVertexAttribOffset(i,GLc.VERTEX_ATTRIB_ARRAY_POINTER)]);
  GLc.bindBuffer(GLc.ARRAY_BUFFER,BF);GLc.enableVertexAttribArray(6);GLc.enableVertexAttribArray(7);GLc.vertexAttribPointer(6,3,GLc.FLOAT,false,20,0);GLc.vertexAttribPointer(7,2,GLc.FLOAT,false,20,12);GLc.depthMask(false);GLc.disable(GLc.DEPTH_TEST);
  GLc.uniform1f(GLc.getUniformLocation(PG,'sombra'),0);let ok=0,tot=0;
  const pt=(lo,la,y=-25)=>[(lo-lo0)*k,y,(la-la0)*110570];
@@ -68,7 +69,9 @@ function chao([nome,lo0,la0]){const P=GLc.getParameter(GLc.CURRENT_PROGRAM),B=GL
    quad([pt(lox(x,zz),lay(y,zz)),pt(lox(x+1,zz),lay(y,zz)),pt(lox(x+1,zz),lay(y+1,zz)),pt(lox(x,zz),lay(y+1,zz))],[[0,0],[1,0],[1,1],[0,1]])}}
  if(SAT[nome]){GLc.enable(GLc.BLEND);GLc.blendFunc(GLc.SRC_ALPHA,GLc.ONE_MINUS_SRC_ALPHA);GLc.uniform1f(GLc.getUniformLocation(PG,'sombra'),1);
   for(const[x,w,r]of SOMBRAS)quad([[x-r,-24,w-r],[x+r,-24,w-r],[x+r,-24,w+r],[x-r,-24,w+r]],[[0,0],[1,0],[1,1],[0,1]]);GLc.disable(GLc.BLEND)}
- GLc.depthMask(true);GLc.enable(GLc.DEPTH_TEST);GLc.disableVertexAttribArray(6);GLc.disableVertexAttribArray(7);GLc.useProgram(P);GLc.bindBuffer(GLc.ARRAY_BUFFER,B);
+ GLc.depthMask(true);GLc.enable(GLc.DEPTH_TEST);
+ [6,7].forEach((i,k)=>{const[lig,buf,tam,tipo,norm,passo,off]=atrAntes[k];if(buf){GLc.bindBuffer(GLc.ARRAY_BUFFER,buf);GLc.vertexAttribPointer(i,tam,tipo,norm,passo,off)}if(lig)GLc.enableVertexAttribArray(i);else GLc.disableVertexAttribArray(i)});
+ GLc.useProgram(P);GLc.bindBuffer(GLc.ARRAY_BUFFER,B);
  // troca o desenho pela foto só quando a maior parte dos blocos chegou
  if(!SAT[nome]&&tot&&ok>tot*.8){SAT[nome]=[];chaveAtual=null;mostrar()}
  const cr=document.getElementById('credito');cr.hidden=!SAT[nome];cr.textContent='Base '+ANO+' · '+CREDITO()}
@@ -130,7 +133,7 @@ const orig=carregar;carregar=i=>{orig(i);mostrar()};
 // bússola: fixa no mapa; no T1 acompanha o giro (+x do modelo = norte, aproximado)
 const rot0=rotulos;rotulos=(a,W,Lh)=>{rot0(a,W,Lh);const t=T[atual],ok=t.mapa||(plano&&NORTE.test(t.n));$('bussola').style.display=ok?'':'none';
  if(ok)$('bussola').querySelector('g').setAttribute('transform','rotate('+(t.plana?0:(t.mapa?Math.atan2(-Math.sin(a),Math.cos(a)*Math.sin(incl)):Math.atan2(Math.cos(a),Math.sin(a)*Math.sin(incl)))*180/Math.PI)+')')};
-function abrir(i){if(!plano)$('modo').click();perto=false;zoom=1;px0=py0=0;carregar(i);const em=innerHeight>innerWidth;yaw=T[i].mapa?0:em?(T[i].n.startsWith('T-ORE')?-.8:T[i].n.startsWith('T1 ')?1.55:1.22):.6;incl=T[i].mapa?.8:.85;zoom=T[i].n.includes('estruturas')?.8:1;girar=false;tour=false}
+function abrir(i){if(!plano)$('modo').click();perto=false;zoom=1;px0=py0=0;carregar(i);if($('capa').hidden)history.replaceState(null,'','#'+encodeURIComponent(T[i].n.split(' (')[0]));const em=innerHeight>innerWidth;yaw=T[i].mapa?0:em?(T[i].n.startsWith('T-ORE')?-.8:T[i].n.startsWith('T1 ')?1.55:1.22):.6;incl=T[i].mapa?.8:.85;zoom=T[i].n.includes('estruturas')?.8:1;girar=false;tour=false}
 window.abrir=abrir;const folha=$('folha');function fechar(){folha.hidden=true}
 function item(txt,fn){const b=document.createElement('button');b.textContent=txt;b.onclick=()=>{fechar();fn()};folha.append(b)}
 const tit=t=>{const h=document.createElement('h3');h.textContent=t;folha.append(h)};

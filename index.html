@@ -1,8 +1,8 @@
 <!doctype html>
 <!--
-  Porto do Açu em 3D — PWA modular, todos no precache offline: nucleo.js (v42, núcleo WebGL/cenas), baixar.js (v62),
-  mapa.js (v41, mapa real/satélite 2025), dados.js (v36, textos/dossiê), estilos.css (v62)
-  e ajustes.js (v62). As camadas pequenas restantes seguem inline de propósito: extraí-las
+  Porto do Açu em 3D — PWA modular, todos no precache offline: nucleo.js (v42, núcleo WebGL/cenas), baixar.js (v63),
+  mapa.js (v41, mapa real/satélite 2025), dados.js (v36, textos/dossiê), estilos.css (v63)
+  e ajustes.js (v63). As camadas pequenas restantes seguem inline de propósito: extraí-las
   geraria muitos arquivos e requisições bloqueantes na primeira abertura, sem ganho de
   manutenção proporcional; reavaliar se alguma crescer ou precisar de edição frequente.
   Mapa de camadas, na ordem de execução (a ordem importa: camadas posteriores
@@ -64,13 +64,14 @@ addEventListener('keydown',e=>{const p={PageDown:1,PageUp:-1}[e.key];if(!p||!sel
 const nomes=['Baixar mapa real','Satélite e relevo','Usar print do mapa','Salvar dados do mapa'];
 for(const b of[...document.querySelectorAll('#ui button')])if(nomes.includes(b.textContent)||b.id==='geo')ex.append(b);
 const arq=document.getElementById('arq');if(arq)ex.append(arq);document.getElementById('ui').append(ex);
-// se uma cena falhar, volta para o T-ORE em vez de travar a tela
-let ultimo=0;addEventListener('error',()=>{if(Date.now()-ultimo<5000)return;ultimo=Date.now();try{carregar(1)}catch(e){}});
+// v63: erro nao troca de cena (isso divergia cabecalho, botao e endereco);
+// so invalida o quadro para o laco redesenhar a cena atual.
+let ultimo=0;addEventListener('error',()=>{if(Date.now()-ultimo<5000)return;ultimo=Date.now();try{chaveAtual=null}catch(e){}});
 })();
 </script>
 
 <div id="capa" class="ap"><h1>Porto do Açu em 3D</h1><p>Holografia dos terminais de São João da Barra (RJ).<br><b>Modelo esquemático de visualização, não é carta náutica.</b><br>Medidas e coordenadas vêm de documentos publicados; a forma de prédios e equipamentos é ilustrativa.</p>
-<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 62 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
+<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 63 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
 <div id="leg" class="ap" hidden></div><div id="nav" class="ap" hidden><button id="ant">‹ Voltar</button><button id="sair">Sair</button><button id="prox">Avançar ›</button></div>
 <script>
 (()=>{const $=i=>document.getElementById(i);
@@ -86,7 +87,7 @@ const R=[['Mapa real – área VTS','Mapa real em 3D','Área do porto por coorde
 ['T-ORE','Modo holograma','Coloque a pirâmide no centro da tela, escureça o ambiente e aumente o brilho.',0,0,.6]];
 let n=0;
 function ir(k){n=Math.max(0,Math.min(R.length-1,k));const[cena,tit,txt,tres,pt,inc]=R[n],i=T.findIndex(t=>t.n.startsWith(cena));if(i<0)return;
- if(!!tres!==plano)$('modo').click();perto=!!pt;carregar(i);zoom=1;px0=py0=0;incl=inc;yaw=tres&&!T[i].mapa?(innerHeight>innerWidth?1.22:.6):0;if(tres&&cena==='T-ORE'&&innerHeight>innerWidth)yaw=-.8;if(tres&&cena==='T1 –'&&innerHeight>innerWidth)yaw=1.55;if(tres&&!T[i].mapa&&innerHeight>innerWidth)incl=Math.max(inc,.85);girar=false;tour=false;
+ if(!!tres!==plano)$('modo').click();perto=!!pt;carregar(i);history.replaceState(null,'','#'+encodeURIComponent(T[i].n.split(' (')[0]));zoom=1;px0=py0=0;incl=inc;yaw=tres&&!T[i].mapa?(innerHeight>innerWidth?1.22:.6):0;if(tres&&cena==='T-ORE'&&innerHeight>innerWidth)yaw=-.8;if(tres&&cena==='T1 –'&&innerHeight>innerWidth)yaw=1.55;if(tres&&!T[i].mapa&&innerHeight>innerWidth)incl=Math.max(inc,.85);girar=false;tour=false;
  $('ui').classList.add('off');$('leg').innerHTML='';const b=document.createElement('b');b.textContent=(n+1)+'/'+R.length+' · '+tit;$('leg').append(b,txt);
  $('ant').disabled=n==0;$('prox').textContent=n==R.length-1?'Concluir':'Avançar ›'}
 function fim(){$('leg').hidden=$('nav').hidden=true;$('ui').classList.remove('off');perto=false;if(!plano)return;$('modo').click()}
@@ -261,7 +262,7 @@ rot.addEventListener('click',e=>{const t=e.target.textContent;if(!t||e.target===
 
 <div id="zm" hidden><button aria-label="Aproximar">+</button><button aria-label="Afastar">−</button><button aria-label="Recentrar">⌂</button></div><div id="hc" hidden><button aria-label="Diminuir holograma">−</button><button aria-label="Aumentar holograma">+</button><button aria-pressed="false">▶ Retomar giro</button><button>Sair do holograma</button></div><div id="av" hidden></div><div id="dicag" hidden>Arraste: girar · pinça: zoom</div><div id="carga" hidden>⏳ Carregando satélite…</div>
 <script>
-(()=>{const $=i=>document.getElementById(i),c=document.querySelector('canvas');let ta=0,tam=.86,antes='',desde=0,dica=false;
+(()=>{const $=i=>document.getElementById(i),c=document.querySelector('canvas');let ta=0,tam=1,antes='',desde=0,dica=false;
 window.semAviso=()=>{$('av').hidden=true};
 $('nav').addEventListener('click',()=>$('av').hidden=true);window.aviso=x=>{const a=$('av');a.textContent=x;a.hidden=false;clearTimeout(ta);ta=setTimeout(()=>a.hidden=true,3500)};
 const[mais,menos,casa]=$('zm').children;mais.onclick=()=>zoom=Math.min(12,zoom*1.3);menos.onclick=()=>zoom=Math.max(.4,zoom/1.3);casa.onclick=()=>{zoom=T[atual].n.includes('estruturas')?.8:1;px0=py0=0;yaw=T[atual].mapa?0:innerHeight>innerWidth?1.22:.6;incl=.8;carregar(atual)};
@@ -286,7 +287,7 @@ const E=(tag,txt,pai=F)=>{const e=document.createElement(tag);if(txt)e.textConte
 function metodologia(){F.innerHTML='';F.hidden=false;E('h2','Metodologia');E('p','Modelo esquemático de visualização, não é carta náutica.');
  E('h3','Fontes');TEXTOS.fontes.forEach(x=>E('p','• '+x));for(const[t,k]of[['Dado publicado','publicado'],['Esquemático','esquematico'],['Falta de dado oficial','falta']]){E('h3',t);E('p',TEXTOS[k])}
  E('h3','T1 e T2');const tb=E('table');TAB.forEach((l,i)=>{const tr=E('tr','',tb);l.forEach(c=>E(i?'td':'th',c,tr))});
- E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v62): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
+ E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v63): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
 const b=E('button','Metodologia',$('capa'));b.onclick=metodologia;F.style.zIndex=24;
 // busca e link direto
 const nomes=()=>T.flatMap(t=>(t.nomes||[]).filter(n=>!/^(N |\d$)/.test(n[0])).map(n=>[n[0],t.n]));

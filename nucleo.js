@@ -491,10 +491,10 @@ if(length(norm.xyz)>.1){vec3 N=normalize(norm.xyz);
  vec3 H=normalize(L+vec3(0.,.55,.85));
  col+=pow(abs(dot(N,H)),48.)*norm.w*vec3(.75,.9,1.);}
  col*=brilho;
- {float lum=dot(col,vec3(.299,.587,.114));col=mix(vec3(lum),col,brilho>1.01?1.16:1.05);}
+ {float lum=dot(col,vec3(.299,.587,.114));col=mix(vec3(lum),col,brilho>1.01?1.19:1.05);}
  if(brilho>1.01){col=mix(col,col/(col+vec3(.38))*1.16,.75); // v83: ombro mais forte, branco ~0,95 sem estourar e médios vivos
   col=mix(col,sqrt(max(col,vec3(0.))),.09); // v95: sombras mais legiveis no reflexo, branco segue ~0,95
-  if(length(norm.xyz)>.1)col+=pow(1.-abs(normalize(norm.xyz).z),3.)*.14*vec3(.55,.85,1.);}
+  if(length(norm.xyz)>.1)col+=pow(1.-abs(normalize(norm.xyz).z),3.)*.17*vec3(.55,.85,1.) // v99: contorno luminoso mais presente no reflexo;}
  col=mix(col,fundo,smoothstep(-.02,.12,prof2)*nevoa);
  gl_FragColor=vec4(col,1.);}`;
 const pr=gl.createProgram();[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]].forEach(([tp,src])=>{const h=gl.createShader(tp);gl.shaderSource(h,src);gl.compileShader(h);gl.attachShader(pr,h)});

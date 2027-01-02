@@ -70,7 +70,7 @@ let ultimo=0;addEventListener('error',()=>{if(Date.now()-ultimo<5000)return;ulti
 </script>
 
 <div id="capa" class="ap"><h1>Porto do Açu em 3D</h1><p>Holografia dos terminais de São João da Barra (RJ).<br><b>Modelo esquemático de visualização, não é carta náutica.</b><br>Medidas e coordenadas vêm de documentos publicados; a forma de prédios e equipamentos é ilustrativa.</p>
-<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 54 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
+<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 55 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
 <div id="leg" class="ap" hidden></div><div id="nav" class="ap" hidden><button id="ant">‹ Voltar</button><button id="sair">Sair</button><button id="prox">Avançar ›</button></div>
 <script>
 (()=>{const $=i=>document.getElementById(i);
@@ -286,7 +286,7 @@ const E=(tag,txt,pai=F)=>{const e=document.createElement(tag);if(txt)e.textConte
 function metodologia(){F.innerHTML='';F.hidden=false;E('h2','Metodologia');E('p','Modelo esquemático de visualização, não é carta náutica.');
  E('h3','Fontes');TEXTOS.fontes.forEach(x=>E('p','• '+x));for(const[t,k]of[['Dado publicado','publicado'],['Esquemático','esquematico'],['Falta de dado oficial','falta']]){E('h3',t);E('p',TEXTOS[k])}
  E('h3','T1 e T2');const tb=E('table');TAB.forEach((l,i)=>{const tr=E('tr','',tb);l.forEach(c=>E(i?'td':'th',c,tr))});
- E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v54): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
+ E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v55): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
 const b=E('button','Metodologia',$('capa'));b.onclick=metodologia;F.style.zIndex=24;
 // busca e link direto
 const nomes=()=>T.flatMap(t=>(t.nomes||[]).filter(n=>!/^(N |\d$)/.test(n[0])).map(n=>[n[0],t.n]));
@@ -312,13 +312,19 @@ if(location.hash.length>1){const h=location.hash;history.replaceState(null,'',lo
 })();
 </script>
 
-<div id="holo" hidden><div id="hdica" hidden>Toque na tela para pausar ou sair</div><div id="hb" hidden><button aria-pressed="true">❚❚ Pausar rotação</button><button>Sair do holograma</button><button>‹ Voltar</button><button>Concluir ›</button></div></div>
+<div id="holo" hidden><div id="hdica" hidden>Toque na tela para pausar · Sair fica no canto superior direito</div><button id="hsair">Sair do holograma</button><div id="hb" hidden><button aria-pressed="true">❚❚ Pausar rotação</button><button>‹ Voltar</button><button>Concluir ›</button></div></div>
 <script>
 // holograma: camada própria que recebe qualquer toque e mostra os controles por alguns segundos
-(()=>{const $=i=>document.getElementById(i),H=$('holo'),B=$('hb'),[gi,sai,vol,fim]=B.children;let t=0,antes=false;
-const mostrar=()=>{$('hdica').hidden=true;const ap=!$('nav').hidden;vol.hidden=fim.hidden=!ap;gi.textContent=girar?'❚❚ Pausar rotação':'▶ Retomar rotação';gi.setAttribute('aria-pressed',girar);B.hidden=false;clearTimeout(t);t=setTimeout(()=>B.hidden=true,6000)};
+(()=>{const $=i=>document.getElementById(i),H=$('holo'),B=$('hb'),[gi,vol,fim]=B.children,sai=$('hsair');let t=0,antes=false;
+// v55: o Sair fica sempre visível e clicável no canto (fora do grupo que some após
+// alguns segundos); qualquer toque na camada ou movimento do mouse traz os controles
+// de volta e reinicia o prazo, sem depender de teclado — pensando no celular.
+const mostrar=()=>{$('hdica').hidden=true;const ap=!$('nav').hidden;vol.hidden=fim.hidden=!ap;gi.textContent=girar?'❚❚ Pausar rotação':'▶ Retomar rotação';gi.setAttribute('aria-pressed',girar);B.hidden=false;clearTimeout(t);t=setTimeout(()=>B.hidden=true,8000)};
 const sair=()=>{if(plano)return;$('modo').click();girar=false;document.body.classList.remove('limpo');H.hidden=true;$('bv').textContent='Holograma'};
-H.addEventListener('click',e=>{if(e.target===H||e.target===B)mostrar()});
+H.addEventListener('pointerdown',e=>{if(e.target===sai)return;mostrar()});
+H.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&B.hidden)mostrar()});
+B.addEventListener('mouseenter',()=>clearTimeout(t));
+B.addEventListener('mouseleave',()=>{clearTimeout(t);t=setTimeout(()=>B.hidden=true,8000)});
 gi.onclick=()=>{girar=!girar;mostrar()};sai.onclick=sair;vol.onclick=()=>{$('ant').click()};fim.onclick=()=>$('prox').click();
 addEventListener('keydown',e=>{if(e.key==='Escape')sair()});
 $('prox').addEventListener('click',()=>setTimeout(()=>{if($('nav').hidden&&!$('final').hidden)sair()},0));

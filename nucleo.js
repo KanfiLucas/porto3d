@@ -508,7 +508,12 @@ function rotulos(a,W,L){const t=T[atual],fonte=t.nomes||(t.n.startsWith('Porto')
    // 2025 na coordenada oficial), mas a caixa opaca cobria ~3 km na escala inicial do
    // VTS e escondia o canal estreito, parecendo terra. Sem caixa: só o texto com sombra
    // forte, centrado no marcador, área de toque preservada pelo padding transparente.
-   e.style.cssText=n.startsWith('F11')
+   // v55: no VTS livre o canal de 300 m tem ~4 px na escala inicial, então nenhum
+   // rótulo legível cabe inteiro sobre a água sem descolar do marcador; o texto ficou
+   // menor e acima do marcador (norte no enquadramento inicial), longe da margem sul.
+   e.style.cssText=n==='F11'
+    ?'position:absolute;transform:translate(-50%,-150%);width:max-content;max-width:42vw;text-align:center;background:transparent;border:none;padding:10px;font-size:10px;color:#ffe9a8;font-weight:700;text-shadow:0 0 4px #000,0 0 4px #000,0 1px 2px #000'
+    :n.startsWith('F11')
     ?'position:absolute;transform:translate(-50%,-50%);width:max-content;max-width:42vw;text-align:center;background:transparent;border:none;padding:8px 10px;color:#ffe9a8;font-weight:700;text-shadow:0 0 4px #000,0 0 4px #000,0 1px 2px #000'
     :'position:absolute;transform:translate(-50%,-160%);width:max-content;max-width:42vw;text-align:center;background:#04202ccc;border:1px solid #3bd;border-radius:6px;padding:2px 6px;color:#eaffff';return[e,x,z]});lista2.forEach(q=>rot.append(q[0]))}
  const k=(cvW||cv.clientWidth)/cv.width,e=EP,co=Math.cos(a),si=Math.sin(a);

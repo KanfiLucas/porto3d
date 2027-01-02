@@ -89,7 +89,7 @@ span.alvo{border:2px solid #5fe0f0!important;background:#0e6f8a!important}#folha
 body.holo #topo,body.holo #barra,body.holo #leg,body.holo #nav,body.holo #bussola,body.holo #escala,body.holo #dicag,body.holo #zm{visibility:hidden!important}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #5fe0f0;outline-offset:2px}
 #hdica{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:21;font:12px system-ui;color:#cfe;background:#0009;padding:5px 10px;border-radius:12px;pointer-events:none}#hdica[hidden]{display:none}
-#holo #hb button:nth-child(n+3){display:none}#dicag{bottom:calc(140px + env(safe-area-inset-bottom))!important}#escala{bottom:calc(100px + env(safe-area-inset-bottom))!important}
+#holo #hb button[hidden]{display:none}#dicag{bottom:calc(140px + env(safe-area-inset-bottom))!important}#escala{bottom:calc(100px + env(safe-area-inset-bottom))!important}
 #barra{border-top:2px solid #2a8fa8;background:#04101cee!important}#barra button{background:#0a2a38!important;min-height:48px}span[style*=absolute]{border-color:#2a8fa8!important}#folha{border-top-color:#2a8fa8!important}#folha h3{color:#7fdcf0!important}
 #credito{max-width:66%!important;font-size:9px!important}#sug button{display:block;width:100%;margin:3px 0;text-align:left}
 
@@ -137,3 +137,12 @@ span[style*=absolute]{font-size:10.5px!important;padding:1px 5px!important;backg
 body:has(#capa:not([hidden])) #barra,body:has(#capa:not([hidden])) #topo,body:has(#capa:not([hidden])) #bussola,body:has(#capa:not([hidden])) #credito,body:has(#capa:not([hidden])) #escala,body:has(#capa:not([hidden])) #zm,body:has(#capa:not([hidden])) #dicag{display:none!important}
 #folha{background:#061826c4!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #escala{background-image:linear-gradient(#5fe0f0,#5fe0f0),linear-gradient(#5fe0f0,#5fe0f0),linear-gradient(#5fe0f0,#5fe0f0);background-size:2px 9px,2px 9px,100% 3px;background-position:left bottom,right bottom,left bottom;background-repeat:no-repeat}
+
+/* bloco 21 */
+/* v55: Sair do holograma sempre visivel/clicavel no canto; painel mais translucido */
+#hsair{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:22;font:15px system-ui;min-height:44px;padding:0 14px;color:#eaffff;background:#0a2a38b3;border:1px solid #2a8fa8;border-radius:10px;opacity:.75}
+#hsair:hover,#hsair:focus-visible,#hsair:active{opacity:1}
+#folha{background:#0618268c!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);text-shadow:0 1px 3px #000}
+#folha button{background:#0a2a38ad}
+#folha button.atual{background:#11566bd9}
+#folha input{background:#04101cd9}

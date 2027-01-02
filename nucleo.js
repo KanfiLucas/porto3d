@@ -68,9 +68,12 @@ if(plano)base.forEach((p,i)=>{const n=base[(i+1)%base.length],o=q=>[x+(q[0]-x)*1
  if(plano)for(let u=.16;u<.74;u+=.08)for(const k of[-1,1]){box(a+u*L,5,z+k*(w+1.2),6,9,2.4,[25,28,32]);box(a+u*L,h,z+k*(w-2),3,3,3,[240,200,40])}
  box(a+L*.095,h+32,z,L*.05,6,B*.98,[235,240,245]);cil(a+L*.045,h,z,11,44,[255,160,40],12);box(a+L*.1,h+38,z,2,18,2,[220,220,220]);box(x+L*.47,h,z,2,14,2,[220,220,220]);
  if(plano){box(a+L*.9,h,z,L*.05,5,B*.4,[90,100,115]);for(const k of[-1,1]){cil(a+L*.9,h+5,z+k*B*.22,5,4,[255,195,40],10);box(a+L*.13,h+24,z+k*(w-1),L*.07,5,4,[255,120,40])}} // guincho de âncora e baleeiras
- if(tipo=='minerio')for(let i=0;i<7;i++)box(a+L*(.2+i*.095),h,z,L*.07,4,B*.6,[230,150,70]);
- if(tipo=='oleo'){box(x+L*.03,h,z,L*.68,3,5,[255,220,90]);for(let i=0;i<4;i++)box(a+L*(.28+i*.14),h,z,6,7,B*.7,[200,200,120])}
- if(tipo=='gas')for(let i=0;i<4;i++){const cx=a+L*(.27+i*.15);cil(cx,h,z,B*.7,16,[210,230,255]);cil(cx,h+16,z,B*.45,7,[240,250,255])}
+ if(tipo=='minerio')for(let i=0;i<7;i++){box(a+L*(.2+i*.095),h,z,L*.07,4,B*.6,[230,150,70]);
+  if(plano){box(a+L*(.2+i*.095),h+4,z,L*.072,1,B*.62,[190,110,55]);for(const k of[-1,1])box(a+L*(.2+i*.095),h,z+k*B*.34,L*.075,2,2,[90,95,105])}} // tampas das escotilhas e trilhos
+ if(tipo=='oleo'){box(x+L*.03,h,z,L*.68,3,5,[255,220,90]);for(let i=0;i<4;i++)box(a+L*(.28+i*.14),h,z,6,7,B*.7,[200,200,120]);
+  if(plano){box(x,h,z-B*.28,16,8,10,[190,195,205]);for(let i=0;i<3;i++)cil(x-6+i*6,h+8,z-B*.28,3.4,5,[90,220,255],10);box(x,h+3,z-B*.14,3,3,B*.3,[255,220,90])}} // manifold central
+ if(tipo=='gas')for(let i=0;i<4;i++){const cx=a+L*(.27+i*.15);cil(cx,h,z,B*.7,16,[210,230,255]);cil(cx,h+16,z,B*.45,7,[240,250,255]);
+  if(plano)cil(cx,h+8,z,B*.72,1.4,[120,170,220],16)} // faixa dos tanques esféricos
  if(tipo=='apoio'){box(q-L*.12,h,z,L*.14,26,B*.8,[235,240,245]);box(a+L*.4,h,z,L*.4,3,B*.7,[120,200,140]);box(a+L*.4,h,z,7,30,7,[255,210,60]);box(a+L*.47,h+30,z,L*.16,4,5,[255,210,60])}
  if(tipo=='carga')for(let i=0;i<4;i++){box(a+L*(.27+i*.15),h,z,26,8,B*.65,[60,190,140]);box(a+L*(.35+i*.15),h,z,7,28,7,[255,210,60])}
 }

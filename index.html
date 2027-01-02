@@ -582,7 +582,7 @@ let ultimo=0;addEventListener('error',()=>{if(Date.now()-ultimo<5000)return;ulti
 #capa{inset:0;background:#000e;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px}#capa h1{font-size:28px;margin:0 0 8px}#capa p{max-width:420px;line-height:1.45}
 #leg{top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#000d,#0000);pointer-events:none}#leg b{font-size:19px;display:block;margin-bottom:4px}#nav{bottom:0;left:0;right:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.ap[hidden],#capa[hidden]{display:none}</style>
 <div id="capa" class="ap"><h1>Porto do Açu em 3D</h1><p>Holografia dos terminais de São João da Barra (RJ).<br><b>Modelo esquemático de visualização, não é carta náutica.</b><br>Medidas e coordenadas vêm de documentos publicados; a forma de prédios e equipamentos é ilustrativa.</p>
-<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 31 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
+<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 32 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
 <div id="leg" class="ap" hidden></div><div id="nav" class="ap" hidden><button id="ant">‹ Voltar</button><button id="sair">Sair</button><button id="prox">Avançar ›</button></div>
 <script>
 (()=>{const $=i=>document.getElementById(i);
@@ -973,14 +973,14 @@ span.alvo{border:2px solid #5fe0f0!important;background:#0e6f8a!important}#folha
 const TEXTOS={fontes:['Porto do Açu: Procedimento VTS PO.PA.COR.005, 2025 (boias, fundeios, área VTS)','Números da legenda e da linha do tempo: fontes e anos indicados na tela Linha do tempo (ANTAQ via companhia, NPCP-CPM 2023, Anglo American 2025, IBRAM 2025, entre outras), não conferidos pelo app','Porto do Açu: Parâmetros Operacionais, fev/2026 (berços e navios-tipo)','Ferroport: Informações Portuárias, jun/2025 (T-ORE e T1)','Limite municipal de base IBGE (municipal-brazilian-geodata), simplificado','Satélite: EOxCloudless 2025 (CC BY-NC-SA 4.0, uso não comercial), by EOX, dados Copernicus Sentinel, cerca de 10 m por pixel. Uso atual educacional e gratuito; uso comercial exigiria licença da EOX ou base própria do Copernicus'],
 publicado:'Medidas de berços e navios-tipo e coordenadas de boias, faroletes e fundeios.',esquematico:'Prédios, tanques, guindastes, barcos, alturas, ponte, quebra-mar e traçados tracejados.',falta:'Plantas das instalações, costa em detalhe e imagem atual de alta resolução.',
 comparativo:[['','T1','T2'],['Onde','Mar aberto','Canal para dentro do continente'],['Canal de acesso','cerca de 18,5 km × 280 m, 24,5 m','cerca de 4,6 km × 300 m, 14,5 m'],['Destaques','Minério (T-ORE) e petróleo (T-OIL)','Multicargas, gás e bases de apoio']],
-versoes:['31: F11 ancorado no marcador no VTS, chão de satélite sem retângulo de baixa resolução (profundidade), layout mais leve (subtítulo expansível, aviso discreto, painel com véu leve, busca na barra) e aproximação mais suave com limites por cena e escala constante','30: aproximação só no modo plano (pinça/rolagem não alteram o zoom ao voltar do holograma) e pinça sem salto ao apoiar o segundo dedo','29: cabeçalhos de cena com fonte e data (Molhe Sul, GO Tratch, Aliseo, Intermoor e B-Port)','28: layout reorganizado (cena protagonista, informação secundária sob demanda, respiro e hierarquia no celular e no desktop) e aproximação refeita (pinça/rolagem/botões suaves e ancorados no ponto tocado, limites por tipo de cena, mover com dois dedos e recentrar suave)','27: paleta institucional azul-marinho/ciano (ícone mantido), base de satélite só 2025 (removida a foto de 2016 e a alternância, a pedido do Lucas), rótulo do F11 sobre o canal interno no VTS e na cena 2, cache de tiles renovado e fundo do mapa em zoom mais próximo','26: consistência de dados (FSRU × metaneiro, canal/bacia do T1 com divergência, ponte 3,1 km, NOV/TLA a conferir, fontes e datas na legenda e na metodologia)','25: desempenho (pré-carga de satélite menor e adiada, economia de dados) e acessibilidade (movimento reduzido, foco visível, descrição do modelo)','24: remoção de trecho de tiles externo sem uso, T-MULT com dois Panamax, números datados/conferir, capa com satélite 2025, F11 no VTS, escala e dica do holograma','23: satélite 2025 e 2016, dossiê, linha do tempo, funções dos fundeios','22: saída do holograma, ponte até a costa, escala nas maquetes','21: holograma limpo, busca, links, metodologia','20: sem chave de API, holograma só em maquetes','19: fichas em todas as cenas','18: toque num nome para saber mais','17: aviso de app salvo'],
+versoes:['32: mover depois de aproximar em todas as cenas (arrastar desloca mapas e maquetes, limite de pan proporcional ao zoom, rótulos não interceptam o arrastar)','31: F11 ancorado no marcador no VTS, chão de satélite sem retângulo de baixa resolução (profundidade), layout mais leve (subtítulo expansível, aviso discreto, painel com véu leve, busca na barra) e aproximação mais suave com limites por cena e escala constante','30: aproximação só no modo plano (pinça/rolagem não alteram o zoom ao voltar do holograma) e pinça sem salto ao apoiar o segundo dedo','29: cabeçalhos de cena com fonte e data (Molhe Sul, GO Tratch, Aliseo, Intermoor e B-Port)','28: layout reorganizado (cena protagonista, informação secundária sob demanda, respiro e hierarquia no celular e no desktop) e aproximação refeita (pinça/rolagem/botões suaves e ancorados no ponto tocado, limites por tipo de cena, mover com dois dedos e recentrar suave)','27: paleta institucional azul-marinho/ciano (ícone mantido), base de satélite só 2025 (removida a foto de 2016 e a alternância, a pedido do Lucas), rótulo do F11 sobre o canal interno no VTS e na cena 2, cache de tiles renovado e fundo do mapa em zoom mais próximo','26: consistência de dados (FSRU × metaneiro, canal/bacia do T1 com divergência, ponte 3,1 km, NOV/TLA a conferir, fontes e datas na legenda e na metodologia)','25: desempenho (pré-carga de satélite menor e adiada, economia de dados) e acessibilidade (movimento reduzido, foco visível, descrição do modelo)','24: remoção de trecho de tiles externo sem uso, T-MULT com dois Panamax, números datados/conferir, capa com satélite 2025, F11 no VTS, escala e dica do holograma','23: satélite 2025 e 2016, dossiê, linha do tempo, funções dos fundeios','22: saída do holograma, ponte até a costa, escala nas maquetes','21: holograma limpo, busca, links, metodologia','20: sem chave de API, holograma só em maquetes','19: fichas em todas as cenas','18: toque num nome para saber mais','17: aviso de app salvo'],
 perguntas:{'Mapa real – área':'Onde os navios fundeiam?','Mapa real – canais':'Qual canal cada terminal usa?','Mapa real – estruturas':'O que há no T1?','Complexo':'Onde ficam T1 e T2?','':'Onde atraca e o que cada estrutura faz?'}};
 (()=>{const $=i=>document.getElementById(i),F=$('folha');
 const E=(tag,txt,pai=F)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;pai.append(e);return e};
 function metodologia(){F.innerHTML='';F.hidden=false;E('h2','Metodologia');E('p','Modelo esquemático de visualização, não é carta náutica.');
  E('h3','Fontes');TEXTOS.fontes.forEach(x=>E('p','• '+x));for(const[t,k]of[['Dado publicado','publicado'],['Esquemático','esquematico'],['Falta de dado oficial','falta']]){E('h3',t);E('p',TEXTOS[k])}
  E('h3','T1 e T2');const tb=E('table');TEXTOS.comparativo.forEach((l,i)=>{const tr=E('tr','',tb);l.forEach(c=>E(i?'td':'th',c,tr))});
- E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v31): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
+ E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v32): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
 const b=E('button','Metodologia',$('capa'));b.onclick=metodologia;F.style.zIndex=24;
 // busca e link direto
 const nomes=()=>T.flatMap(t=>(t.nomes||[]).filter(n=>!/^(N |\d$)/.test(n[0])).map(n=>[n[0],t.n]));
@@ -1104,7 +1104,7 @@ span[style*=absolute]{font-size:10.5px!important;padding:1px 5px!important;backg
 (()=>{const $=i=>document.getElementById(i),reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let zAlvo=zoom,zAplicado=zoom,anc=[0,0],voltando=false,prevD=0,prevC=null;
 const lim=()=>T[atual].n.includes('estruturas')?[.45,4.5]:T[atual].mapa?[.45,6]:[.45,3.2];
-const trava=()=>{const mx=cv.width*.95,my=cv.height*.95;px0=Math.max(-mx,Math.min(mx,px0));py0=Math.max(-my,Math.min(my,py0))};
+const trava=()=>{const mx=cv.width*Math.max(1,zoom),my=cv.height*Math.max(1,zoom);px0=Math.max(-mx,Math.min(mx,px0));py0=Math.max(-my,Math.min(my,py0))};
 const aplicar=f=>{px0=anc[0]-f*(anc[0]-px0);py0=anc[1]-f*(anc[1]-py0);zoom*=f;zAplicado=zoom;trava()};
 const pedir=(f,cx=0,cy=0)=>{if(!plano)return;const[mi,ma]=lim();zAlvo=Math.max(mi,Math.min(ma,zAlvo*f));anc=[cx,cy];voltando=false;if(reduz&&zoom)aplicar(zAlvo/zoom)};
 const ponto=e=>{const k=cv.width/(cv.clientWidth||innerWidth);return[(e.clientX-innerWidth/2)*k,(e.clientY-innerHeight/2)*k,k]};
@@ -1116,7 +1116,7 @@ cv.onpointermove=e=>{const p=dedos.get(e.pointerId);if(!p)return;const dx=e.clie
  if(dedos.size>1){const[a,b]=[...dedos.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2],k=cv.width/(cv.clientWidth||innerWidth);
   if(prevD&&prevC){pedir(d/prevD,(c[0]-innerWidth/2)*k,(c[1]-innerHeight/2)*k);if(plano){px0+=(c[0]-prevC[0])*k;py0+=(c[1]-prevC[1])*k;trava()}}
   prevD=d;prevC=c;dist=d;moveu=99}
- else if(plano&&T[atual].mapa&&zoom>1.25){const k=cv.width/(cv.clientWidth||innerWidth);px0+=dx*k;py0+=dy*k;trava()}
+ else if(plano&&zoom>1.05){const k=cv.width/(cv.clientWidth||innerWidth);px0+=dx*k;py0+=dy*k;trava()}
  else{yaw+=dx*.006;if(plano)incl=Math.max(.15,Math.min(1.5,incl+dy*.005))}};
 const fim=e=>{dedos.delete(e.pointerId);if(dedos.size<2){prevD=0;prevC=null}dist=0};
 cv.onpointerup=e=>{const era=dedos.size;fim(e);if(era&&!dedos.size&&moveu<8)$('ui').classList.toggle('off')};
@@ -1152,6 +1152,18 @@ sp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefa
 const bb=document.createElement('button');bb.id='bbusca';bb.textContent='⌕ Buscar';bb.setAttribute('aria-label','Buscar estrutura');
 bb.onclick=()=>{if($('folha').hidden)$('bc').click();setTimeout(()=>{const b=$('busca');if(b)b.focus()},80)};
 $('barra').append(bb)})();
+</script>
+
+<script>
+// v32: arrastar comecando num rotulo tambem move a cena; toque curto continua abrindo a ficha
+(()=>{const c=document.querySelector('canvas');
+for(const tipo of['pointerdown','pointermove','pointerup','pointercancel'])
+ rot.addEventListener(tipo,e=>{if(e.target!==rot&&c['on'+tipo])c['on'+tipo](e)});
+// subtitulo: arrastar nao expande; so o toque curto alterna
+const sp=document.getElementById('topo').lastChild;let ini=null;
+sp.addEventListener('pointerdown',e=>ini=[e.clientX,e.clientY]);
+sp.addEventListener('click',e=>{if(ini&&Math.hypot(e.clientX-ini[0],e.clientY-ini[1])>8){e.stopImmediatePropagation();e.preventDefault()}ini=null},true);
+const dg=document.getElementById('dicag');if(dg)dg.textContent='Arraste para mover · pinça ou rolagem: aproximar · toque num nome: ficha'})();
 </script>
 </body>
 </html>

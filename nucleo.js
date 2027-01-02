@@ -120,6 +120,7 @@ function longo(x0,x1,y,z,h,w,c){const n=Math.ceil((x1-x0)/50),p=(x1-x0)/n;for(le
  if(plano&&y>=8&&w>=12)for(let i=0;i<=n*2;i++)for(const k of[-.38,.38])box(x0+p*i/2,0,z+k*w,2.5,y,2.5,[95,105,115])
  if(plano&&y>=8&&w>=15)for(let i=1;i<n;i+=2){box(x0+p*i,y+h,z+w*.45,1.4,20,1.4,[150,160,170]);box(x0+p*i,y+h+20,z+w*.4,5,2,4,[255,245,190])}}
 function ponte(x0,x1,t){longo(x0,x1,11,0,4,16,[170,185,195]);longo(x0,x1,17,-4,3,4,[230,120,40]);
+ if(plano){box((x0+x1)/2,15,7.5,x1-x0,1.2,1.2,[200,205,212]);for(let x=x0+20;x<x1;x+=60){box(x,15,6,1.4,16,1.4,[150,160,170]);box(x,31,3.5,5,2.2,4,[255,245,190])}} // guarda-corpo e postes da ponte (ilustrativos)
  for(let x=x0;x<x1;x+=45)box(x,0,0,5,11,13,[90,110,125]);
  for(let i=0;i<(x1-x0)/40;i++)box(x0+(i*40+t*18)%(x1-x0),20,-4,11,3,4,[255,90,50])}
 function rebocadores(x){longo(x-85,x+85,11,30,5,22,[150,165,175]);

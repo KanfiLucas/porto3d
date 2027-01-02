@@ -71,7 +71,7 @@ let ultimo=0;addEventListener('error',()=>{if(Date.now()-ultimo<5000)return;ulti
 </script>
 
 <div id="capa" class="ap"><h1>Porto do Açu em 3D</h1><p>Holografia dos terminais de São João da Barra (RJ).<br><b>Modelo esquemático de visualização, não é carta náutica.</b><br>Medidas e coordenadas vêm de documentos publicados; a forma de prédios e equipamentos é ilustrativa.</p>
-<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 73 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
+<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 74 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
 <div id="leg" class="ap" hidden></div><div id="nav" class="ap" hidden><button id="ant">‹ Voltar</button><button id="sair">Sair</button><button id="prox">Avançar ›</button></div>
 <script>
 (()=>{const $=i=>document.getElementById(i);
@@ -247,7 +247,7 @@ const F=[[/^Píer \(442/,P,'Píer de minério de 442 × 25 m, com dois berços (
 [/^Canal|^Acesso/,D,'Canal de acesso marcado por boias de coordenadas publicadas. A linha que as liga é aproximada.'],
 [/^Atracação/,P,'Molhe Sul: atracação para navios de até 230 × 34 m. Fonte: Parâmetros Operacionais do porto, fev/2026.'],
 [/^Embarcação/,P,'GO Tratch, berço 1: embarcações de até 91,1 × 25 m. Fonte: Parâmetros Operacionais, fev/2026. O barco desenhado é representativo.'],
-[/^Tancagem/,P,'Tancagem do TLA em implantação: 11 tanques, 38,6 mil m³ na primeira fase e licenciamento para 108 mil m³ (Vast), expansível a 300 mil; em dez/2026 o terminal estava pronto, com primeiras operações previstas para a virada do ano e contratos âncora Vibra/efen de cerca de 30 mil m³ (BNamericas, dez/2026) — confirmação pública de início a conferir. Tanques desenhados são ilustrativos.'],
+[/^Tancagem/,P,'Tancagem do TLA em implantação: 11 tanques, 38,6 mil m³ na primeira fase e licenciamento para 108 mil m³ (Vast), expansível a 300 mil; em 4/dez/2026 estava em comissionamento final, com inauguração prevista para as semanas seguintes, três contratos assinados (Vibra e efen entre eles, cerca de 30 mil m³) e testes de fornecimento de biocombustível a rebocadores já iniciados (Datamar News, 4/dez/2026; BNamericas, dez/2026) — confirmação pública do início regular a conferir. Tanques desenhados são ilustrativos.'],
 [/^Berço [12]$/,P,'TLA: o berço 1 recebe navios-tanque de até 185 × 33 m; o berço 2, apoio de até 95 × 20 m. Fonte: Parâmetros Operacionais, fev/2026.'],
 [/^FSRU|^Metaneiro/,P,'Metaneiro-tipo: 300 × 52 m, calado 11,7 m (Parâmetros Operacionais, fev/2026; conferir vigência). FSRU BW Magna: 294 m de comprimento, atracada no molhe norte do T2. Desenho ilustrativo.'],
 [/^Dársenas/,P,'A B-Port prevê 9 dársenas (slips) de 25,2 m de largura ao final da implantação (ECO/Chouest) e os Parâmetros Operacionais do Porto do Açu (nov/2025) já listam os slips 1–9 com calados de 6,3 a 7,6 m; o estágio físico atual é a conferir. A forma desenhada é ilustrativa.'],
@@ -296,7 +296,7 @@ const E=(tag,txt,pai=F)=>{const e=document.createElement(tag);if(txt)e.textConte
 function metodologia(){F.innerHTML='';F.hidden=false;E('h2','Metodologia');E('p','Modelo esquemático de visualização, não é carta náutica.');
  E('h3','Fontes');TEXTOS.fontes.forEach(x=>E('p','• '+x));for(const[t,k]of[['Dado publicado','publicado'],['Esquemático','esquematico'],['Falta de dado oficial','falta']]){E('h3',t);E('p',TEXTOS[k])}
  E('h3','T1 e T2');const tb=E('table');TAB.forEach((l,i)=>{const tr=E('tr','',tb);l.forEach(c=>E(i?'td':'th',c,tr))});
- E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v73): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
+ E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v74): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
 const b=E('button','Metodologia',$('capa'));b.onclick=metodologia;F.style.zIndex=24;
 // busca e link direto
 const nomes=()=>T.flatMap(t=>(t.nomes||[]).filter(n=>!/^(N |\d$)/.test(n[0])).map(n=>[n[0],t.n]));

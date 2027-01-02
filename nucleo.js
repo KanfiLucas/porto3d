@@ -503,8 +503,15 @@ if(length(norm.xyz)>.1){vec3 N=normalize(norm.xyz);
 // v104: o fechamento da linha do rim estava dentro do comentario do FS desde a v99;
 // o shader nao compilava, o programa nao linkava e o canvas ficava vazio com a
 // interface viva (rotulos DOM). A bancada de cenas agora reprova esse sintoma.
-const pr=gl.createProgram();[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]].forEach(([tp,src])=>{const h=gl.createShader(tp);gl.shaderSource(h,src);gl.compileShader(h);gl.attachShader(pr,h)});
-gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))console.error('Porto 3D: shader nao linkou',gl.getProgramInfoLog(pr));gl.useProgram(pr);const bufPrincipal=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bufPrincipal);gl.enable(gl.DEPTH_TEST);
+// v106: programa com reserva — se o shader principal nao compilar/linkar neste
+// aparelho, usa um fragmento simples (cor chapada) em vez de canvas vazio.
+function programa(fs){const p=gl.createProgram();let ok=true;
+ for(const[tp,src]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(tp);gl.shaderSource(h,src);gl.compileShader(h);
+  if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)){ok=false;console.error('Porto 3D: shader nao compilou',gl.getShaderInfoLog(h))}gl.attachShader(p,h)}
+ gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){ok=false;console.error('Porto 3D: programa nao linkou',gl.getProgramInfoLog(p))}
+ return ok?p:null}
+const pr=programa(FS)||programa('precision mediump float;varying vec3 cor;varying vec4 norm;varying float prof2;uniform float brilho,nevoa;uniform vec3 fundo;void main(){gl_FragColor=vec4(cor*brilho,1.);}');
+gl.useProgram(pr);const bufPrincipal=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bufPrincipal);gl.enable(gl.DEPTH_TEST);
 const atrPrincipal=[['p',3,0],['c',3,12],['n',4,24]].map(([n,tam,off])=>[gl.getAttribLocation(pr,n),tam,off]);
 // v63: o chao de satelite (mapa.js) usa outro programa e os atributos 6/7 e altera
 // estado global do WebGL; religar programa, buffer e atributos principais a cada

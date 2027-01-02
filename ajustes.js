@@ -71,3 +71,12 @@ b.id='binicio';b.textContent='⌂ Início';b.setAttribute('aria-label','Voltar �
 b.onclick=()=>{$('folha').hidden=true;$('final').hidden=true;$('nav').hidden=true;$('leg').hidden=true;$('barra').hidden=true;$('topo').hidden=true;$('credito').hidden=true;$('capa').hidden=false;
  history.pushState(null,'',location.pathname)};
 $('barra').prepend(b)})();
+
+// v53: acessibilidade — botoes Cenas/Legenda anunciam a abertura do painel
+(()=>{const $=i=>document.getElementById(i),F=$('folha');let ultimo=null;
+for(const id of['bc','bl']){const b=$(id);if(!b)continue;
+ b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-expanded','false');
+ b.addEventListener('click',()=>ultimo=b)}
+new MutationObserver(()=>{for(const id of['bc','bl']){const b=$(id);
+ if(b)b.setAttribute('aria-expanded',String(!F.hidden&&b===ultimo))}})
+ .observe(F,{attributes:true,attributeFilter:['hidden']})})();

@@ -77,7 +77,7 @@ span[style*=absolute]{pointer-events:auto;cursor:pointer;padding:6px 8px;margin:
 
 /* bloco 14 */
 #dicag{position:fixed;left:10px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:11;font:12px system-ui;color:#eaffff;background:#061826cc;padding:5px 9px;border-radius:8px;pointer-events:none}#dicag[hidden]{display:none}
-#capa{background:linear-gradient(#04101cd9,#02121fb8 55%,#04101ce6),url('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/12/2302/1581.jpg') center/cover no-repeat,#04101c!important}#capa button{min-height:48px;margin:5px}#capa #ini{background:#0e6f8a;border-color:#7ff3ff}
+#capa{background:linear-gradient(#04101cf2,#02121fe8 55%,#04101cf7),url('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/12/2302/1581.jpg') center/cover no-repeat,#04101c!important}#capa button{min-height:48px;margin:5px}#capa #ini{background:#0e6f8a;border-color:#7ff3ff}
 #folha{padding-bottom:48px!important;background:linear-gradient(#061826 92%,#2a8fa8)!important}#folha input{width:100%;box-sizing:border-box;font:16px system-ui;padding:11px;border-radius:10px;border:1px solid #2a8fa8;background:#04101c;color:#fff}
 span.alvo{border:2px solid #5fe0f0!important;background:#0e6f8a!important}#folha table{border-collapse:collapse;width:100%;font-size:13px}#folha td,#folha th{border:1px solid #2a8fa8;padding:5px;text-align:left}
 

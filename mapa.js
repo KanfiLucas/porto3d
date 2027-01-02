@@ -30,8 +30,8 @@ const SAT={},AREAS={'Mapa real – área VTS':[-40.93,-21.82,11],'Mapa real – 
 const ANO=2025;try{localStorage.removeItem('holo-ano')}catch(e){} // base unica EOX 2025 (a alternancia 2016/2025 foi removida na v27)
 const CREDITO=()=>'EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0, uso não comercial · ~10 m/pixel';
 const GLc=document.querySelector('canvas').getContext('webgl'),TEX=new Map(),SOMBRAS=[];function textura(z,x,y,pre){const id=ANO+'/'+z+'/'+x+'/'+y;let t=TEX.get(id);if(t){if(!pre&&t.i&&!t.ok)t.i.fetchPriority='high';return t}t={ok:false};TEX.set(id,t);const i=new Image();t.i=i;i.decoding='async';i.fetchPriority=pre?'low':'high';window.pend=(window.pend||0)+1;const fim=()=>window.pend--;i.addEventListener('load',fim);i.addEventListener('error',fim);i.crossOrigin='anonymous';
- i.onload=()=>{if(i.naturalWidth<128){setTimeout(()=>TEX.delete(id),3000);return}t.t=GLc.createTexture();GLc.bindTexture(GLc.TEXTURE_2D,t.t);GLc.texImage2D(GLc.TEXTURE_2D,0,GLc.RGB,GLc.RGB,GLc.UNSIGNED_BYTE,i);for(const[p,v]of[[GLc.TEXTURE_WRAP_S,GLc.CLAMP_TO_EDGE],[GLc.TEXTURE_WRAP_T,GLc.CLAMP_TO_EDGE],[GLc.TEXTURE_MIN_FILTER,GLc.LINEAR],[GLc.TEXTURE_MAG_FILTER,GLc.LINEAR]])GLc.texParameteri(GLc.TEXTURE_2D,p,v);t.ok=true};
- i.onerror=()=>{setTimeout(()=>TEX.delete(id),8000)};
+ i.onload=()=>{if(i.naturalWidth<128){setTimeout(()=>TEX.delete(id),1500);return}t.t=GLc.createTexture();GLc.bindTexture(GLc.TEXTURE_2D,t.t);GLc.texImage2D(GLc.TEXTURE_2D,0,GLc.RGB,GLc.RGB,GLc.UNSIGNED_BYTE,i);for(const[p,v]of[[GLc.TEXTURE_WRAP_S,GLc.CLAMP_TO_EDGE],[GLc.TEXTURE_WRAP_T,GLc.CLAMP_TO_EDGE],[GLc.TEXTURE_MIN_FILTER,GLc.LINEAR],[GLc.TEXTURE_MAG_FILTER,GLc.LINEAR]])GLc.texParameteri(GLc.TEXTURE_2D,p,v);t.ok=true};
+ i.onerror=()=>{setTimeout(()=>TEX.delete(id),2500)}; // v84: peca que falha volta a ser pedida logo, sem buraco longo
  i.src=`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/${z}/${y}/${x}.jpg`;return t}
 function av(x){const e=document.querySelector('#topo span');if(e)e.textContent=x}
 const txl=(lo,z)=>(lo+180)/360*2**z,tyl=(la,z)=>{const q=la*Math.PI/180;return(1-Math.log(Math.tan(q)+1/Math.cos(q))/Math.PI)/2*2**z};
@@ -51,7 +51,7 @@ function preparar(todas){const c=navigator.connection;if(c&&(c.saveData||/2g/.te
 setTimeout(()=>preparar(true),15000);addEventListener('online',()=>preparar(true));
 const sh=(t,c)=>{const o=GLc.createShader(t);GLc.shaderSource(o,c);GLc.compileShader(o);return o},PG=GLc.createProgram();
 GLc.attachShader(PG,sh(GLc.VERTEX_SHADER,'attribute vec3 g;attribute vec2 u;uniform float a,s,d,inv,prof,meio;uniform vec2 incl,desl,tela;varying vec2 v;void main(){float co=cos(a),si=sin(a),x=g.x*co-g.z*si,z=g.x*si+g.z*co;float qy=inv*(g.y*incl.x+z*incl.y)*s+d;gl_Position=vec4(x*s*2./tela.x+desl.x,1.-2.*(meio+qy)/tela.y+desl.y,(z*incl.x-g.y*incl.y)/prof,1.);v=u;}'));
-GLc.attachShader(PG,sh(GLc.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D m;uniform float sombra;varying vec2 v;void main(){if(sombra>0.){float r=length(v-.5)*2.;gl_FragColor=vec4(0.,0.,0.,.45*(1.-smoothstep(.35,1.,r)));}else{vec3 c=texture2D(m,v).rgb;gl_FragColor=vec4(min(c*1.06+.01,1.),1.);}}')); // v79: realce menor, emenda tonal menos amplificada
+GLc.attachShader(PG,sh(GLc.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D m;uniform float sombra;uniform vec3 fundo;varying vec2 v;void main(){if(sombra>1.5){gl_FragColor=vec4(fundo,1.);}else if(sombra>0.){float r=length(v-.5)*2.;gl_FragColor=vec4(0.,0.,0.,.45*(1.-smoothstep(.35,1.,r)));}else{vec3 c=texture2D(m,v).rgb;gl_FragColor=vec4(min(c*1.06+.01,1.),1.);}}')); // v79: realce menor, emenda tonal menos amplificada
 GLc.bindAttribLocation(PG,6,'g');GLc.bindAttribLocation(PG,7,'u');GLc.linkProgram(PG);const BF=GLc.createBuffer();
 function quad(p,uv){const V=[];for(const i of[0,1,2,0,2,3])V.push(p[i][0],p[i][1],p[i][2],uv[i][0],uv[i][1]);GLc.bufferData(GLc.ARRAY_BUFFER,new Float32Array(V),GLc.STREAM_DRAW);GLc.drawArrays0(GLc.TRIANGLES,0,6)}
 GLc.drawArrays0=GLc.drawArrays.bind(GLc);let prontoEm='';
@@ -66,9 +66,14 @@ function chao([nome,lo0,la0]){const P=GLc.getParameter(GLc.CURRENT_PROGRAM),B=GL
  for(const[n,v]of[['incl',incl],['desl',desl],['tela',tela]])GLc.uniform2fv(GLc.getUniformLocation(PG,n),v);
  const atrAntes=[6,7].map(i=>[GLc.getVertexAttrib(i,GLc.VERTEX_ATTRIB_ARRAY_ENABLED),GLc.getVertexAttrib(i,GLc.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING),GLc.getVertexAttrib(i,GLc.VERTEX_ATTRIB_ARRAY_SIZE),GLc.getVertexAttrib(i,GLc.VERTEX_ATTRIB_ARRAY_TYPE),GLc.getVertexAttrib(i,GLc.VERTEX_ATTRIB_ARRAY_NORMALIZED),GLc.getVertexAttrib(i,GLc.VERTEX_ATTRIB_ARRAY_STRIDE),GLc.getVertexAttribOffset(i,GLc.VERTEX_ATTRIB_ARRAY_POINTER)]);
  GLc.bindBuffer(GLc.ARRAY_BUFFER,BF);GLc.enableVertexAttribArray(6);GLc.enableVertexAttribArray(7);GLc.vertexAttribPointer(6,3,GLc.FLOAT,false,20,0);GLc.vertexAttribPointer(7,2,GLc.FLOAT,false,20,12);GLc.depthMask(false);GLc.disable(GLc.DEPTH_TEST);
- GLc.uniform1f(GLc.getUniformLocation(PG,'sombra'),0);let ok=0,tot=0;
  const pt=(lo,la,y=-25)=>[(lo-lo0)*k,y,(la-la0)*110570];
- for(const zz of[Math.max(8,z-2),z]){for(let x=Math.floor(txl(W,zz));x<=Math.floor(txl(E,zz));x++)for(let y=Math.floor(tyl(N,zz));y<=Math.floor(tyl(S,zz));y++){const t=textura(zz,x,y);if(zz===z){tot++;if(t.ok)ok++}if(!t.ok)continue;GLc.bindTexture(GLc.TEXTURE_2D,t.t);
+ // v84: peca ausente nunca vira retangulo preto — fundo esquematico sob os tiles
+ // e camada intermediaria z-1 entre o fundo z-2 e o nivel atual
+ GLc.uniform3f(GLc.getUniformLocation(PG,'fundo'),.07,.2,.26);
+ GLc.uniform1f(GLc.getUniformLocation(PG,'sombra'),2);
+ quad([pt(W,N,-26),pt(E,N,-26),pt(E,S,-26),pt(W,S,-26)],[[0,0],[1,0],[1,1],[0,1]]);
+ GLc.uniform1f(GLc.getUniformLocation(PG,'sombra'),0);let ok=0,tot=0;
+ for(const zz of[...new Set([Math.max(8,z-2),Math.max(8,z-1),z])]){for(let x=Math.floor(txl(W,zz));x<=Math.floor(txl(E,zz));x++)for(let y=Math.floor(tyl(N,zz));y<=Math.floor(tyl(S,zz));y++){const t=textura(zz,x,y);if(zz===z){tot++;if(t.ok)ok++}if(!t.ok)continue;GLc.bindTexture(GLc.TEXTURE_2D,t.t);
    /* v79: sobreposicao minima com UV recuado esconde a borda do JPEG */ const cx=(lox(x,zz)+lox(x+1,zz))/2,cy=(lay(y,zz)+lay(y+1,zz))/2,ex=(lo,la)=>pt(cx+(lo-cx)*1.004,cy+(la-cy)*1.004);quad([ex(lox(x,zz),lay(y,zz)),ex(lox(x+1,zz),lay(y,zz)),ex(lox(x+1,zz),lay(y+1,zz)),ex(lox(x,zz),lay(y+1,zz))],[[.002,.002],[.998,.002],[.998,.998],[.002,.998]])}}
  if(SAT[nome]){GLc.enable(GLc.BLEND);GLc.blendFunc(GLc.SRC_ALPHA,GLc.ONE_MINUS_SRC_ALPHA);GLc.uniform1f(GLc.getUniformLocation(PG,'sombra'),1);
   for(const[x,w,r]of SOMBRAS)quad([[x-r,-24,w-r],[x+r,-24,w-r],[x+r,-24,w+r],[x-r,-24,w+r]],[[0,0],[1,0],[1,1],[0,1]]);GLc.disable(GLc.BLEND)}

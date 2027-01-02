@@ -19,16 +19,20 @@ function box(x,y,z,l,h,w,c){
 }
 function face(p,c){M.push({p,c})}
 function cil(x,y,z,d,h,c,n=16){const R=d/2,P=[...Array(n)].map((_,i)=>[x+R*Math.cos(i*2*Math.PI/n),z+R*Math.sin(i*2*Math.PI/n)]);
- P.forEach((p,i)=>{const q=P[(i+1)%n];face([[p[0],y,p[1]],[q[0],y,q[1]],[q[0],y+h,q[1]],[p[0],y+h,p[1]]],c)});face(P.map(p=>[p[0],y+h,p[1]]),c.map(v=>Math.min(255,v*1.15|0)))}
-function navio(x,z,L,B,tipo){if(!L)return;const n0=M.length;casco(x,z,L,B,tipo);for(let i=n0;i<M.length;i++)M[i].nav=x+','+z}
+ P.forEach((p,i)=>{const q=P[(i+1)%n];face([[p[0],y,p[1]],[q[0],y,q[1]],[q[0],y+h,q[1]],[p[0],y+h,p[1]]],c);M[M.length-1].brilho=.14});face(P.map(p=>[p[0],y+h,p[1]]),c.map(v=>Math.min(255,v*1.15|0)));M[M.length-1].brilho=.2}
+function navio(x,z,L,B,tipo){if(!L)return;const n0=M.length;
+ // v64: sombra de contato sobre a água (assenta o navio; fora do enquadramento e do contorno)
+ const P=[];for(let i=0;i<24;i++){const g=i*Math.PI/12;P.push([x+Math.cos(g)*L*.54,.35,z+Math.sin(g)*B*.72])}
+ face(P,plano?[6,34,52]:[4,26,44]);M[M.length-1].agua=2;
+ casco(x,z,L,B,tipo);for(let i=n0;i<M.length;i++)M[i].nav=x+','+z}
 function casco(x,z,L,B,tipo){
  const h=22,a=x-L/2,q=x+L/2-L*.13,w=B/2;
  // meio contorno: popa arredondada, costado reto e proa em curva
  const m=[[0,.55],[.02,.82],[.06,.96],[.12,1],[.76,1],[.83,.95],[.89,.8],[.94,.58],[.975,.34],[1,0]];
  const base=m.map(([u,v])=>[a+u*L,z-v*w]).concat(m.slice(0,-1).reverse().map(([u,v])=>[a+u*L,z+v*w]));
  face(base.map(p=>[p[0],h,p[1]]),tipo=='oleo'?[170,75,55]:[150,60,50]);
- base.forEach((p,i)=>{const n=base[(i+1)%base.length];[[0,8,[165,40,35]],[8,h-2,tipo=='apoio'?({Molhe:[35,110,80],'GO ':[200,120,30],Aliseo:[110,60,130],Inter:[30,100,160],DOME:[150,40,45],NOV:[30,120,130]}[Object.keys({Molhe:1,'GO ':1,Aliseo:1,Inter:1,DOME:1,NOV:1}).find(k=>T[atual].n.startsWith(k))]||[45,62,90]):[45,62,90]],[h-2,h,[225,230,235]]].forEach(([y0,y1,c])=>
-  face([[p[0],y0,p[1]],[n[0],y0,n[1]],[n[0],y1,n[1]],[p[0],y1,p[1]]],c))});
+ base.forEach((p,i)=>{const n=base[(i+1)%base.length];[[0,8,[165,40,35]],[8,h-2,tipo=='apoio'?({Molhe:[35,110,80],'GO ':[200,120,30],Aliseo:[110,60,130],Inter:[30,100,160],DOME:[150,40,45],NOV:[30,120,130]}[Object.keys({Molhe:1,'GO ':1,Aliseo:1,Inter:1,DOME:1,NOV:1}).find(k=>T[atual].n.startsWith(k))]||[45,62,90]):[45,62,90]],[h-2,h,[225,230,235]]].forEach(([y0,y1,c])=>{
+  face([[p[0],y0,p[1]],[n[0],y0,n[1]],[n[0],y1,n[1]],[p[0],y1,p[1]]],c);if(y0>=8)M[M.length-1].brilho=.1;});});
 if(plano)base.forEach((p,i)=>{const n=base[(i+1)%base.length],o=q=>[x+(q[0]-x)*1.025,z+(q[1]-z)*1.22],P=o(p),Q=o(n);
   face([[p[0],.6,p[1]],[n[0],.6,n[1]],[Q[0],.6,Q[1]],[P[0],.6,P[1]]],[150,200,220])});
  if(tipo=='apoio'){ // apoio offshore: superestrutura na proa e convés livre a ré
@@ -57,6 +61,7 @@ if(plano)base.forEach((p,i)=>{const n=base[(i+1)%base.length],o=q=>[x+(q[0]-x)*1
  for(let i=0;i<4;i++){box(a+L*.09,h+i*8,z,L*(.095-i*.008),6,B*(.85-i*.05),[235,240,245]);box(a+L*.09,h+i*8+6,z,L*(.085-i*.008),2,B*(.8-i*.05),[40,70,100])}
  if(plano)for(let u=.16;u<.74;u+=.08)for(const k of[-1,1]){box(a+u*L,5,z+k*(w+1.2),6,9,2.4,[25,28,32]);box(a+u*L,h,z+k*(w-2),3,3,3,[240,200,40])}
  box(a+L*.095,h+32,z,L*.05,6,B*.98,[235,240,245]);cil(a+L*.045,h,z,11,44,[255,160,40],12);box(a+L*.1,h+38,z,2,18,2,[220,220,220]);box(x+L*.47,h,z,2,14,2,[220,220,220]);
+ if(plano){box(a+L*.9,h,z,L*.05,5,B*.4,[90,100,115]);for(const k of[-1,1]){cil(a+L*.9,h+5,z+k*B*.22,5,4,[255,195,40],10);box(a+L*.13,h+24,z+k*(w-1),L*.07,5,4,[255,120,40])}} // guincho de âncora e baleeiras
  if(tipo=='minerio')for(let i=0;i<7;i++)box(a+L*(.2+i*.095),h,z,L*.07,4,B*.6,[230,150,70]);
  if(tipo=='oleo'){box(x+L*.03,h,z,L*.68,3,5,[255,220,90]);for(let i=0;i<4;i++)box(a+L*(.28+i*.14),h,z,6,7,B*.7,[200,200,120])}
  if(tipo=='gas')for(let i=0;i<4;i++){const cx=a+L*(.27+i*.15);cil(cx,h,z,B*.7,16,[210,230,255]);cil(cx,h+16,z,B*.45,7,[240,250,255])}
@@ -138,7 +143,7 @@ const T=[
 {n:'T-OIL – Petróleo',i:'Quebra-mar de 47 caixões (1.424 m); berços Sul, Central e Norte',f(){toil(-712)}},
 {n:'T-MULT – Multicargas (T2)',i:'Cais de 500 m; dois berços para Panamax (navio-tipo de 250 × 40 m); pátios ilustrativos',f(t){
  longo(-250,250,0,0,16,120,[105,120,130]);if(plano){ // cais: faixas, borda de segurança, postes, pilhas de contêineres e caminhões (ilustrativos)
-  box(0,16,-57,500,1,4,[245,200,40]);for(const z of[-6,14])for(let x=-240;x<240;x+=22)box(x,16,z,11,.6,1.4,[230,235,235]);
+  box(0,16,-57,500,1,4,[245,200,40]);for(let x=-238;x<=238;x+=28)box(x,3,-61,7,11,3,[25,28,32]); // defensas do caisfor(const z of[-6,14])for(let x=-240;x<240;x+=22)box(x,16,z,11,.6,1.4,[230,235,235]);
   for(let x=-230;x<=230;x+=92){box(x,16,56,2,38,2,[150,160,170]);box(x,54,53,8,3,5,[255,245,190])}
   const C=[[190,70,55],[50,110,170],[60,140,90],[200,150,50]];
   for(let i=0;i<4;i++)for(let k=0;k<1+i%3;k++)box(233,16+k*8,21+i*10,17,7.6,9,C[(i+k)%4]);
@@ -150,14 +155,14 @@ const T=[
  if(plano)for(let i=0;i<4;i++){const x=-200+i*65;monte(x,30,27,19,23,i%2?[196,128,66]:[132,120,112]);box(x+31,16,30,2,6,40,[165,170,178])}else for(let i=0;i<4;i++){const x=-200+i*65;for(let k=0;k<3;k++)box(x,16+k*7,30,48-k*14,7,38-k*11,i%2?[190,120,60]:[120,110,105])}
  for(const x of[90,180]){if(plano){armazem(x,32,70,40);continue}box(x,16,32,70,20,40,[60,150,200]);box(x,36,32,74,5,24,[140,210,235])}}},
 {n:'GNA – Regaseificação de GNL (T2)',i:'FSRU atracada; metaneiro ao lado e usina são ilustrativos',f(){
- pier(0,20,360,26);navio(0,-34,300,52,'gas');navio(-10,-118,285,45,'gas');amarras(0,-34,300,52,9);
+ pier(0,20,360,26);if(plano)for(let x=-170;x<=170;x+=34)box(x,3,5,7,11,3,[25,28,32]);navio(0,-34,300,52,'gas');navio(-10,-118,285,45,'gas');amarras(0,-34,300,52,9);
  if(plano){for(const x of[-105,-35,35,105]){box(x,16,27,26,11,10,[150,165,178]);cil(x-6,27,27,7,8,[210,225,235],12);cil(x+7,27,27,5,6,[230,140,60],10)}box(0,29,13,320,2,3,[230,140,60])} // skids de regaseificação e linha de vapor (ilustrativos)
  [-60,0,60].forEach(x=>{box(x,16,20,7,30,7,[90,220,255]);box(x,44,8,7,5,32,[90,220,255])});
  if(plano){usina()}else{box(0,16,95,6,4,130,[255,220,90]);box(0,0,190,220,12,80,[105,120,130]);
  for(let i=-1;i<=1;i++){box(i*60,12,185,42,30,40,[200,205,215]);box(i*60+12,42,200,9,55,9,[255,120,80])}}
  quebramar(250,500)}}];
 // Demais terminais do T2: dimensões do navio-tipo oficiais; cais e apoios são hipóteses ilustrativas
-function cais(L,B,tipo,extra){const C=L*1.35;box(0,0,B/2+34,C,16,60,[105,120,130]);
+function cais(L,B,tipo,extra){const C=L*1.35;box(0,0,B/2+34,C,16,60,[105,120,130]);if(plano)for(let x=-C/2+14;x<C/2;x+=30)box(x,3,B/2+2,7,11,3,[25,28,32]);
  for(let i=0;i<=8;i++)box(-C/2+i*C/8,16,B/2+8,4,4,4,[255,220,90]);navio(0,0,L,B,tipo);amarras(0,0,L,B,B/2+8);if(tipo=='oleo'&&L==185){box(C*.95,0,44,C*.55,16,60,[105,120,130]);navio(C*.95,0,95,20,'apoio')}if(extra)extra(C,B/2+45);if(plano)vestir(C,B)}
 // cais das bases: borda, pista, postes, guindaste móvel, caminhão e paletes (ilustrativos)
 function vestir(C,B){const z=B/2,t=performance.now()/1000,n=Math.floor(C/22);
@@ -319,6 +324,7 @@ addEventListener('resize',()=>{medirCanvas();resize()});medirCanvas();resize();
 let realce=true,mar=true,contorno=true;
 // rebocador em movimento (ilustrativo); fica fora do cálculo de enquadramento
 function rebocador(t){const i=M.length,x=Math.sin(t*.25)*130,d=Math.cos(t*.25)>0?1:-1,z=-135;
+ const P=[];for(let i=0;i<18;i++){const g=i*Math.PI/9;P.push([x+Math.cos(g)*20,.35,z+Math.sin(g)*10])}face(P,[6,34,52]);M[M.length-1].agua=2;
  box(x,0,z,34,9,13,[240,120,40]);box(x-d*4,9,z,13,9,9,[240,240,245]);box(x-d*7,18,z,3,8,3,[255,210,60]);
  for(let k=1;k<5;k++)box(x-d*(17+k*9),0,z,5,1,3+k*3,[190,225,255]);
  for(let k=i;k<M.length;k++)M[k].agua=2}
@@ -340,7 +346,7 @@ function ondas(t){
    // ondas cruzadas com fases distorcidas, para não formar um padrão repetido
    u=x/L+1.3*Math.sin(z/L*.37+t*.3),w=z/L+1.1*Math.sin(x/L*.29-t*.25),
    h=Math.sin(u*.9+w*.45+t*1.3)+.6*Math.sin(w*1.6-u*.5-t*1.7)+.35*Math.sin(u*.4-w*2.4+t*2.3),
-   dist=Math.hypot(x,z),f=Math.max(0,Math.min(1,(1-dist/R)*1.8)),c=Math.pow(Math.max(0,h-.7),2)*14,
+   dist=Math.hypot(x,z),f=Math.max(0,Math.min(1,(1-dist/R)*1.8)),c=Math.pow(Math.max(0,h-.7),2)*14+(mapa?0:Math.pow(Math.max(0,Math.sin(x*.11+z*.17+t*2.2)),24)*16),
    prof=Math.max(0,1-dist/R*1.6),pt=marP[idx],col=marC[idx];
    pt[0]=x;pt[1]=y0+(mapa?0:h*.7);pt[2]=z;
    col[0]=Math.max(0,8+(10+h*2+c*.7+prof*6-8)*f|0);
@@ -357,9 +363,9 @@ function ondas(t){
    fc.c=marC[a];fc.agua=1;M.push(fc);nf++}
   return}
  // pirâmide: poucas cristas suaves sobre fundo preto, para não embaçar o reflexo
- const R=raio*.9,l=R*.075,e=R*.009;let np=0,nf=0,nc=0;
+ const R=raio*.9,l=R*.058,e=R*.007;let np=0,nf=0,nc=0;
  const ys=[0,Math.sin(Math.PI/4)*l*.22,Math.sin(2*Math.PI/4)*l*.22,Math.sin(3*Math.PI/4)*l*.22,Math.sin(4*Math.PI/4)*l*.22];
- for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const x=(i+(j&1)*.5)*R/4.3+Math.sin(t*.5+j)*R*.02,z=j*R/4.3,d=Math.hypot(x,z)/R;if(d>1)continue;
+ for(let i=-5;i<=5;i++)for(let j=-5;j<=5;j++){const x=(i+(j&1)*.5)*R/5.2+Math.sin(t*.5+j)*R*.02,z=j*R/5.2,d=Math.hypot(x,z)/R;if(d>1)continue;
   const b=(1-d*.7)*(.65+.35*Math.sin(t*1.6+i*2+j));
   while(marC.length<=nc)marC.push([0,0,0]);
   const col=marC[nc++];col[0]=25*b|0;col[1]=135*b|0;col[2]=210*b|0;
@@ -395,7 +401,9 @@ if(length(norm.xyz)>.1){vec3 N=normalize(norm.xyz);
  vec3 H=normalize(L+vec3(0.,.55,.85));
  col+=pow(abs(dot(N,H)),48.)*norm.w*vec3(.75,.9,1.);}
  col*=brilho;
- if(brilho>1.01){float lum=dot(col,vec3(.299,.587,.114));col=mix(vec3(lum),col,1.12);col=mix(col,col/(col+vec3(.3))*1.3,.35)}
+ {float lum=dot(col,vec3(.299,.587,.114));col=mix(vec3(lum),col,brilho>1.01?1.12:1.05);}
+ if(brilho>1.01){col=mix(col,col/(col+vec3(.3))*1.3,.35);
+  if(length(norm.xyz)>.1)col+=pow(1.-abs(normalize(norm.xyz).z),3.)*.14*vec3(.55,.85,1.);}
  col=mix(col,fundo,smoothstep(-.02,.12,prof2)*nevoa);
  gl_FragColor=vec4(col,1.);}`;
 const pr=gl.createProgram();[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]].forEach(([tp,src])=>{const h=gl.createShader(tp);gl.shaderSource(h,src);gl.compileShader(h);gl.attachShader(pr,h)});
@@ -418,7 +426,7 @@ function malha(){let nv=0,nl=0;const linhas=contorno&&!(plano&&T[atual].mapa);
  for(const f of modelo){
   const A=f.p[0],B=f.p[1],C=f.p[2],ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],wx=C[0]-A[0],wy=C[1]-A[1],wz=C[2]-A[2];
   let nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx;const t=Math.hypot(nx,ny,nz)||1;nx/=t;ny/=t;nz/=t;
-  const spec=f.cs?.55:f.agua===2?.25:0;
+  const spec=f.cs?.55:f.agua===2?.25:(f.brilho||0);
   for(let i=1;i<f.p.length-1;i++)for(const n of[0,i,i+1]){const q=f.p[n],k=f.cs?f.cs[n]:f.c;
    buf[o++]=q[0];buf[o++]=q[1];buf[o++]=q[2];buf[o++]=k[0]/255;buf[o++]=k[1]/255;buf[o++]=k[2]/255;
    buf[o++]=nx;buf[o++]=ny;buf[o++]=nz;buf[o++]=spec}

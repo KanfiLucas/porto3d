@@ -104,7 +104,7 @@ for(const[nome,lo0,la0,H,boia,fundeios]of D3){const t=T.find(t=>t.n.startsWith(n
   if(nome.includes('estruturas')){const linha=(Q,w,y,c)=>{const q=[];Q.slice(1).forEach((p,i)=>{for(let j=0;j<=10;j++)q.push([Q[i][0]+(p[0]-Q[i][0])*j/10,Q[i][1]+(p[1]-Q[i][1])*j/10])});q.slice(1).forEach((p,i)=>{if(i%2)return;const a=m(...q[i]),d=m(...p),h=Math.hypot(d[0]-a[0],d[1]-a[1])||1,u=-(d[1]-a[1])/h*w,v=(d[0]-a[0])/h*w;face([[a[0]+u,y,a[1]+v],[d[0]+u,y,d[1]+v],[d[0]-u,y,d[1]-v],[a[0]-u,y,a[1]-v]],c)})};linha([f(6),f(9),f(8),f(7)],18,6,[205,210,218]);linha(pier,14,8,[255,184,77])}
   if(nome.includes('estruturas')&&!sat){faixa([f(6),f(9),f(8),f(7)],22,8,[200,206,214]);faixa(pier,14,10,[255,184,77]);faixa([costa,pc],9,6,[255,241,201]);barco(pc[0]+.0009,pc[1]-.0006,190,345,[50,70,104]);barco(f(8)[0]-.0016,f(8)[1],190,345,[60,64,80])}
   if(!sat)antigo(a);else if(nome.includes('estruturas'))for(const p of far){const[x,z]=m(...p),h=Math.min(60,14/(EP||.1));SOMBRAS.push([x,z,h]);box(x,0,z,h*.4,h,h*.4,[255,200,50])}
-  else if(fundeios){D.areas.forEach(q=>faixa(q,1.3/(EP||.02),0,[80,230,240]));D.fund.forEach(([n,q])=>faixa(q,.9/(EP||.02),2,[255,210,80]))}
+  else if(fundeios){D.areas.forEach(q=>faixa(q,2/(EP||.02),0,[80,230,240]));D.fund.forEach(([n,q])=>faixa(q,1.7/(EP||.02),2,[255,210,80]))} // v78: contorno com largura de tela legivel
   if(sat&&nome.includes('estruturas')){const o=[-40.98488,-21.79533];faixa([...Array(41)].map((_,i)=>[o[0]+400*Math.cos(i*Math.PI/20)/k,o[1]+400*Math.sin(i*Math.PI/20)/110570]),1.2/(EP||.1),0,[80,230,240])}}}
 {const c=T.find(t=>t.n.startsWith('Complexo'));if(c&&c.nomes){const fora=/^(N |Acesso|Quebra-mar|Píer)/;c.nomes=c.nomes.filter(n=>!fora.test(n[0]));c.nomes.forEach(n=>{if(n[0].startsWith('Ponte'))n[0]='T1: píer e quebra-mar'})}}
 for(const t of T)if(t.mapa&&t.nomes)t.nomes=t.nomes.filter(n=>!/^(Porto$|Ref\. do porto)/.test(n[0]));
@@ -157,6 +157,8 @@ $('bl').onclick=()=>{if(!folha.hidden)return fechar();folha.innerHTML='';folha.h
  const a=document.createElement('p');a.textContent='Formas em terra são ilustrativas.';folha.append(a);item('Fechar',()=>{})};
 $('bv').onclick=()=>{fechar();window.semAviso&&window.semAviso();if(T[atual].mapa){window.aviso('O holograma funciona nas maquetes. Abra ☰ Cenas e escolha um terminal.');return}$('modo').click();girar=false;mostrar()};
 let antesAp=-1;$('ba').onclick=()=>{fechar();antesAp=atual;$('ini').click()};
-for(const id of['ini','prox','ant','sair','exp','denovo','livre'])$(id)&&$(id).addEventListener('click',()=>setTimeout(()=>{const ap=!$('nav').hidden;$('barra').hidden=ap;if(id=='exp'||id=='livre'||id=='sair'){abrir(antesAp>=0?antesAp:T.findIndex(t=>t.n.startsWith('Mapa real – área')));antesAp=-1}mostrar()},0));
+// v78: sair da apresentacao deixa a pessoa na cena do passo exibido (nao volta
+// para a cena anterior a apresentacao); explorar da capa mantem a cena de origem
+for(const id of['ini','prox','ant','sair','exp','denovo','livre'])$(id)&&$(id).addEventListener('click',()=>setTimeout(()=>{const ap=!$('nav').hidden;$('barra').hidden=ap;if(id=='exp'||id=='livre'){abrir(antesAp>=0?antesAp:T.findIndex(t=>t.n.startsWith('Mapa real – área')));antesAp=-1}if(id=='sair')antesAp=-1;mostrar()},0));
 addEventListener('resize',mostrar);abrir(T.findIndex(t=>t.n.startsWith('Mapa real – área')));
 })();

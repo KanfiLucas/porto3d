@@ -71,7 +71,7 @@ let ultimo=0;addEventListener('error',()=>{if(Date.now()-ultimo<5000)return;ulti
 </script>
 
 <div id="capa" class="ap"><h1>Porto do Açu em 3D</h1><p>Holografia dos terminais de São João da Barra (RJ).<br><b>Modelo esquemático de visualização, não é carta náutica.</b><br>Medidas e coordenadas vêm de documentos publicados; a forma de prédios e equipamentos é ilustrativa.</p>
-<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 77 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
+<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 78 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
 <div id="leg" class="ap" hidden></div><div id="nav" class="ap" hidden><button id="ant">‹ Voltar</button><button id="sair">Sair</button><button id="prox">Avançar ›</button></div>
 <script>
 (()=>{const $=i=>document.getElementById(i);
@@ -296,7 +296,7 @@ const E=(tag,txt,pai=F)=>{const e=document.createElement(tag);if(txt)e.textConte
 function metodologia(){F.innerHTML='';F.hidden=false;E('h2','Metodologia');E('p','Modelo esquemático de visualização, não é carta náutica.');
  E('h3','Fontes');TEXTOS.fontes.forEach(x=>E('p','• '+x));for(const[t,k]of[['Dado publicado','publicado'],['Esquemático','esquematico'],['Falta de dado oficial','falta']]){E('h3',t);E('p',TEXTOS[k])}
  E('h3','T1 e T2');const tb=E('table');TAB.forEach((l,i)=>{const tr=E('tr','',tb);l.forEach(c=>E(i?'td':'th',c,tr))});
- E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v77): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
+ E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v78): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
 const b=E('button','Metodologia',$('capa'));b.onclick=metodologia;F.style.zIndex=24;
 // busca e link direto
 const nomes=()=>T.flatMap(t=>(t.nomes||[]).filter(n=>!/^(N |\d$)/.test(n[0])).map(n=>[n[0],t.n]));
@@ -316,7 +316,7 @@ new MutationObserver(()=>{if(F.hidden||$('busca'))return;const t=[...F.querySele
 // continuar apresentação e voltar ao mesmo zoom
 let passo=0,z0=1;const L=$('leg');new MutationObserver(()=>{const m=L.textContent.match(/(\d+)\/\d+/);if(m)passo=+m[1]-1}).observe(L,{childList:true});
 $('ba').addEventListener('click',e=>{z0=zoom;if(passo>0&&confirm('Continuar do passo '+(passo+1)+'? (Cancelar começa do início)')){const n=passo;setTimeout(()=>{for(let i=0;i<n;i++)$('prox').click()},50)}},true);
-$('sair').addEventListener('click',()=>setTimeout(()=>zoom=z0,80));
+// v78: sair mantem cena e enquadramento do passo exibido (sem restaurar zoom antigo)
 // pergunta da cena, também como texto alternativo
 let rotuloCanvas='';setInterval(()=>{if(document.hidden)return;const t=T[atual],k=Object.keys(TEXTOS.perguntas).find(k=>t.n.startsWith(k)),sp=$('topo').lastChild,q=TEXTOS.perguntas[k];if(sp&&!sp.textContent.startsWith(q))sp.textContent=q+' '+(t.i||'');const rot=curto(t.n)+'. '+q;if(rot!==rotuloCanvas){rotuloCanvas=rot;document.querySelector('canvas').setAttribute('aria-label',rot)}},500);
 if(location.hash.length>1){const h=location.hash;history.replaceState(null,'',location.pathname);history.pushState(null,'',h);doHash()}

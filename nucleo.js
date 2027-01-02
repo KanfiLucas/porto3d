@@ -492,7 +492,9 @@ function quadro(t){
  if(girar&&!mesmo)yaw+=dt*.0002;
  const ang=yaw+(mesmo&&girar?Math.sin(t*.0004)*.25:0);
  if(tour&&t-tour>12000){tour=t;let p=(atual+1)%T.length;while(!plano&&T[p].mapa)p=(p+1)%T.length;carregar(p)}
- const chave=[atual,plano,contorno,mar,realce,Math.round(Math.log2(zoom)*3),T[atual].mapa?!!EP:0,T[atual].est||T[atual].mapa?0:Math.floor(t/66)].join(),nova=chave!==chaveAtual;
+ // v78: a chave inclui a escala real do mapa (EP em degraus): sem isso, reentrar
+ // apos o Inicio reusava contornos dimensionados com a escala antiga, quase invisiveis
+ const chave=[atual,plano,contorno,mar,realce,Math.round(Math.log2(zoom)*3),T[atual].mapa?Math.round(Math.log2(EP||.02)*2):0,T[atual].est||T[atual].mapa?0:Math.floor(t/66)].join(),nova=chave!==chaveAtual;
  if(nova){M=[];T[atual].f(t/1000);try{if(!T[atual].mapa){if(mar)ondas(t/1000);rebocador(t/1000)}else if(plano&&mar&&T[atual].n.startsWith('Porto'))ondas(t/1000)}catch(e){if(++errosQuadro<=3)console.warn('ondas',e)}modelo=M;}
  // com o painel aberto, desenha só na área livre (medidas em cache, v46)
  const ui=uiEl,pk=ui.className+'|'+innerWidth+'x'+innerHeight+'|'+cv.width+'x'+cv.height;

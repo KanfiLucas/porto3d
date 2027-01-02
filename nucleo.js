@@ -388,9 +388,9 @@ function rebocador(t){const i=M.length,x=Math.sin(t*.25)*130,d=Math.cos(t*.25)>0
  box(x,0,z,34,9,13,[240,120,40]);box(x-d*4,9,z,13,9,9,[240,240,245]);box(x-d*7,18,z,3,8,3,[255,210,60]);
  for(let k=1;k<5;k++)box(x-d*(17+k*9),0,z,5,1,3+k*3,[190,225,255]);
  for(let k=i;k<M.length;k++)M[k].agua=2}
-let nMar=48,antes=0,media=25,ajuste=0;
+let nMar=56,antes=0,media=25,ajuste=0;
 function malhaMar(){const a=performance.now(),d=a-antes;antes=a;if(d<250)media=media*.95+d*.05;
- if(a-ajuste>2500){if(media>38&&nMar>28){nMar-=8;ajuste=a}else if(media<20&&nMar<64){nMar+=8;ajuste=a}}return nMar}
+ if(a-ajuste>2500){if(media>38&&nMar>36){nMar-=8;ajuste=a}else if(media<20&&nMar<72){nMar+=8;ajuste=a}}return nMar} // v100: malha mais fina em vista ampla, ajuste por desempenho mantido
 // v54: vértices, cores e faces das ondas em pools reutilizados entre reconstruções
 // (antes eram ~2.400 objetos de vértice e ~1.800 faces novas a cada reconstrução,
 // ~15x/s nas maquetes). Seguro porque só há uma chamada de ondas por reconstrução e
@@ -418,10 +418,10 @@ function ondas(t){
    const jx=(Math.abs(Math.sin(i*269.5+j*183.3)*28001.8384)%1-.5)*p*.44,
     jz=(Math.abs(Math.sin(i*113.7+j*347.9)*19341.2718)%1-.5)*p*.44,
     borda=(i==0||j==0||i==N||j==N)?0:1;
-   pt[0]=x+jx*borda;pt[1]=y0+(mapa?0:h*.35);pt[2]=z+jz*borda;
-   col[0]=Math.max(0,8+(10+h*1.4+c*.6+prof*6-8)*f|0);
-   col[1]=Math.max(0,20+(62+h*5+c*1.4+prof*34-20)*f|0);
-   col[2]=Math.max(0,34+(100+h*7+c*1.5+prof*30-34)*f|0)}
+   pt[0]=x+jx*borda;pt[1]=y0+(mapa?0:h*.25);pt[2]=z+jz*borda; // v100: altura menor, normais vizinhas mais parecidas
+   col[0]=Math.max(0,8+(10+h*.9+c*.6+prof*6-8)*f|0); // v100: contraste tonal entre facetas grandes menor; crista c mantem o brilho do sol
+   col[1]=Math.max(0,20+(62+h*3.2+c*1.4+prof*34-20)*f|0);
+   col[2]=Math.max(0,34+(100+h*4.5+c*1.5+prof*30-34)*f|0)}
   let nf=0;
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){const mx=-R+i*p+p/2,mz=-R+j*p+p/2;
    if(Math.hypot(mx,mz)>R||(mapa&&mx<-1500))continue;
@@ -432,7 +432,7 @@ function ondas(t){
    // por celula (hash) em vez da paridade — a paridade ainda desenhava losangos
    const alt=(Math.abs(Math.sin(i*127.1+j*311.7)*43758.5453)%1)<.5?1:0;fc.p[0]=marP[a];fc.p[1]=marP[alt?a+1:a+W];fc.p[2]=marP[a+W+1];fc.p[3]=marP[alt?a+W:a+1];
    fc.cs[0]=marC[a];fc.cs[1]=marC[alt?a+1:a+W];fc.cs[2]=marC[a+W+1];fc.cs[3]=marC[alt?a+W:a+1];
-   fc.c=marC[a];fc.spec=.22;fc.agua=1;M.push(fc);nf++} // v96: especular menor, sem quadriculado por face
+   fc.c=marC[a];fc.spec=.14;fc.agua=1;M.push(fc);nf++} // v100: especular por face menor, sem poligono tonal em vista ampla
   return}
  // pirâmide: cristas como fitas com gradiente por vértice sobre fundo preto. A cor
  // varia de forma contínua no espaço e some nas pontas e nas bordas; a versão

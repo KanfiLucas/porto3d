@@ -418,7 +418,7 @@ function ondas(t){
    // ondas cruzadas com fases distorcidas, para não formar um padrão repetido
    u=x/L+1.3*Math.sin(z/L*.37+t*.3),w=z/L+1.1*Math.sin(x/L*.29-t*.25),
    h=Math.sin(u*.9+w*.45+t*1.3)+.6*Math.sin(w*1.6-u*.5-t*1.7)+.35*Math.sin(u*.4-w*2.4+t*2.3),
-   dist=Math.hypot(x,z),f=Math.max(0,Math.min(1,(1-dist/R)*1.8)),c=Math.pow(Math.max(0,h-.7),2)*10+(mapa?0:Math.pow(Math.max(0,Math.sin(x*.045+z*.07+t*2.2)),24)*10),
+   dist=Math.hypot(x,z),fe=Math.max(0,Math.min(1,(.94-dist/R)/.22)),f=fe*fe*(3-2*fe),c=Math.pow(Math.max(0,h-.7),2)*10+(mapa?0:Math.pow(Math.max(0,Math.sin(x*.045+z*.07+t*2.2)),24)*10),
    prof=Math.max(0,1-dist/R*1.6),pt=marP[idx],col=marC[idx];
    // v96: vertices deslocados por hash estavel (grade irregular, sem linhas
    // retas) e cor sem ruido independente por vertice — o ruido da v91 e o
@@ -433,7 +433,7 @@ function ondas(t){
    col[2]=Math.max(0,34+(100+h*4.5+c*1.5+prof*30-34)*f|0)}
   let nf=0;
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){const mx=-R+i*p+p/2,mz=-R+j*p+p/2;
-   if(Math.hypot(mx,mz)>R||(mapa&&mx<-1500))continue;
+   if(Math.hypot(mx,mz)>R*1.03||(mapa&&mx<-1500))continue;
    const a=i*W+j;let fc=marF[nf];
    if(!fc)fc=marF[nf]={p:[null,null,null,null],cs:[null,null,null,null],c:null,agua:1};
    if(!fc.cs)fc.cs=[null,null,null,null];

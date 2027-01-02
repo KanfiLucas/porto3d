@@ -130,13 +130,17 @@ function berco(x,z,L,B,zq,sgn=1){if(!plano)return;const n=Math.max(3,Math.round(
  viga([x+L*.18,16,zq],[x+L*.24,26,z+sgn*B*.32],.9,[200,205,212]);viga([x+L*.18,16,zq],[x+L*.24,23,z+sgn*B*.32],.5,[120,130,140]);
  for(const s of[-1,1]){box(x+s*L*.52,16,zq,3.4,4,3.4,[240,200,40]);box(x+s*L*.52,20,zq,5,1.6,5,[90,100,115])}}
 // remapeia as faces criadas por fn (para girar ou espelhar um conjunto)
+// v98: boias de canal no entorno das maquetes (ilustrativas, só no plano):
+// vermelha/verde alternadas com luz no topo, leitura de via navegável
+function boia(x,z,cor){if(!plano)return;cil(x,0,z,7,5,cor,10);cil(x,5,z,3,7,[60,65,75],8);box(x,12,z,3.4,3.4,3.4,cor)}
+function canalBoias(x0,z0,dx,dz,n,sep){for(let i=0;i<n;i++){boia(x0+dx*i*sep,z0+dz*i*sep,[225,60,50]);boia(x0+dx*i*sep-dz*90,z0+dz*i*sep+dx*90,[40,190,110])}}
 function mover(fn,m){const n=M.length;fn();for(let i=n;i<M.length;i++)M[i].p=M[i].p.map(m)}
 // T-ORE conforme Informações Portuárias da Ferroport (jun/2025). +x = norte, +z = oeste
 function minerio(x,t){sombraAgua(x,0,470,58);longo(x-221,x+221,3,0,5,25,[170,185,195]);
  for(const k of[-1,1])for(let i=0;i<14;i++){const u=x-195+i*30;
   box(u,3,k*14.1,3,3.6,3.3,[25,28,32]); // 14 defensas por berço, a cada 30 m
   box(u,8,k*10.5,2.4,2.4,2.4,[240,200,40])} // 14 pontos de amarração
- navio(x,-40.8,300,50,'minerio');navio(x,40.8,300,50,'minerio');amarras(x,-40.8,300,50,-11,10);amarras(x,40.8,300,50,11,10,-1);
+ canalBoias(x-260,-190,1,0,4,170);navio(x,-40.8,300,50,'minerio');navio(x,40.8,300,50,'minerio');amarras(x,-40.8,300,50,-11,10);amarras(x,40.8,300,50,11,10,-1);
  if(plano){viga([x+118,8,-12],[x+132,24,-24],.8,[200,205,212]);viga([x+118,8,12],[x+132,24,24],.8,[200,205,212])} // escadas de acesso aos navios (ilustrativas)
  // um único carregador, atendendo um berço de cada vez
  const c=x+Math.sin(t*.25)*90,lado=Math.sin(t*.08)>0?1:-1;guindaste(c,0,lado);
@@ -185,7 +189,7 @@ const T=[
   {const x=205+Math.sin(t*.35)*18;box(x,18,36,26,4,10,[50,55,65]);box(x-4,22,36,10,9,9,[235,240,245]);for(const u of[-9,9])for(const k of[-5,5])box(x+u,16,36+k,5,5,2,[20,20,25]);viga([x+6,30,36],[x+24,52,36],2.2,[255,195,40]);box(x+26,49,36,16,3,9,[255,195,40])} // reach stacker (ilustrativo)
   for(let i=0;i<3;i++){const d=i%2?-1:1,x=((t*22*d+i*170)%460+460)%460-230,z=4+d*6;
    box(x,18,z,24,3,8,[50,55,65]);box(x-d*3,21,z,17,8,8,C[(i+1)%4]);box(x+d*9,21,z,6,9,8,[235,240,245]);
-   for(const u of[-9,-4,9])for(const k of[-4,4])box(x+d*u,16,z+k,3.5,3.5,1.5,[20,20,25])}}navio(-122,-83,250,40,'carga');navio(128,-83,250,40,'carga');amarras(-122,-83,250,40,-58);amarras(128,-83,250,40,-58);
+   for(const u of[-9,-4,9])for(const k of[-4,4])box(x+d*u,16,z+k,3.5,3.5,1.5,[20,20,25])}}canalBoias(-330,-240,1,0,4,220);navio(-122,-83,250,40,'carga');navio(128,-83,250,40,'carga');amarras(-122,-83,250,40,-58);amarras(128,-83,250,40,-58);
  if(plano){ // v89: berços do T-MULT em detalhe (ilustrativo, só no plano): cabeços, escadas aos navios, moegas de granel e pá carregadeira junto às pilhas
   for(let x=-235;x<=235;x+=47)box(x,16,-52,3.6,3.6,3.6,[240,200,40]);
   for(const x of[-210,40]){viga([x,17,-56],[x+14,27,-70],.8,[200,205,212]);viga([x+3,17,-56],[x+17,27,-70],.8,[200,205,212]);box(x+1.5,16.5,-54,8,1.5,5,[150,160,170])}
@@ -202,7 +206,7 @@ const T=[
  if(plano)for(let i=0;i<4;i++){const x=-200+i*65;monte(x,30,27,19,23,i%2?[196,128,66]:[132,120,112]);box(x+31,16,30,2,6,40,[165,170,178])}else for(let i=0;i<4;i++){const x=-200+i*65;for(let k=0;k<3;k++)box(x,16+k*7,30,48-k*14,7,38-k*11,i%2?[190,120,60]:[120,110,105])}
  for(const x of[90,180]){if(plano){armazem(x,32,70,40);continue}box(x,16,32,70,20,40,[60,150,200]);box(x,36,32,74,5,24,[140,210,235])}}},
 {n:'GNA – Regaseificação de GNL (T2)',i:'FSRU atracada; metaneiro ao lado e usina são ilustrativos',f(){
- pier(0,20,360,26);if(plano)for(let x=-170;x<=170;x+=34)box(x,3,5,7,11,3,[25,28,32]);navio(0,-34,300,52,'gas');navio(-10,-118,285,45,'gas');amarras(0,-34,300,52,9);
+ canalBoias(-330,-260,1,0,4,220);pier(0,20,360,26);if(plano)for(let x=-170;x<=170;x+=34)box(x,3,5,7,11,3,[25,28,32]);navio(0,-34,300,52,'gas');navio(-10,-118,285,45,'gas');amarras(0,-34,300,52,9);
  if(plano){ // v88: berço da GNA em detalhe (ilustrativo, só no plano): defensas flutuantes e mangotes entre FSRU e metaneiro, passarela ao píer e cabeços
   for(const x of[-120,-60,0,60,120]){cil(x,2,-78,9,7,[25,28,32],12);cil(x,9,-78,9.6,1.6,[245,200,40],12)}
   for(const x of[-60,0,60]){let p=[x,26,-58];for(let i=1;i<=5;i++){const q=[x,26-Math.sin(i/5*Math.PI)*7,-58-i*7.6];viga(p,q,.9,[215,222,228]);p=q}box(x,24,-58,6,4,4,[230,140,60]);box(x,24,-96,6,4,4,[230,140,60])}

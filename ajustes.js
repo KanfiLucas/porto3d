@@ -5,7 +5,7 @@
 // v28: aproximacao suave e ancorada no ponto tocado/cursor, com limites por tipo de cena
 (()=>{const $=i=>document.getElementById(i),reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let zAlvo=zoom,zAplicado=zoom,anc=[0,0],voltando=false,prevD=0,prevC=null;
-const lim=()=>T[atual].n.includes('estruturas')?[.45,4.5]:T[atual].mapa?[.45,6]:[.45,3.2];
+const lim=()=>T[atual].n.includes('estruturas')?[.45,4.5]:T[atual].mapa?[.45,6]:[.45,2.8];
 const trava=()=>{const mx=cv.width*Math.max(1,zoom),my=cv.height*Math.max(1,zoom);px0=Math.max(-mx,Math.min(mx,px0));py0=Math.max(-my,Math.min(my,py0))};
 const aplicar=f=>{px0=anc[0]-f*(anc[0]-px0);py0=anc[1]-f*(anc[1]-py0);zoom*=f;zAplicado=zoom;trava()};
 const pedir=(f,cx=0,cy=0)=>{if(!plano)return;const[mi,ma]=lim();zAlvo=Math.max(mi,Math.min(ma,zAlvo*f));anc=[cx,cy];voltando=false;if(reduz&&zoom)aplicar(zAlvo/zoom)};
@@ -68,6 +68,6 @@ for(const b of document.querySelectorAll('#barra button'))if(!b.getAttribute('ar
 // v35: botao Inicio discreto na barra, volta a capa sem sair do app
 (()=>{const $=i=>document.getElementById(i),b=document.createElement('button');
 b.id='binicio';b.textContent='⌂ Início';b.setAttribute('aria-label','Voltar à tela inicial');
-b.onclick=()=>{$('folha').hidden=true;$('final').hidden=true;$('nav').hidden=true;$('barra').hidden=false;$('capa').hidden=false;
+b.onclick=()=>{$('folha').hidden=true;$('final').hidden=true;$('nav').hidden=true;$('leg').hidden=true;$('barra').hidden=true;$('topo').hidden=true;$('credito').hidden=true;$('capa').hidden=false;
  history.pushState(null,'',location.pathname)};
 $('barra').prepend(b)})();

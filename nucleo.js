@@ -254,7 +254,7 @@ function canais(e,h){for(const B of[D.b1,D.b2]){const lim=B===D.b1?22:12;
  for(const[i,x,z]of B){box(x,0,z,h*.6,h,h*.6,i%2?[255,70,60]:[60,230,100]);const n=B.find(q=>q[0]===i+2);if(n&&i+2<=lim)traco([x,z],[n[1],n[2]],e,i%2?[170,60,55]:[50,160,80])}}}
 const refs=h=>{for(const[x,z]of[D.ref,D.pier])box(x,0,z,h,h*2,h,[255,190,60])};
 T.push({n:'Mapa real – área VTS',mapa:1,i:'Área de monitoramento; fundeios F1 a F10 contornados e F11 interno no canal do T2 (coordenadas do porto)',
- nomes:D.F.map((q,i)=>['F'+(i+1),...meio(q)]).concat([['F11',D.f11[0]-330,D.f11[1]+700],['Porto',...D.ref]]),
+ nomes:D.F.map((q,i)=>['F'+(i+1),...meio(q)]).concat([['F11',D.f11[0],D.f11[1]],['Porto',...D.ref]]),
  f(){anel(D.area,110,[80,230,240]);anel(D.adj,45,[60,130,170]);D.F.forEach(q=>anel(q,80,[240,200,70]));box(D.f11[0],0,D.f11[1],300,200,300,[240,200,70]);canais(80,300);refs(320)}});
 T.push({n:'Mapa real – canais T1 e T2',mapa:1,i:'Boias em coordenadas publicadas; linhas ligam as boias. T1 ao norte, T2 ao sul',
  nomes:[['Canal T1',D.b1[8][1],D.b1[8][2]+200],['Canal T2',D.b2[4][1],D.b2[4][2]-500],['Ponte-cais (ref. OSM)',...D.pier],['Ref. do porto',...D.ref]],
@@ -393,7 +393,7 @@ function loop(t){
    if(lk!==limChave){limChave=lk;const co=Math.cos(ang),si=Math.sin(ang),se=Math.sin(incl),ce=Math.cos(incl);let a=1e9,b=-1e9,c=1e9,d=-1e9;
     const so=perto&&(M.find(q=>q.nav)||{}).nav;for(const q of(T[atual].canto?M.slice(-10):M))if(q.agua!==1&&(!so||q.nav===so))for(const[x,y,z]of q.p){const X=x*co-z*si,Y=(x*si+z*co)*se+y*ce*1.25;a=Math.min(a,X);b=Math.max(b,X);c=Math.min(c,Y);d=Math.max(d,Y)}
     limCache=b>a?[a,b,c,d,so]:null}
-   if(limCache){const[a,b,c,d,so]=limCache,e=(T[atual].n.includes('área VTS')?.54:so?.62:.92)*Math.min(W/(b-a),L*.66/(d-c))*zoom;gl.uniform1f(u.s,e);dx=-(a+b)/2*e;dy=-(c+d)/2*e;EP=e;DX=dx;DY=dy}}
+   if(limCache){const[a,b,c,d,so]=limCache,vts=T[atual].n.includes('área VTS'),e=(vts?.5:so?.62:.92)*Math.min(W/(b-a),L*.66/(d-c))*zoom;gl.uniform1f(u.s,e);dx=-(a+b)/2*e;dy=-(c+d)/2*e+(vts?L*.045:0);EP=e;DX=dx;DY=dy}}
   gl.uniform2f(u.desl,2*(dx+px0)/W,2*(dy-py0)/H)}
  for(let k=0;k<(plano?1:4);k++){gl.uniform1f(u.a,mesmo?ang:ang-k*Math.PI/2);gl.uniform1f(u.th,-k*Math.PI/2);gl.drawArrays(gl.TRIANGLES,0,n);if(nl)gl.drawArrays(gl.LINES,n,nl)}
  // guia de centralização: pontos no centro e cantos do quadrado central

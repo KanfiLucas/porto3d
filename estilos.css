@@ -131,3 +131,9 @@ span[style*=absolute]{font-size:10.5px!important;padding:1px 5px!important;backg
 #folha{max-height:60%!important;background:#061826e8!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 @media (orientation:landscape) and (max-height:500px){#folha{max-height:92%!important;width:min(400px,55%)!important}}
 #barra{grid-template-columns:repeat(6,1fr)}
+
+/* bloco 20 */
+/* v48: capa limpa, painel translucido e escala com traco grafico */
+body:has(#capa:not([hidden])) #barra,body:has(#capa:not([hidden])) #topo,body:has(#capa:not([hidden])) #bussola,body:has(#capa:not([hidden])) #credito,body:has(#capa:not([hidden])) #escala,body:has(#capa:not([hidden])) #zm,body:has(#capa:not([hidden])) #dicag{display:none!important}
+#folha{background:#061826c4!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#escala{background-image:linear-gradient(#5fe0f0,#5fe0f0),linear-gradient(#5fe0f0,#5fe0f0),linear-gradient(#5fe0f0,#5fe0f0);background-size:2px 9px,2px 9px,100% 3px;background-position:left bottom,right bottom,left bottom;background-repeat:no-repeat}

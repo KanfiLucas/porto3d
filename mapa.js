@@ -98,7 +98,7 @@ for(const t of T)if(t.mapa&&t.nomes)t.nomes=t.nomes.filter(n=>!/^(Porto$|Ref\. d
 {const xz=(lo,la)=>[(lo+40.95)*k,(la+21.83)*110570];
  const can=T.find(t=>t.n.startsWith('Mapa real – canais'));if(can)can.nomes=[['Canal T1 (norte)',...xz(-40.935,-21.803)],['Canal T2 (sul)',...xz(-40.99,-21.851)]];
  const est=T.find(t=>t.n.startsWith('Mapa real – estruturas'));if(est){est.nomes=est.nomes.filter(n=>/^\d$/.test(n[0]));est.nomes.push(['Píer de minério (esquemático)',...xz(-40.9848,-21.808)],['Quebra-mar (esquemático)',...xz(-40.9795,-21.801)])}
- for(const t of T)if(t.mapa&&t.nomes)for(const n of t.nomes)if(n[0]==='F11'||n[0]==='Fundeio 11')n[0]='F11 (interno)'}
+ for(const t of T)if(t.mapa&&t.nomes&&!t.n.includes('área'))for(const n of t.nomes)if(n[0]==='F11'||n[0]==='Fundeio 11')n[0]='F11 (interno)'}
 let vb=null,atualPlana=null;const M2=$('mapa');
 function enquadrar(tipo){const q=tipo=='r'?D.areas[0].concat(D.areas[1],[[-41.07,-21.8]]):far.concat([costa,[-41.03,-21.885],[-40.955,-21.83]]);
  let a=1e9,c=-1e9,d=1e9,e=-1e9;for(const p of q){a=Math.min(a,X(p[0]));c=Math.max(c,X(p[0]));d=Math.min(d,Y(p[1]));e=Math.max(e,Y(p[1]))}

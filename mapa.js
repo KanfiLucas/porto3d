@@ -29,15 +29,22 @@ N('T1 · píer e quebra-mar',pc[0],pc[1]+.004,0);N('Ponte (~3,1 km)',(pc[0]+cost
 const SAT={},AREAS={'Mapa real – área VTS':[-40.93,-21.82,11],'Mapa real – canais':[-40.94,-21.84,12],'Mapa real – estruturas':[-40.98,-21.805,13],'Complexo':[-40.995,-21.84,12]};
 const ANO=2025;try{localStorage.removeItem('holo-ano')}catch(e){} // base unica EOX 2025 (a alternancia 2016/2025 foi removida na v27)
 const CREDITO=()=>'EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0, uso não comercial · ~10 m/pixel';
-const GLc=document.querySelector('canvas').getContext('webgl'),TEX=new Map(),SOMBRAS=[];function textura(z,x,y){const id=ANO+'/'+z+'/'+x+'/'+y;let t=TEX.get(id);if(t)return t;t={ok:false};TEX.set(id,t);const i=new Image();window.pend=(window.pend||0)+1;const fim=()=>window.pend--;i.addEventListener('load',fim);i.addEventListener('error',fim);i.crossOrigin='anonymous';
+const GLc=document.querySelector('canvas').getContext('webgl'),TEX=new Map(),SOMBRAS=[];function textura(z,x,y,pre){const id=ANO+'/'+z+'/'+x+'/'+y;let t=TEX.get(id);if(t){if(!pre&&t.i&&!t.ok)t.i.fetchPriority='high';return t}t={ok:false};TEX.set(id,t);const i=new Image();t.i=i;i.decoding='async';i.fetchPriority=pre?'low':'high';window.pend=(window.pend||0)+1;const fim=()=>window.pend--;i.addEventListener('load',fim);i.addEventListener('error',fim);i.crossOrigin='anonymous';
  i.onload=()=>{if(i.naturalWidth<128){setTimeout(()=>TEX.delete(id),3000);return}t.t=GLc.createTexture();GLc.bindTexture(GLc.TEXTURE_2D,t.t);GLc.texImage2D(GLc.TEXTURE_2D,0,GLc.RGB,GLc.RGB,GLc.UNSIGNED_BYTE,i);for(const[p,v]of[[GLc.TEXTURE_WRAP_S,GLc.CLAMP_TO_EDGE],[GLc.TEXTURE_WRAP_T,GLc.CLAMP_TO_EDGE],[GLc.TEXTURE_MIN_FILTER,GLc.LINEAR],[GLc.TEXTURE_MAG_FILTER,GLc.LINEAR]])GLc.texParameteri(GLc.TEXTURE_2D,p,v);t.ok=true};
  i.onerror=()=>{setTimeout(()=>TEX.delete(id),8000)};
  i.src=`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/${z}/${y}/${x}.jpg`;return t}
 function av(x){const e=document.querySelector('#topo span');if(e)e.textContent=x}
 const txl=(lo,z)=>(lo+180)/360*2**z,tyl=(la,z)=>{const q=la*Math.PI/180;return(1-Math.log(Math.tan(q)+1/Math.cos(q))/Math.PI)/2*2**z};
 const lox=(x,z)=>x/2**z*360-180,lay=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/2**z)))*180/Math.PI;
-// carrega já na abertura os blocos dos quatro mapas
-function preparar(){const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;for(const[lo,la,z]of Object.values(AREAS))for(let i=-2;i<=2;i++)for(let j=-3;j<=3;j++)textura(z,Math.floor(txl(lo,z))+i,Math.floor(tyl(la,z))+j)}
+// pre-carga medida (v49): fundo z-2 e centro de cada mapa primeiro, pegada conforme a
+// orientacao da tela e prioridade baixa; 52 tiles (~383 KiB) em vez de 112 (~847 KiB).
+// Em 3G, so o primeiro mapa; com economia de dados ou 2G, nada. Base EOX 2025 CC BY-NC-SA.
+function preparar(){const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;
+ const areas=Object.values(AREAS).slice(0,c&&/3g/.test(c.effectiveType||'')?1:4),deitado=innerWidth>innerHeight;
+ for(const[lo,la,z]of areas)textura(z-2,Math.floor(txl(lo,z-2)),Math.floor(tyl(la,z-2)),1);
+ for(const[lo,la,z]of areas){const cx=Math.floor(txl(lo,z)),cy=Math.floor(tyl(la,z)),lista=[];
+  for(let i=deitado?-2:-1;i<=(deitado?2:1);i++)for(let j=deitado?-1:-2;j<=(deitado?1:2);j++)lista.push([i*i+j*j,cx+i,cy+j]);
+  lista.sort((a,b)=>a[0]-b[0]).forEach(([,x,y])=>textura(z,x,y,1))}}
 (window.requestIdleCallback?requestIdleCallback(preparar,{timeout:4000}):setTimeout(preparar,2500));addEventListener('online',preparar);
 const sh=(t,c)=>{const o=GLc.createShader(t);GLc.shaderSource(o,c);GLc.compileShader(o);return o},PG=GLc.createProgram();
 GLc.attachShader(PG,sh(GLc.VERTEX_SHADER,'attribute vec3 g;attribute vec2 u;uniform float a,s,d,inv,prof,meio;uniform vec2 incl,desl,tela;varying vec2 v;void main(){float co=cos(a),si=sin(a),x=g.x*co-g.z*si,z=g.x*si+g.z*co;float qy=inv*(g.y*incl.x+z*incl.y)*s+d;gl_Position=vec4(x*s*2./tela.x+desl.x,1.-2.*(meio+qy)/tela.y+desl.y,(z*incl.x-g.y*incl.y)/prof,1.);v=u;}'));

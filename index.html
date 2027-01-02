@@ -71,7 +71,7 @@ let ultimo=0;addEventListener('error',()=>{if(Date.now()-ultimo<5000)return;ulti
 </script>
 
 <div id="capa" class="ap"><h1>Porto do Açu em 3D</h1><p>Holografia dos terminais de São João da Barra (RJ).<br><b>Modelo esquemático de visualização, não é carta náutica.</b><br>Medidas e coordenadas vêm de documentos publicados; a forma de prédios e equipamentos é ilustrativa.</p>
-<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 67 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
+<button id="ini">Iniciar apresentação</button><button id="exp">Explorar livremente</button><small style="margin-top:12px;opacity:.75">versão 68 · fundo: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · CC BY-NC-SA 4.0</small><small id="salvo" style="margin-top:4px;opacity:.75"></small></div>
 <div id="leg" class="ap" hidden></div><div id="nav" class="ap" hidden><button id="ant">‹ Voltar</button><button id="sair">Sair</button><button id="prox">Avançar ›</button></div>
 <script>
 (()=>{const $=i=>document.getElementById(i);
@@ -252,11 +252,16 @@ const F=[[/^Píer \(442/,P,'Píer de minério de 442 × 25 m, com dois berços (
 [/^FSRU|^Metaneiro/,P,'Metaneiro-tipo: 300 × 52 m, calado 11,7 m (Parâmetros Operacionais, fev/2026; conferir vigência). FSRU BW Magna: 294 m de comprimento, atracada no molhe norte do T2. Desenho ilustrativo.'],
 [/^Dársenas/,P,'A B-Port prevê 9 dársenas (slips) de 25,2 m de largura ao final da implantação (ECO/Chouest); o estágio atual é a conferir. A forma desenhada é ilustrativa.'],
 [/^Dique/,P,'Dique flutuante da B-Port. A forma desenhada é ilustrativa.']];
-rot.addEventListener('click',e=>{const t=e.target.textContent;if(!t||e.target===rot||t.startsWith('N '))return;
- const[,selo,texto]=F.find(r=>r[0].test(t))||[0,I,'Elemento ilustrativo, para ajudar a entender o terminal. Posição e forma não vêm de plantas.'];
+const abrirFichaRotulo=t=>{if(!t||t.startsWith('N '))return;
+ const m=t.match(/^F(\d+)$/);
+ const[,selo,texto]=m&&typeof FUNDEIO!=='undefined'
+  ?[0,P,'Função: '+FUNDEIO[m[1]-1]+'. Fonte indicada: NPCP-CPM, 2023. Coordenadas: Procedimento VTS.']
+  :F.find(r=>r[0].test(t))||[0,I,'Elemento ilustrativo, para ajudar a entender o terminal. Posição e forma não vêm de plantas.'];
  const fo=document.getElementById('folha'),h=document.createElement('h2'),b=document.createElement('span'),p=document.createElement('p'),c=document.createElement('p');
- h.textContent=t;h.style.margin='4px 0 8px';b.className='selo';b.style.background=selo[1];b.textContent=selo[0];p.textContent=texto;p.style.lineHeight='1.45';c.textContent=T[atual].n.split(' (')[0];c.style.cssText='opacity:.65;font-size:12px';
- fo.innerHTML='';fo.append(h,b,p,c);fo.hidden=false});
+ h.textContent=m?'Fundeio F'+m[1]:t;h.style.margin='4px 0 8px';b.className='selo';b.style.background=selo[1];b.textContent=selo[0];p.textContent=texto;p.style.lineHeight='1.45';c.textContent=T[atual].n.split(' (')[0];c.style.cssText='opacity:.65;font-size:12px';
+ fo.innerHTML='';fo.append(h,b,p,c);fo.hidden=false};
+window.abrirFichaRotulo=abrirFichaRotulo;
+rot.addEventListener('click',e=>{if(e.target===rot||Date.now()<(window.__fichaSuprimirAte||0))return;abrirFichaRotulo(e.target.textContent)});
 })();
 </script>
 
@@ -287,13 +292,14 @@ const E=(tag,txt,pai=F)=>{const e=document.createElement(tag);if(txt)e.textConte
 function metodologia(){F.innerHTML='';F.hidden=false;E('h2','Metodologia');E('p','Modelo esquemático de visualização, não é carta náutica.');
  E('h3','Fontes');TEXTOS.fontes.forEach(x=>E('p','• '+x));for(const[t,k]of[['Dado publicado','publicado'],['Esquemático','esquematico'],['Falta de dado oficial','falta']]){E('h3',t);E('p',TEXTOS[k])}
  E('h3','T1 e T2');const tb=E('table');TAB.forEach((l,i)=>{const tr=E('tr','',tb);l.forEach(c=>E(i?'td':'th',c,tr))});
- E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v67): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
+ E('h3','Versões');TEXTOS.versoes.forEach(x=>E('p',x));E('button','Enviar sugestão').onclick=()=>{const t='Sugestão sobre o Porto do Açu em 3D (v68): ';navigator.share?navigator.share({text:t}).catch(()=>{}):prompt('Copie e envie:',t)}}
 const b=E('button','Metodologia',$('capa'));b.onclick=metodologia;F.style.zIndex=24;
 // busca e link direto
 const nomes=()=>T.flatMap(t=>(t.nomes||[]).filter(n=>!/^(N |\d$)/.test(n[0])).map(n=>[n[0],t.n]));
 const curto=n=>n.split(' (')[0];
 function voar(cena,item,empurra=true){const i=T.findIndex(t=>curto(t.n)===cena);if(i<0)return;$('capa').hidden=true;F.hidden=true;window.abrir(i);
- if(item){mostrarNomes=true;zoom=1.35;setTimeout(()=>{for(const sp of rot.children)sp.classList.toggle('alvo',sp.textContent===item)},700)}
+ if(item){mostrarNomes=true;zoom=1.35;setTimeout(()=>{for(const sp of rot.children)sp.classList.toggle('alvo',sp.textContent===item);
+  if(window.abrirFichaRotulo)window.abrirFichaRotulo(item)},450)}
  if(empurra)history.pushState(null,'','#'+encodeURIComponent(cena)+(item?'/'+encodeURIComponent(item):''))}
 const doHash=()=>{if(location.hash.length>1){const[c,i]=location.hash.slice(1).split('/').map(decodeURIComponent);voar(c,i,false)}};
 addEventListener('popstate',()=>{if(location.hash.length>1)doHash();else{F.hidden=true;$('final').hidden=true;$('capa').hidden=false}});

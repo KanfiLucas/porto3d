@@ -204,3 +204,11 @@ body.descanso #credito{opacity:.55}
  #leg{padding:8px 12px}
  #leg b{font-size:15.5px}
 }
+
+/* bloco 26 */
+/* v68: interatividade de toque — rotulos nao interceptam gestos (pinca, giro,
+   arrasto e duplo toque chegam sempre ao canvas; a ficha abre por proximidade
+   no toque curto) e elemento invisivel no descanso nao consome o primeiro toque */
+span[style*=absolute]{pointer-events:none}
+body.descanso #topo span,body.descanso #zm{pointer-events:none}
+#carga{pointer-events:none}

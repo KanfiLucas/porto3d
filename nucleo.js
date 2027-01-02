@@ -530,7 +530,7 @@ $('full').onclick=()=>{const e=document.documentElement,sair=document.exitFullsc
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('ui').classList.contains('off'))navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})});
 window.visualViewport&&visualViewport.addEventListener('resize',()=>{medirCanvas();resize()});
 const dedos=new Map();let moveu=0,dist=0;
-cv.onpointerdown=e=>{if(!dedos.size)moveu=0;dedos.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);dist=0};
+cv.onpointerdown=e=>{if(!dedos.size)moveu=0;dedos.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointerCapture(e.pointerId)}catch(x){}dist=0};
 cv.onpointermove=e=>{const p=dedos.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];dedos.set(e.pointerId,[e.clientX,e.clientY]);moveu+=Math.abs(dx)+Math.abs(dy);
  if(dedos.size>1){const[a,b]=[...dedos.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(dist)zoom=Math.max(.4,Math.min(12,zoom*d/dist));dist=d;moveu=99;if(plano){const k=cv.width/cv.clientWidth/2;px0+=dx*k;py0+=dy*k}}
  else{yaw+=dx*.01;if(plano)incl=Math.max(.15,Math.min(1.5,incl+dy*.008))}};
@@ -566,7 +566,7 @@ $('modo').addEventListener('click',e=>{if(e.isTrusted)autoMapa=false});
 const aj=document.createElement('details'),su=document.createElement('summary');su.textContent='Ajustes e molde';su.style.padding='8px';aj.append(su);
 ['inv','realce','mar','mesmo','contorno','guia','geo','arq','molde'].forEach(i=>aj.append($(i)));
 for(const i of['base','tam','afa'])aj.append($(i).parentElement);$('ui').append(aj);
-const rot=document.createElement('div');rot.style.cssText='position:fixed;inset:0;pointer-events:none;font-size:11px;text-shadow:0 0 3px #000';document.body.append(rot);
+const rot=document.createElement('div');rot.style.cssText='position:fixed;inset:0;z-index:10;pointer-events:none;font-size:11px;text-shadow:0 0 3px #000';document.body.append(rot);
 const NOMES=[['T1 minério',1500,1400],['T1 petróleo',2050,900],['Ponte 3 km',0,1400],['T2 canal interno',-4100,-3400],['Acesso ao T2',1000,-1400]].map(([n,x,z])=>{const e=document.createElement('span');e.textContent=n;e.style.cssText='position:absolute;transform:translate(-50%,-130%);white-space:nowrap';rot.append(e);return[e,x,z]});
 let mostrarNomes=true,donoNomes=null,lista2=[];
 function rotulos(a,W,L){const t=T[atual],fonte=t.nomes||(t.n.startsWith('Porto')?NOMES:null);rot.hidden=!(plano&&mostrarNomes&&fonte&&fonte.length);if(rot.hidden)return;
